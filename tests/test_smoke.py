@@ -11,7 +11,9 @@ def test_version():
 
 
 def test_disclaimer_exists():
-    assert "no es información oficial" in DISCLAIMER.read_text(encoding="utf-8").lower()
+    text = DISCLAIMER.read_text(encoding="utf-8")
+    assert "No es un informe oficial" in text
+    assert "Todos los derechos reservados" in text
 
 
 def test_shared_disclaimer_names_no_source():
