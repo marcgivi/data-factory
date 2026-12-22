@@ -1,0 +1,129 @@
+# Keys checked against the live ECB and Eurostat APIs on 2026-12-22.
+# - Policy rates use the daily (D) series: the business-day (B) ones only hold the dates of changes.
+# - Only complete months are published: rate = value in force on the last day; the current month is dropped.
+# - MRR_RT joins fixed-rate and minimum bid rates; MRR_FR only covers fixed-rate tenders.
+# - Eurostat specs expand to one series per geo: {series_id}_{geo}, lowercased.
+report_id: tipos-inflacion-europa
+title_es: Tipos de interés e inflación en Europa
+start: 1999-01
+series:
+- series_id: ecb_euribor_12m
+  source: ecb
+  key: FM/M.U2.EUR.RT.MM.EURIBOR1YD_.HSTA
+  unit: pct
+  freq: M
+  label_es: Euribor a 12 meses
+  min: -1
+  max: 10
+  max_monthly_jump: 1.0
+  required_for_edition: true
+- series_id: ecb_euribor_3m
+  source: ecb
+  key: FM/M.U2.EUR.RT.MM.EURIBOR3MD_.HSTA
+  unit: pct
+  freq: M
+  label_es: Euribor a 3 meses
+  min: -1
+  max: 10
+  max_monthly_jump: 1.0
+  required_for_edition: true
+- series_id: ecb_dfr
+  source: ecb
+  key: FM/D.U2.EUR.4F.KR.DFR.LEV
+  unit: pct
+  freq: D
+  label_es: Facilidad de depósito
+  min: -1
+  max: 10
+  max_monthly_jump: 1.0
+  required_for_edition: true
+- series_id: ecb_mro
+  source: ecb
+  key: FM/D.U2.EUR.4F.KR.MRR_RT.LEV
+  unit: pct
+  freq: D
+  label_es: Operaciones principales de financiación
+  min: -1
+  max: 10
+  max_monthly_jump: 1.0
+  required_for_edition: true
+- series_id: ecb_mlf
+  source: ecb
+  key: FM/D.U2.EUR.4F.KR.MLFR.LEV
+  unit: pct
+  freq: D
+  label_es: Facilidad marginal de crédito
+  min: -1
+  max: 10
+  max_monthly_jump: 1.0
+  required_for_edition: true
+- series_id: ecb_hicp_ea_headline
+  source: ecb
+  key: HICP/M.U2.N.000000.4D0.ANR
+  unit: pct_yoy
+  freq: M
+  label_es: Inflación armonizada general, zona euro
+  min: -5
+  max: 30
+  max_monthly_jump: 3.0
+  required_for_edition: true
+- series_id: ecb_hicp_ea_core
+  source: ecb
+  key: HICP/M.U2.N.XEF000.4D0.ANR
+  unit: pct_yoy
+  freq: M
+  label_es: Inflación armonizada subyacente, zona euro
+  min: -5
+  max: 30
+  max_monthly_jump: 3.0
+  required_for_edition: true
+- series_id: ecb_hicp_es_headline
+  source: ecb
+  key: HICP/M.ES.N.000000.4D0.ANR
+  unit: pct_yoy
+  freq: M
+  label_es: Inflación armonizada general, España
+  min: -5
+  max: 30
+  max_monthly_jump: 3.0
+  required_for_edition: true
+- series_id: ecb_hicp_es_core
+  source: ecb
+  key: HICP/M.ES.N.XEF000.4D0.ANR
+  unit: pct_yoy
+  freq: M
+  label_es: Inflación armonizada subyacente, España
+  min: -5
+  max: 30
+  max_monthly_jump: 3.0
+  required_for_edition: true
+- series_id: estat_hicp_headline
+  source: eurostat
+  key: prc_hicp_minr?coicop18=TOTAL&unit=RCH_A&geo=AT&geo=BE&geo=BG&geo=CY&geo=CZ&geo=DE&geo=DK&geo=EE&geo=EL&geo=ES&geo=FI&geo=FR&geo=HR&geo=HU&geo=IE&geo=IT&geo=LT&geo=LU&geo=LV&geo=MT&geo=NL&geo=PL&geo=PT&geo=RO&geo=SE&geo=SI&geo=SK&geo=EA&geo=EU27_2020
+  unit: pct_yoy
+  freq: M
+  label_es: Inflación armonizada general por país
+  min: -5
+  max: 30
+  max_monthly_jump: 3.0
+  required_for_edition: true
+- series_id: estat_hicp_core
+  source: eurostat
+  key: prc_hicp_minr?coicop18=TOT_X_NRG_FOOD&unit=RCH_A&geo=AT&geo=BE&geo=BG&geo=CY&geo=CZ&geo=DE&geo=DK&geo=EE&geo=EL&geo=ES&geo=FI&geo=FR&geo=HR&geo=HU&geo=IE&geo=IT&geo=LT&geo=LU&geo=LV&geo=MT&geo=NL&geo=PL&geo=PT&geo=RO&geo=SE&geo=SI&geo=SK&geo=EA&geo=EU27_2020
+  unit: pct_yoy
+  freq: M
+  label_es: Inflación armonizada subyacente por país
+  min: -5
+  max: 30
+  max_monthly_jump: 3.0
+  required_for_edition: true
+reconcile:
+- - ecb_hicp_ea_headline
+  - estat_hicp_headline_ea
+- - ecb_hicp_ea_core
+  - estat_hicp_core_ea
+- - ecb_hicp_es_headline
+  - estat_hicp_headline_es
+- - ecb_hicp_es_core
+  - estat_hicp_core_es
+tolerance_pp: 0.05

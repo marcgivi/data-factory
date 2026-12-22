@@ -1,0 +1,349 @@
+{
+ "version": "2.0",
+ "class": "dataset",
+ "label": "Harmonised index of consumer prices (HICP) - ECOICOP ver.2 - indices and rates of change, monthly data",
+ "source": "ESTAT",
+ "updated": "2026-12-17T11:00:00+0100",
+ "value": {
+  "48": 2.8,
+  "49": 2.8,
+  "50": 2.6,
+  "51": 2.3,
+  "52": 2.2,
+  "53": 2.1,
+  "54": 2.0,
+  "55": 1.9,
+  "56": 2.0,
+  "57": 2.3,
+  "58": 2.3,
+  "59": 2.5,
+  "60": 2.0,
+  "61": 2.1,
+  "62": 2.0,
+  "63": 2.8,
+  "64": 2.9,
+  "65": 2.7,
+  "66": 2.4,
+  "67": 2.8,
+  "68": 2.9,
+  "69": 3.3,
+  "70": 2.9,
+  "71": 2.7,
+  "24": 2.4,
+  "25": 2.5,
+  "26": 2.3,
+  "27": 2.2,
+  "28": 2.2,
+  "29": 1.9,
+  "30": 2.0,
+  "31": 2.0,
+  "32": 2.0,
+  "33": 2.2,
+  "34": 2.1,
+  "35": 2.1,
+  "36": 2.0,
+  "37": 1.7,
+  "38": 1.9,
+  "39": 2.6,
+  "40": 3.0,
+  "41": 3.2,
+  "42": 2.8,
+  "43": 2.9,
+  "44": 3.2,
+  "45": 3.8,
+  "46": 4.0,
+  "47": 3.7,
+  "72": 2.8,
+  "73": 2.9,
+  "74": 2.9,
+  "75": 2.2,
+  "76": 2.2,
+  "77": 2.0,
+  "78": 2.3,
+  "79": 2.7,
+  "80": 2.7,
+  "81": 3.0,
+  "82": 3.2,
+  "83": 3.2,
+  "84": 3.0,
+  "85": 2.4,
+  "86": 2.5,
+  "87": 3.4,
+  "88": 3.5,
+  "89": 3.6,
+  "90": 3.6,
+  "91": 3.9,
+  "92": 4.6,
+  "93": 5.0,
+  "94": 4.9,
+  "95": 4.1,
+  "0": 2.7,
+  "1": 2.8,
+  "2": 2.7,
+  "3": 2.5,
+  "4": 2.4,
+  "5": 2.2,
+  "6": 2.3,
+  "7": 2.4,
+  "8": 2.4,
+  "9": 2.6,
+  "10": 2.5,
+  "11": 2.4,
+  "12": 2.3,
+  "13": 2.0,
+  "14": 2.1,
+  "15": 2.8,
+  "16": 3.2,
+  "17": 3.3,
+  "18": 2.9,
+  "19": 3.0,
+  "20": 3.2,
+  "21": 3.8,
+  "22": 4.0,
+  "23": 3.7,
+  "96": 1.8,
+  "97": 1.8,
+  "98": 0.9,
+  "99": 0.9,
+  "100": 0.9,
+  "101": 0.6,
+  "102": 0.9,
+  "103": 0.9,
+  "104": 0.8,
+  "105": 1.1,
+  "106": 0.8,
+  "107": 0.8,
+  "108": 0.7,
+  "109": 0.4,
+  "110": 1.1,
+  "111": 2.0,
+  "112": 2.5,
+  "113": 2.8,
+  "114": 2.0,
+  "115": 2.4,
+  "116": 2.6,
+  "117": 3.4,
+  "118": 3.7,
+  "119": 3.1
+ },
+ "id": [
+  "freq",
+  "unit",
+  "coicop18",
+  "geo",
+  "time"
+ ],
+ "size": [
+  1,
+  1,
+  1,
+  5,
+  24
+ ],
+ "dimension": {
+  "freq": {
+   "label": "Time frequency",
+   "category": {
+    "index": {
+     "M": 0
+    },
+    "label": {
+     "M": "Monthly"
+    }
+   }
+  },
+  "unit": {
+   "label": "Unit of measure",
+   "category": {
+    "index": {
+     "RCH_A": 0
+    },
+    "label": {
+     "RCH_A": "Annual rate of change"
+    }
+   }
+  },
+  "coicop18": {
+   "label": "Classification of individual consumption by purpose (COICOP) - 2018",
+   "category": {
+    "index": {
+     "TOTAL": 0
+    },
+    "label": {
+     "TOTAL": "Total"
+    }
+   }
+  },
+  "geo": {
+   "label": "Geopolitical entity (reporting)",
+   "category": {
+    "index": {
+     "EU27_2020": 0,
+     "EA": 1,
+     "DE": 2,
+     "ES": 3,
+     "FR": 4
+    },
+    "label": {
+     "EU27_2020": "European Union - 27 countries (from 2020)",
+     "EA": "Euro area (EA11-1999, EA12-2001, EA13-2007, EA15-2008, EA16-2009, EA17-2011, EA18-2014, EA19-2015, EA20-2023, EA21-2026)",
+     "DE": "Germany",
+     "ES": "Spain",
+     "FR": "France"
+    }
+   }
+  },
+  "time": {
+   "label": "Time",
+   "category": {
+    "index": {
+     "2024-12": 0,
+     "2025-01": 1,
+     "2025-02": 2,
+     "2025-03": 3,
+     "2025-04": 4,
+     "2025-05": 5,
+     "2025-06": 6,
+     "2025-07": 7,
+     "2025-08": 8,
+     "2025-09": 9,
+     "2025-10": 10,
+     "2025-11": 11,
+     "2025-12": 12,
+     "2026-01": 13,
+     "2026-02": 14,
+     "2026-03": 15,
+     "2026-04": 16,
+     "2026-05": 17,
+     "2026-06": 18,
+     "2026-07": 19,
+     "2026-08": 20,
+     "2026-09": 21,
+     "2026-10": 22,
+     "2026-11": 23
+    },
+    "label": {
+     "2024-12": "2024-12",
+     "2025-01": "2025-01",
+     "2025-02": "2025-02",
+     "2025-03": "2025-03",
+     "2025-04": "2025-04",
+     "2025-05": "2025-05",
+     "2025-06": "2025-06",
+     "2025-07": "2025-07",
+     "2025-08": "2025-08",
+     "2025-09": "2025-09",
+     "2025-10": "2025-10",
+     "2025-11": "2025-11",
+     "2025-12": "2025-12",
+     "2026-01": "2026-01",
+     "2026-02": "2026-02",
+     "2026-03": "2026-03",
+     "2026-04": "2026-04",
+     "2026-05": "2026-05",
+     "2026-06": "2026-06",
+     "2026-07": "2026-07",
+     "2026-08": "2026-08",
+     "2026-09": "2026-09",
+     "2026-10": "2026-10",
+     "2026-11": "2026-11"
+    }
+   }
+  }
+ },
+ "extension": {
+  "lang": "EN",
+  "description": "<p>The Harmonised Index of Consumer Prices (HICP) measures price changes of various consumer goods and services over time (inflation). This dataset is compiled according to the European Classification&nbsp;of Individual Consumption&nbsp;According to Purpose (ECOICOP)&nbsp;ver. 2, available in base years 2025=100 and 2015=100.&nbsp;&nbsp;</p><p>This dataset includes&nbsp;four monthly&nbsp;indicators:&nbsp;</p><ul><li>the index, measuring price changes in relation to a base year&nbsp;</li><li>the annual rate of change,&nbsp;representing the percentage change in a reference month compared to the same month of the previous year (also called annual inflation)&nbsp;</li><li>the monthly rate of change,&nbsp;representing the percentage change in consumer price indices in a reference month compared to the previous month (also called monthly inflation)</li><li>the 12-month average rate of change,&nbsp;comparing the average index over a 12-month period to the average index previous 12-month period.</li></ul><p><br></p><p>All the rates are calculated from the monthly HICP indices.&nbsp;</p>",
+  "id": "PRC_HICP_MINR",
+  "agencyId": "ESTAT",
+  "version": "1.0",
+  "datastructure": {
+   "id": "PRC_HICP_MINR",
+   "agencyId": "ESTAT",
+   "version": "28.0"
+  },
+  "annotation": [
+   {
+    "type": "CREATED",
+    "date": "2026-01-27T09:31:20+0100"
+   },
+   {
+    "type": "DISSEMINATION_DOI_XML",
+    "title": "<adms:identifier xmlns:adms=\"http://www.w3.org/ns/adms#\" xmlns:skos=\"http://www.w3.org/2004/02/skos/core.html\" xmlns:dct=\"http://purl.org/dc/terms/\" xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\"><adms:Identifier rdf:about=\"https://doi.org/10.2908/PRC_HICP_MINR\"><skos:notation rdf:datatype=\"http://purl.org/spar/datacite/doi\">10.2908/PRC_HICP_MINR</skos:notation><dct:creator rdf:resource=\"http://publications.europa.eu/resource/authority/corporate-body/ESTAT\"/><dct:issued rdf:datatype=\"http://www.w3.org/2001/XMLSchema#date\">2026-01-27</dct:issued></adms:Identifier></adms:identifier>"
+   },
+   {
+    "type": "DISSEMINATION_EXPLANATORY_LINK",
+    "title": "text-category",
+    "href": "https://ec.europa.eu/eurostat/databrowser-backend/api/public/explanatory-notes/get/Info_note_HICP_COICOP18_20260128.pdf"
+   },
+   {
+    "type": "DISSEMINATION_EXPLANATORY_LINK",
+    "title": "text-category",
+    "href": "https://ec.europa.eu/eurostat/databrowser-backend/api/public/explanatory-notes/get/Info_note_HICP_COICOP18_20260128.pdf"
+   },
+   {
+    "type": "DISSEMINATION_EXPLANATORY_LINK",
+    "title": "text-category",
+    "href": "https://ec.europa.eu/eurostat/databrowser-backend/api/public/explanatory-notes/get/Info_note_HICP_COICOP18_20260128.pdf",
+    "text": "Information note"
+   },
+   {
+    "type": "DISSEMINATION_OBJECT_TYPE",
+    "title": "DATASET"
+   },
+   {
+    "type": "DISSEMINATION_TIMESTAMP_DATA",
+    "date": "2026-12-17T11:00:00+0100"
+   },
+   {
+    "type": "DISSEMINATION_TIMESTAMP_GLOBAL",
+    "date": "2026-12-17T11:00:00+0100"
+   },
+   {
+    "type": "DISSEMINATION_TIMESTAMP_PLANNED",
+    "date": "2026-12-17T11:00:00+0100"
+   },
+   {
+    "type": "ESMS_HTML",
+    "title": "Explanatory texts (metadata)",
+    "href": "https://ec.europa.eu/eurostat/cache/metadata/en/prc_hicp_esms.htm"
+   },
+   {
+    "type": "ESMS_SDMX",
+    "title": "Explanatory texts (metadata)",
+    "href": "https://ec.europa.eu/eurostat/api/dissemination/files?file=metadata/prc_hicp_esms.sdmx.zip"
+   },
+   {
+    "type": "OBS_COUNT",
+    "title": "22673877"
+   },
+   {
+    "type": "OBS_PERIOD_OVERALL_LATEST",
+    "title": "2026-11"
+   },
+   {
+    "type": "OBS_PERIOD_OVERALL_OLDEST",
+    "title": "1996-01"
+   },
+   {
+    "type": "SOURCE_INSTITUTIONS",
+    "text": "Eurostat"
+   },
+   {
+    "type": "UPDATE_DATA",
+    "date": "2026-12-17T11:00:00+0100"
+   },
+   {
+    "type": "UPDATE_STRUCTURE",
+    "date": "2026-12-01T11:00:00+0100"
+   }
+  ],
+  "positions-with-no-data": {
+   "freq": [],
+   "unit": [],
+   "coicop18": [],
+   "geo": [],
+   "time": []
+  }
+ }
+}
