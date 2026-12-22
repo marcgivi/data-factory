@@ -1,0 +1,12 @@
+# Changelog
+
+Notable changes to this project. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Added
+
+- Project scaffold: Python package, locked environment, tests, linting and CI.
+- Architecture decision record 0001.
+- Shared disclaimer for every report.
+- Series definition and recorded API samples for the first report, "Tipos de interés e inflación en Europa".

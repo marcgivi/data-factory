@@ -1,0 +1,1 @@
+Análisis personal de Marc Gili Vicioso elaborado con datos públicos de fuentes oficiales, citadas en cada informe. No es información oficial ni asesoramiento financiero, y no tiene relación con su empleador. © 2026 Marc Gili Vicioso.
