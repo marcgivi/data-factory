@@ -1,6 +1,7 @@
 """Data structures shared by every stage of the pipeline."""
 
 from dataclasses import dataclass
+from typing import Literal
 
 STAGING_COLUMNS: tuple[str, ...] = (
     "series_id",
@@ -39,3 +40,14 @@ class ReportConfig:
     series: list[SeriesSpec]
     reconcile: list[tuple[str, str]]
     tolerance_pp: float
+
+
+@dataclass
+class CheckResult:
+    """Outcome of one quality check. ``series_id`` is None when it covers the whole table."""
+
+    level: int
+    name: str
+    series_id: str | None
+    status: Literal["pass", "warn", "fail"]
+    detail: str
