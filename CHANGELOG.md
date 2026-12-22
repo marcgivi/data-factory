@@ -13,3 +13,4 @@ Notable changes to this project. Format based on [Keep a Changelog](https://keep
 - Report configuration format: documented JSON Schema, loader and validation of every report in CI.
 - ECB and Eurostat connectors, with retries.
 - Raw copies of every download, staging history and log of revised values.
+- SQL models: interest rates, euro area and Spain inflation, and inflation by country with a ranking of the euro countries.
