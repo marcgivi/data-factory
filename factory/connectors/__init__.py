@@ -2,8 +2,9 @@
 
 from factory.connectors.base import Connector
 from factory.connectors.ecb import EcbConnector
+from factory.connectors.eurostat import EurostatConnector
 
-_CONNECTORS: dict[str, Connector] = {c.source: c for c in (EcbConnector(),)}
+_CONNECTORS: dict[str, Connector] = {c.source: c for c in (EcbConnector(), EurostatConnector())}
 
 
 def get_connector(source: str) -> Connector:
