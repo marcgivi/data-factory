@@ -1,0 +1,142 @@
+"""Command line: ``factory data --report <report_id>``."""
+
+import argparse
+import json
+import shutil
+import sys
+import tempfile
+from datetime import UTC, datetime
+from pathlib import Path
+
+import pandas as pd
+
+from factory.config import load_report_config
+from factory.connectors import get_connector
+from factory.http import SourceUnavailable
+from factory.models import CheckResult, ReportConfig
+from factory.quality import (
+    check_plausibility,
+    check_reconciliation,
+    check_revisions,
+    check_technical,
+    is_blocking,
+    write_quality_report,
+)
+from factory.store import StagingUpdate, save_raw, upsert_staging
+from factory.transform import run_sql_models
+from factory.vintages import append_vintages
+
+EXIT_OK, EXIT_BLOCKED, EXIT_SOURCE_UNAVAILABLE = 0, 1, 2
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="factory")
+    commands = parser.add_subparsers(dest="command", required=True)
+    data = commands.add_parser("data", help="download, check and publish the data of a report")
+    data.add_argument("--report", required=True, help="folder name under reports/")
+    args = parser.parse_args(argv)
+
+    root = Path.cwd()
+    if not (root / "reports" / args.report / "config.yaml").exists():
+        print(f"Unknown report: {args.report}", file=sys.stderr)
+        return EXIT_BLOCKED
+    return run_data(args.report, root, datetime.now(UTC))
+
+
+def run_data(report_id: str, root: Path, now: datetime) -> int:
+    """Run the pipeline for one report and always leave a trace in data/runs/last_run.json."""
+    run = {
+        "run_at": now.isoformat(timespec="seconds"),
+        "status": "error",
+        "new_rows": 0,
+        "revisions": 0,
+        "warnings": [],
+        "failures": [],
+    }
+    try:
+        results, update = _pipeline(report_id, root, now)
+        run["new_rows"] = update.new_rows
+        run["revisions"] = len(update.revised)
+        run["warnings"] = [_describe(r) for r in results if r.status == "warn"]
+        run["failures"] = [_describe(r) for r in results if r.status == "fail"]
+        blocked = is_blocking(results)
+        run["status"] = "blocked" if blocked else "warnings" if run["warnings"] else "ok"
+        return EXIT_BLOCKED if blocked else EXIT_OK
+    except SourceUnavailable as exc:
+        run["status"] = "source_unavailable"
+        run["failures"] = [str(exc)]
+        return EXIT_SOURCE_UNAVAILABLE
+    except (ValueError, KeyError) as exc:  # wrong config, or a response with another format
+        run["status"] = "blocked"
+        run["failures"] = [f"{type(exc).__name__}: {exc}"]
+        return EXIT_BLOCKED
+    except Exception as exc:
+        run["failures"] = [f"{type(exc).__name__}: {exc}"]
+        raise
+    finally:
+        path = root / "data" / "runs" / "last_run.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(run, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(json.dumps(run, indent=2, ensure_ascii=False))
+
+
+def _pipeline(report_id: str, root: Path, now: datetime) -> tuple[list[CheckResult], StagingUpdate]:
+    data, report = root / "data", root / "reports" / report_id
+    cfg = load_report_config(report / "config.yaml")
+    # One folder per report: the SQL models read every CSV in it.
+    staging = data / "staging" / report_id / "observations.csv"
+
+    # Nothing is written until every series has been downloaded and read.
+    new, payloads = _download(cfg, now.date().isoformat())
+    for (source, series_id), payload in payloads.items():
+        save_raw(source, series_id, payload, now.date().isoformat(), data)
+    update = upsert_staging(new, staging)
+    append_vintages(update.revised, data / "vintages" / f"{report_id}.csv")
+
+    df = pd.read_csv(staging)
+    results = check_technical(df)
+    if not is_blocking(results):
+        results += check_plausibility(df, cfg)
+        results += check_revisions(update.revised)
+        results += check_reconciliation(df, cfg)
+    results += [
+        CheckResult(1, "missing_latest", sid, "warn", "La fuente ya no envía su último mes")
+        for sid in update.missing_latest
+    ]
+    runs = data / "runs"
+    write_quality_report(
+        results, df, runs / f"quality-{report_id}.html", runs / f"quality-{report_id}.md"
+    )
+    if not is_blocking(results):
+        _publish(staging.parent, report / "sql", data / "curated" / report_id)
+    return results, update
+
+
+def _download(
+    cfg: ReportConfig, extracted_at: str
+) -> tuple[pd.DataFrame, dict[tuple[str, str], bytes]]:
+    frames, payloads = [], {}
+    for spec in cfg.series:
+        print(f"Downloading {spec.series_id}", flush=True)
+        connector = get_connector(spec.source)
+        payload = connector.fetch(spec, cfg.start)
+        payloads[spec.source, spec.series_id] = payload
+        frames.append(connector.to_staging(spec, payload, extracted_at))
+    return pd.concat(frames, ignore_index=True), payloads
+
+
+def _publish(staging_dir: Path, sql_dir: Path, curated_dir: Path) -> None:
+    """Replace the curated tables only once every model has run."""
+    with tempfile.TemporaryDirectory() as tmp:
+        run_sql_models(staging_dir, sql_dir, Path(tmp))
+        curated_dir.mkdir(parents=True, exist_ok=True)
+        for path in Path(tmp).glob("*.csv"):
+            shutil.copy(path, curated_dir / path.name)
+
+
+def _describe(result: CheckResult) -> str:
+    return f"{result.name} · {result.series_id or 'Todas'} · {result.detail}"
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -15,3 +15,4 @@ Notable changes to this project. Format based on [Keep a Changelog](https://keep
 - Raw copies of every download, staging history and log of revised values.
 - SQL models: interest rates, euro area and Spain inflation, and inflation by country with a ranking of the euro countries.
 - Quality checks on four levels, reference values from official press releases and a quality report.
+- `factory data` command: download, history, checks and curated tables in one run.
