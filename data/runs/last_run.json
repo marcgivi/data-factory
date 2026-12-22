@@ -1,0 +1,10 @@
+{
+  "run_at": "2026-12-22T17:16:39+00:00",
+  "status": "warnings",
+  "new_rows": 0,
+  "revisions": 0,
+  "warnings": [
+    "jump · estat_hicp_headline_bg · 2026-04: cambio de 3,2 puntos en un mes"
+  ],
+  "failures": []
+}
