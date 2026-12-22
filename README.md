@@ -40,9 +40,19 @@ uv run pytest
 uv run ruff check .
 ```
 
-## License and disclaimer
+## License
 
-The code is released under the [MIT License](LICENSE). Published reports are © Marc Gili Vicioso.
+The source code is released under the [MIT License](LICENSE). The published reports, including their
+texts and charts, are not covered by it: see the notice below.
 
-This is a personal project based on public data from official sources. It is not official information
-or financial advice, and it is not related to the author's employer.
+## Disclaimer
+
+This is a personal, independent analysis based on public data from official sources. It is not an
+official report, it does not represent the views of any company or institution, including my
+employer, and it does not constitute financial or investment advice. It has been carefully reviewed
+but may contain errors, and the author accepts no liability for any use made of this information.
+
+© 2026 Marc Gili Vicioso. All rights reserved. No report, nor its texts or charts, may be
+reproduced, distributed or used, in whole or in part, without the author's express written
+permission. Brief quotations are allowed if they credit the source and link to this page. The
+underlying data are public and belong to their respective sources.
