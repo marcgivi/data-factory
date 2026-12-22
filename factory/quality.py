@@ -11,7 +11,7 @@ import pandas as pd
 import pointblank as pb
 import yaml
 
-from factory.models import STAGING_COLUMNS, CheckResult, ReportConfig, SeriesSpec
+from factory.models import STAGING_COLUMNS, CheckResult, ReportConfig
 from factory.vintages import KEY
 
 GOLDEN_PATH = Path(__file__).resolve().parents[1] / "tests" / "golden_values.yaml"
@@ -61,6 +61,27 @@ def check_technical(df: pd.DataFrame) -> list[CheckResult]:
     return results + result("gaps", text, "No faltan meses intermedios")
 
 
+def check_completeness(df: pd.DataFrame, cfg: ReportConfig, month: str) -> list[CheckResult]:
+    """Level 1. Every series of the config must have data, and should reach ``month``.
+
+    A series without data is an error in the config or at the source, so it blocks. A late month is
+    normal at some sources, so it only warns; the edition waits for it.
+    """
+    last = df.groupby("series_id")["date"].max()
+    results = []
+    for spec in cfg.series:
+        absent = [sid for sid in spec.expanded_ids if sid not in last.index]
+        late = [sid for sid in spec.expanded_ids if sid in last.index and last[sid] < month]
+        if absent:
+            text = f"Sin ningún dato: {_some(absent)}"
+            results.append(CheckResult(1, "completeness", spec.series_id, "fail", text))
+        if late:
+            text = f"Falta {month} en {len(late)} de {len(spec.expanded_ids)}: {_some(late)}"
+            results.append(CheckResult(1, "completeness", spec.series_id, "warn", text))
+    text = f"Todas las series llegan a {month}"
+    return results or [CheckResult(1, "completeness", None, "pass", text)]
+
+
 def check_plausibility(df: pd.DataFrame, cfg: ReportConfig) -> list[CheckResult]:
     """Level 2. Values and monthly changes outside the limits of the config, last 12 months."""
     last = pd.Period(df["date"].max(), freq="M")
@@ -68,7 +89,7 @@ def check_plausibility(df: pd.DataFrame, cfg: ReportConfig) -> list[CheckResult]
     results = []
     for spec in cfg.series:
         warnings = []
-        for sid, group in df[_belongs(df["series_id"], spec)].groupby("series_id"):
+        for sid, group in df[df["series_id"].isin(spec.expanded_ids)].groupby("series_id"):
             values = group.sort_values("date").set_index("date")["value"]
             jumps = values.diff()
             recent = values.index >= first
@@ -88,7 +109,7 @@ def check_plausibility(df: pd.DataFrame, cfg: ReportConfig) -> list[CheckResult]
 
 
 def check_revisions(revised: pd.DataFrame) -> list[CheckResult]:
-    """Level 3. One warning per past value that the source has changed."""
+    """Level 3. One warning per past value that a source has changed this month."""
     if revised.empty:
         return [CheckResult(3, "revisions", None, "pass", "Las fuentes no han revisado datos")]
     return [
@@ -124,9 +145,10 @@ def check_reconciliation(df: pd.DataFrame, cfg: ReportConfig) -> list[CheckResul
             status, text = "pass", f"Coinciden en los {len(gap)} meses comunes"
         results.append(CheckResult(4, "reconciliation", name, status, text))
 
+    configured = {sid for spec in cfg.series for sid in spec.expanded_ids}
     for golden in yaml.safe_load(GOLDEN_PATH.read_text(encoding="utf-8")):
         sid, date, expected = golden["series_id"], golden["date"], golden["value"]
-        if not any(_belongs(pd.Series([sid]), spec).all() for spec in cfg.series):
+        if sid not in configured:
             continue
         actual = values.get((sid, date))
         ok = actual is not None and abs(actual - expected) <= ROUNDING
@@ -203,13 +225,6 @@ def _pointblank_table(df: pd.DataFrame) -> str:
         .interrogate()
     )
     return validation.get_tabular_report().as_raw_html()
-
-
-def _belongs(series_ids: pd.Series, spec: SeriesSpec) -> pd.Series:
-    """Eurostat specs expand to one series per country: {series_id}_{geo}."""
-    if spec.source == "eurostat":
-        return series_ids.str.startswith(f"{spec.series_id}_")
-    return series_ids == spec.series_id
 
 
 def _es(value: float | None) -> str:

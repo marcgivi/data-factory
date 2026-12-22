@@ -80,7 +80,7 @@
           "minLength": 1
         },
         "freq": {
-          "description": "Frequency at the source: M (monthly), B (business days) or D (daily). B and D are reduced to the last value of each month.",
+          "description": "Frequency at the source: M (monthly), B (business days) or D (daily). B and D are reduced to the last value of each month; months that end early are dropped.",
           "enum": ["M", "B", "D"]
         },
         "label_es": {

@@ -15,6 +15,7 @@ from factory.connectors import get_connector
 from factory.http import SourceUnavailable
 from factory.models import CheckResult, ReportConfig
 from factory.quality import (
+    check_completeness,
     check_plausibility,
     check_reconciliation,
     check_revisions,
@@ -24,7 +25,7 @@ from factory.quality import (
 )
 from factory.store import StagingUpdate, save_raw, upsert_staging
 from factory.transform import run_sql_models
-from factory.vintages import append_vintages
+from factory.vintages import append_vintages, revisions_of_month
 
 EXIT_OK, EXIT_BLOCKED, EXIT_SOURCE_UNAVAILABLE = 0, 1, 2
 
@@ -91,13 +92,16 @@ def _pipeline(report_id: str, root: Path, now: datetime) -> tuple[list[CheckResu
     for (source, series_id), payload in payloads.items():
         save_raw(source, series_id, payload, now.date().isoformat(), data)
     update = upsert_staging(new, staging)
-    append_vintages(update.revised, data / "vintages" / f"{report_id}.csv")
+    vintages = data / "vintages" / f"{report_id}.csv"
+    append_vintages(update.revised, vintages)
 
     df = pd.read_csv(staging)
     results = check_technical(df)
     if not is_blocking(results):
+        last_month = str(pd.Period(now.strftime("%Y-%m"), freq="M") - 1)
+        results += check_completeness(df, cfg, last_month)
         results += check_plausibility(df, cfg)
-        results += check_revisions(update.revised)
+        results += check_revisions(revisions_of_month(vintages, now.strftime("%Y-%m")))
         results += check_reconciliation(df, cfg)
     results += [
         CheckResult(1, "missing_latest", sid, "warn", "La fuente ya no envía su último mes")

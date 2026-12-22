@@ -26,6 +26,14 @@ def detect_revisions(old: pd.DataFrame, new: pd.DataFrame, eps: float = 1e-9) ->
     )[VINTAGE_COLUMNS].reset_index(drop=True)
 
 
+def revisions_of_month(path: Path, month: str) -> pd.DataFrame:
+    """Revisions detected during ``month``, by any run, not only the current one."""
+    if not path.exists():
+        return pd.DataFrame(columns=VINTAGE_COLUMNS)
+    log = pd.read_csv(path)
+    return log[log["detected_at"].str.startswith(month)].reset_index(drop=True)
+
+
 def append_vintages(revisions: pd.DataFrame, path: Path) -> None:
     if revisions.empty:
         return

@@ -3,6 +3,7 @@ import pytest
 
 from factory.models import STAGING_COLUMNS, ReportConfig, SeriesSpec
 from factory.quality import (
+    check_completeness,
     check_plausibility,
     check_reconciliation,
     check_revisions,
@@ -11,6 +12,8 @@ from factory.quality import (
     write_quality_report,
 )
 from factory.vintages import VINTAGE_COLUMNS
+
+GEOS = "dataset?unit=X&geo=ES&geo=EU27_2020"
 
 
 def frame(**series):
@@ -27,8 +30,8 @@ def config(*specs, reconcile=()):
     return ReportConfig("demo", "Demo", "1999-01", list(specs), list(reconcile), 0.05)
 
 
-def spec(series_id="ecb_a", source="ecb", low=-5, high=30, jump=3.0):
-    return SeriesSpec(series_id, source, "KEY", "pct", "M", "Serie", low, high, jump, True)
+def spec(series_id="ecb_a", source="ecb", low=-5, high=30, jump=3.0, key="KEY"):
+    return SeriesSpec(series_id, source, key, "pct", "M", "Serie", low, high, jump, True)
 
 
 def found(results, status):
@@ -84,6 +87,35 @@ def test_no_data_fails():
     assert is_blocking(check_technical(frame()))
 
 
+def test_complete_data_pass():
+    df = frame(ecb_a=months("2026-10", 2), estat_h_es=months("2026-10", 2))
+    cfg = config(spec(), spec("estat_h", "eurostat", key="dataset?geo=ES"))
+    results = check_completeness(df, cfg, "2026-11")
+    assert {(r.level, r.status) for r in results} == {(1, "pass")}
+
+
+def test_country_without_the_expected_month_warns():
+    df = frame(estat_h_es=months("2026-10", 2), estat_h_eu27_2020=months("2026-10", 1))
+    [result] = check_completeness(df, config(spec("estat_h", "eurostat", key=GEOS)), "2026-11")
+    assert (result.series_id, result.status) == ("estat_h", "warn")
+    assert "eu27_2020" in result.detail and "estat_h_es" not in result.detail
+
+
+def test_every_series_late_warns():
+    """Nothing newer than October, although the November data is due."""
+    df = frame(ecb_a=months("2026-09", 2))
+    assert found(check_completeness(df, config(spec()), "2026-11"), "warn") == [
+        ("completeness", "ecb_a")
+    ]
+
+
+def test_configured_series_without_any_data_fails():
+    df = frame(estat_h_es=months("2026-10", 2))
+    [result] = check_completeness(df, config(spec("estat_h", "eurostat", key=GEOS)), "2026-11")
+    assert (result.series_id, result.status) == ("estat_h", "fail")
+    assert "eu27_2020" in result.detail
+
+
 # Level 2: plausibility
 
 
@@ -121,11 +153,17 @@ def test_only_the_last_12_months_are_checked():
 
 def test_eurostat_limits_apply_to_every_country():
     df = frame(estat_hicp_es={"2026-11": 31.0}, estat_hicp_eu27_2020={"2026-11": 32.0})
-    results = check_plausibility(df, config(spec("estat_hicp", "eurostat")))
+    results = check_plausibility(df, config(spec("estat_hicp", "eurostat", key=GEOS)))
     assert found(results, "warn") == [
         ("bounds", "estat_hicp_es"),
         ("bounds", "estat_hicp_eu27_2020"),
     ]
+
+
+def test_limits_do_not_leak_to_series_with_a_longer_name():
+    df = frame(estat_hicp_core_es={"2026-11": 31.0})
+    results = check_plausibility(df, config(spec("estat_hicp", "eurostat", key=GEOS)))
+    assert found(results, "warn") == []
 
 
 def test_null_limits_disable_the_check():

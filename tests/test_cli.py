@@ -147,6 +147,34 @@ def test_revision_is_logged_and_warned(run, tmp_path):
     assert log[1] == "ecb_a,2026-10,2.0,2.2,2026-12-27"
 
 
+def test_revision_stays_in_the_report_for_the_rest_of_the_month(run, tmp_path):
+    """The day-27 report must still show what the day-20 run found."""
+    old = {sid: {"2026-10": 1.9, "2026-11": 2.1} for sid in GOOD}
+    run(old, datetime(2026, 11, 20, tzinfo=UTC))
+    run(GOOD)
+    run(GOOD, LATER)
+    result = last_run(tmp_path)
+    assert result["revisions"] == 0
+    assert len([w for w in result["warnings"] if w.startswith("revisions")]) == 2
+    run(GOOD, datetime(2027, 1, 20, tzinfo=UTC))
+    assert not [w for w in last_run(tmp_path)["warnings"] if w.startswith("revisions")]
+
+
+def test_new_month_missing_for_one_series_warns(run, tmp_path):
+    october = {sid: {"2026-10": 2.0} for sid in GOOD}
+    run(october, datetime(2026, 11, 20, tzinfo=UTC))
+    assert run({**GOOD, "ecb_b": {"2026-10": 2.0}}) == 0
+    result = last_run(tmp_path)
+    assert result["status"] == "warnings"
+    assert ["ecb_b" in w and "2026-11" in w for w in result["warnings"]] == [True]
+
+
+def test_empty_series_on_first_load_blocks(run, tmp_path):
+    assert run({**GOOD, "ecb_a": {}}) == 1
+    assert not curated(tmp_path).exists()
+    assert "ecb_a" in last_run(tmp_path)["failures"][0]
+
+
 def test_missing_latest_month_keeps_the_row_and_warns(run, tmp_path):
     run(GOOD)
     before = curated(tmp_path).read_bytes()

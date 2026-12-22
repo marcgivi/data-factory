@@ -1,5 +1,5 @@
 -- Every EU country and both aggregates, from Eurostat.
--- The ranking covers the latest month and only countries that use the euro and have data.
+-- The ranking covers the countries that use the euro and have data in their latest month.
 WITH parsed AS (
     SELECT
         date,
@@ -20,17 +20,23 @@ by_country AS (
     GROUP BY date, geo
 ),
 
+euro_countries AS (
+    SELECT
+        date,
+        geo,
+        headline
+    FROM by_country
+    INNER JOIN int_countries USING (geo)
+    WHERE euro_since <= date AND headline IS NOT NULL
+),
+
 ranked AS (
     SELECT
         date,
         geo,
         rank() OVER (ORDER BY headline DESC) AS position
-    FROM by_country
-    INNER JOIN int_countries USING (geo)
-    WHERE
-        date = (SELECT max(date) FROM by_country)
-        AND euro_since <= date
-        AND headline IS NOT NULL
+    FROM euro_countries
+    WHERE date = (SELECT max(date) FROM euro_countries)
 )
 
 SELECT

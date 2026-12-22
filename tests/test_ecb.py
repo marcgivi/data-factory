@@ -72,6 +72,32 @@ def test_month_end_does_not_depend_on_row_order():
     assert list(df["value"]) == [2.25, 2.5, 2.5]
 
 
+def cut_at(day):
+    """The September 2026 fixture as if the response had stopped at ``day``."""
+    head, *rows = (FIXTURES / "ecb_dfr_change_mid_month.csv").read_text().splitlines()
+    return "\n".join([head, *(row for row in rows if row.split(",")[8] <= day)]).encode()
+
+
+def test_daily_month_without_its_last_day_is_dropped():
+    """Cut on the 15th, September would be stored as 2.25, the rate before the change."""
+    df = EcbConnector().to_staging(spec(), cut_at("2026-09-15"), "2026-12-22")
+    assert list(df["date"]) == ["2026-08"]
+
+
+def test_business_day_month_may_end_a_few_days_early():
+    df = EcbConnector().to_staging(spec(freq="B"), cut_at("2026-09-28"), "2026-12-22")
+    assert list(df["date"]) == ["2026-08", "2026-09"]
+    df = EcbConnector().to_staging(spec(freq="B"), cut_at("2026-09-15"), "2026-12-22")
+    assert list(df["date"]) == ["2026-08"]
+
+
+def test_rejects_a_key_that_returns_several_series():
+    one = (FIXTURES / "ecb_euribor_12m.csv").read_text()
+    other = (FIXTURES / "ecb_euribor_3m.csv").read_text().partition("\n")[2]
+    with pytest.raises(ValueError, match="several series"):
+        EcbConnector().to_staging(spec(freq="M"), (one + other).encode(), "2026-12-22")
+
+
 def test_current_month_dropped():
     df = staging("ecb_dfr.csv", extracted_at="2026-12-22")
     assert list(df["date"]) == ["2026-10", "2026-11"]
@@ -104,11 +130,28 @@ def test_retry_then_fail():
 
 
 @responses.activate
-def test_retry_on_timeout():
-    responses.get(URL, body=requests.Timeout())
+@pytest.mark.parametrize(
+    "error",
+    [
+        requests.Timeout,
+        requests.ConnectionError,
+        requests.exceptions.ChunkedEncodingError,  # connection dropped halfway
+        requests.exceptions.ContentDecodingError,
+    ],
+)
+def test_retry_on_network_error(error):
+    responses.get(URL, body=error())
     with pytest.raises(SourceUnavailable):
         get_with_retry(URL)
     assert len(responses.calls) == 6
+
+
+@responses.activate
+def test_any_other_request_error_is_source_unavailable():
+    responses.get(URL, body=requests.TooManyRedirects())
+    with pytest.raises(SourceUnavailable):
+        get_with_retry(URL)
+    assert len(responses.calls) == 1
 
 
 @responses.activate

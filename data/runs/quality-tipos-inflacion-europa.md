@@ -1,6 +1,6 @@
 # Informe de calidad
 
-🟢 24 · 🟡 1 · 🔴 0
+🟢 25 · 🟡 1 · 🔴 0
 
 |  | Nivel | Control | Serie | Detalle |
 | --- | --- | --- | --- | --- |
@@ -11,6 +11,7 @@
 | 🟢 | 1. Técnico | empty_values | Todas | No hay valores vacíos |
 | 🟢 | 1. Técnico | duplicates | Todas | No hay meses repetidos |
 | 🟢 | 1. Técnico | gaps | Todas | No faltan meses intermedios |
+| 🟢 | 1. Técnico | completeness | Todas | Todas las series llegan a 2026-11 |
 | 🟢 | 2. Plausibilidad | plausibility | ecb_euribor_12m | Valores y cambios mensuales dentro de lo previsto |
 | 🟢 | 2. Plausibilidad | plausibility | ecb_euribor_3m | Valores y cambios mensuales dentro de lo previsto |
 | 🟢 | 2. Plausibilidad | plausibility | ecb_dfr | Valores y cambios mensuales dentro de lo previsto |

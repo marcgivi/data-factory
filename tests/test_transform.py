@@ -80,6 +80,15 @@ def test_ranking_latest_month(marts):
     assert ranks == {("2026-11", "ES"): "1", ("2026-11", "BG"): "2", ("2026-11", "DE"): "3"}
 
 
+def test_ranking_ignores_a_month_that_only_an_aggregate_has(staging_dir, tmp_path):
+    with (staging_dir / "staging_small.csv").open("a", encoding="utf-8") as f:
+        f.write("estat_hicp_headline_ea,2026-12,3.0,pct_yoy,M,eurostat,2027-01-07\n")
+    df = run_sql_models(staging_dir, REPORT / "sql", tmp_path / "out")["mart_inflacion_paises"]
+    ranked = df[df["rank_headline_latest"].notna()]
+    assert set(ranked["date"]) == {"2026-11"}
+    assert len(ranked) == 3
+
+
 def test_countries_outside_the_euro_stay_in_the_table(marts):
     romania = [row for row in marts["mart_inflacion_paises"] if row["geo"] == "RO"]
     assert [(row["geo_name_es"], row["headline"]) for row in romania] == [("Rumanía", "9.0")]

@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from typing import Literal
+from urllib.parse import parse_qs
 
 STAGING_COLUMNS: tuple[str, ...] = (
     "series_id",
@@ -28,6 +29,18 @@ class SeriesSpec:
     max: float | None
     max_monthly_jump: float | None
     required_for_edition: bool
+
+    def for_geo(self, geo: str) -> str:
+        """Id of one country in a source that returns several per request (Eurostat)."""
+        return f"{self.series_id}_{geo}".lower()
+
+    @property
+    def expanded_ids(self) -> list[str]:
+        """Every series id that this entry must produce."""
+        if self.source != "eurostat":
+            return [self.series_id]
+        geos = parse_qs(self.key.partition("?")[2]).get("geo", [])
+        return [self.for_geo(geo) for geo in geos]
 
 
 @dataclass

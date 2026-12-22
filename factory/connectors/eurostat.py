@@ -39,7 +39,7 @@ class EurostatConnector:
                 continue
             rows.append(
                 {
-                    "series_id": f"{spec.series_id}_{item['geo']}".lower(),
+                    "series_id": spec.for_geo(item["geo"]),
                     "date": item["time"],
                     "value": float(value),
                     "unit": spec.unit,
