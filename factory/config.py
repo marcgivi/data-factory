@@ -1,6 +1,7 @@
 """Load and validate report definitions."""
 
 import json
+import re
 from pathlib import Path
 
 import yaml
@@ -11,7 +12,7 @@ from factory.models import ReportConfig, SeriesSpec
 SCHEMA_PATH = Path(__file__).resolve().parents[1] / "schemas" / "report-config.schema.json"
 ALLOWED_SOURCES = ("ecb", "eurostat")
 # Fixed compositions go stale when a country joins the euro: use EA (Eurostat) or U2 (ECB).
-FIXED_EURO_AREA = ("EA19", "EA20")
+FIXED_EURO_AREA = re.compile(r"EA\d+")
 
 
 def load_report_config(path: Path) -> ReportConfig:
@@ -65,7 +66,6 @@ def _check_series(series: list[SeriesSpec]) -> list[str]:
         if spec.series_id in seen:
             problems.append(f"duplicate series_id '{spec.series_id}'")
         seen.add(spec.series_id)
-        for geo in FIXED_EURO_AREA:
-            if geo in spec.key:
-                problems.append(f"{spec.series_id}: fixed euro-area composition {geo} in key")
+        for geo in FIXED_EURO_AREA.findall(spec.key):
+            problems.append(f"{spec.series_id}: fixed euro-area composition {geo} in key")
     return problems

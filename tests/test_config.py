@@ -90,7 +90,7 @@ def test_rejects_duplicate_series_id(write):
         load_report_config(write(config))
 
 
-@pytest.mark.parametrize("geo", ["EA19", "EA20"])
+@pytest.mark.parametrize("geo", ["EA19", "EA20", "EA21", "EA22"])
 def test_rejects_fixed_euro_area_composition(write, geo):
     config = deepcopy(CONFIG)
     config["series"][0] |= {

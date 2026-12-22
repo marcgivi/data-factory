@@ -70,7 +70,7 @@
           "type": "string"
         },
         "key": {
-          "description": "Series code at the source. ECB: DATAFLOW/SERIES_KEY. Eurostat: dataset?dimension=code&..., repeating geo= for each country. For the euro area use the changing composition (EA or U2), never EA19 or EA20.",
+          "description": "Series code at the source. ECB: DATAFLOW/SERIES_KEY. Eurostat: dataset?dimension=code&..., repeating geo= for each country. For the euro area use the changing composition (EA or U2), never a fixed one such as EA20 or EA21.",
           "type": "string",
           "minLength": 1
         },
