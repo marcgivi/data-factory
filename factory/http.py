@@ -3,6 +3,9 @@
 import requests
 from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
 
+# The ECB often times out or answers 504 the first time a series is requested; it then has the
+# answer ready, so being patient works.
+ATTEMPTS = 6
 TIMEOUT_SECONDS = 150  # the first ECB request for a series can take over a minute
 
 
@@ -16,12 +19,12 @@ class _Temporary(SourceUnavailable):
 
 @retry(
     retry=retry_if_exception_type(_Temporary),
-    stop=stop_after_attempt(3),
+    stop=stop_after_attempt(ATTEMPTS),
     wait=wait_exponential(multiplier=5, max=60),
     reraise=True,
 )
 def get_with_retry(url: str, params: dict | None = None) -> requests.Response:
-    """GET a URL. Raises SourceUnavailable after 3 attempts, or at once if a retry cannot help."""
+    """GET a URL. Raises SourceUnavailable after 6 attempts, or at once if a retry cannot help."""
     try:
         response = requests.get(url, params=params, timeout=TIMEOUT_SECONDS)
     except (requests.Timeout, requests.ConnectionError) as exc:

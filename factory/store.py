@@ -1,5 +1,6 @@
 """Raw copies of each download and the staging history."""
 
+import gzip
 from dataclasses import dataclass
 from itertools import count
 from pathlib import Path
@@ -18,21 +19,22 @@ class StagingUpdate:
 
 
 def save_raw(source: str, series_id: str, payload: bytes, extracted_at: str, root: Path) -> Path:
-    """Save a response as ``<root>/raw/<source>/<day>/<series_id>.<ext>``. ``root`` is ``data/``.
+    """Save a response as ``<root>/raw/<source>/<day>/<series_id>.<ext>.gz``.
 
+    ``root`` is ``data/``. Compressed because the ECB files take 11 MB per run, 0.2 MB in gzip.
     Existing files are never overwritten: a different response on the same day gets a suffix.
     """
     folder = root / "raw" / source / extracted_at[:10]
     folder.mkdir(parents=True, exist_ok=True)
     ext = "json" if payload.lstrip().startswith(b"{") else "csv"
-    path = folder / f"{series_id}.{ext}"
+    path = folder / f"{series_id}.{ext}.gz"
     for n in count(2):
         if not path.exists():
-            path.write_bytes(payload)
+            path.write_bytes(gzip.compress(payload, mtime=0))
             return path
-        if path.read_bytes() == payload:
+        if gzip.decompress(path.read_bytes()) == payload:
             return path
-        path = folder / f"{series_id}-{n}.{ext}"
+        path = folder / f"{series_id}-{n}.{ext}.gz"
 
 
 def upsert_staging(new: pd.DataFrame, path: Path) -> StagingUpdate:

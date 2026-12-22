@@ -100,7 +100,7 @@ def test_retry_then_fail():
     responses.get(URL, status=503)
     with pytest.raises(SourceUnavailable):
         get_with_retry(URL)
-    assert len(responses.calls) == 3
+    assert len(responses.calls) == 6
 
 
 @responses.activate
@@ -108,7 +108,7 @@ def test_retry_on_timeout():
     responses.get(URL, body=requests.Timeout())
     with pytest.raises(SourceUnavailable):
         get_with_retry(URL)
-    assert len(responses.calls) == 3
+    assert len(responses.calls) == 6
 
 
 @responses.activate

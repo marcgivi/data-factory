@@ -1,3 +1,5 @@
+import gzip
+
 import pandas as pd
 import pytest
 
@@ -97,11 +99,11 @@ def test_duplicate_rows_are_rejected(path):
 
 
 def test_raw_path_and_content(tmp_path):
-    csv = save_raw("ecb", "ecb_dfr", b"KEY,FREQ\n", "2026-12-20", tmp_path)
+    csv = save_raw("ecb", "ecb_dfr", b"KEY,FREQ\r\n", "2026-12-20", tmp_path)
     json = save_raw("eurostat", "estat_hicp", b'{"id": []}', "2026-12-20", tmp_path)
-    assert csv == tmp_path / "raw" / "ecb" / "2026-12-20" / "ecb_dfr.csv"
-    assert json == tmp_path / "raw" / "eurostat" / "2026-12-20" / "estat_hicp.json"
-    assert csv.read_bytes() == b"KEY,FREQ\n"
+    assert csv == tmp_path / "raw" / "ecb" / "2026-12-20" / "ecb_dfr.csv.gz"
+    assert json == tmp_path / "raw" / "eurostat" / "2026-12-20" / "estat_hicp.json.gz"
+    assert gzip.decompress(csv.read_bytes()) == b"KEY,FREQ\r\n"
 
 
 def test_raw_never_overwritten(tmp_path):
@@ -109,6 +111,6 @@ def test_raw_never_overwritten(tmp_path):
     same = save_raw("ecb", "ecb_dfr", b"one", "2026-12-20", tmp_path)
     other = save_raw("ecb", "ecb_dfr", b"two", "2026-12-20", tmp_path)
     assert same == first
-    assert other != first
-    assert first.read_bytes() == b"one"
-    assert other.read_bytes() == b"two"
+    assert other.name == "ecb_dfr-2.csv.gz"
+    assert gzip.decompress(first.read_bytes()) == b"one"
+    assert gzip.decompress(other.read_bytes()) == b"two"

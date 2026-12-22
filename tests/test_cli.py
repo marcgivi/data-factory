@@ -91,7 +91,7 @@ def curated(tmp_path):
 def test_happy_path_writes_curated(run, tmp_path):
     assert run(GOOD) == 0
     assert curated(tmp_path).read_text() == "date,value\n2026-10,2.0\n2026-11,2.1\n"
-    assert (tmp_path / "data" / "raw" / "ecb" / "2026-12-20" / "ecb_a.json").exists()
+    assert (tmp_path / "data" / "raw" / "ecb" / "2026-12-20" / "ecb_a.json.gz").exists()
     assert "🔴 0" in (tmp_path / "data" / "runs" / "quality-demo.md").read_text(encoding="utf-8")
     assert last_run(tmp_path) == {
         "run_at": "2026-12-20T06:17:00+00:00",
