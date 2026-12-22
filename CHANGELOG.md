@@ -10,3 +10,4 @@ Notable changes to this project. Format based on [Keep a Changelog](https://keep
 - Architecture decision record 0001.
 - Shared disclaimer for every report.
 - Series definition and recorded API samples for the first report, "Tipos de interés e inflación en Europa".
+- Report configuration format: documented JSON Schema, loader and validation of every report in CI.
