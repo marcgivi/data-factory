@@ -20,6 +20,9 @@ dependencies = [
     "tenacity",
 ]
 
+[project.scripts]
+factory = "factory.cli:main"
+
 [dependency-groups]
 dev = ["pytest", "responses", "ruff"]
 

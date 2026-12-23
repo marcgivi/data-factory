@@ -7,17 +7,20 @@ An automated pipeline that turns official public data into validated, regularly 
 The engine is built once and shared. Each report is mostly configuration, and each data source is a
 reusable connector.
 
-> **Status:** early development. The project structure, tests and first series definitions are in
-> place. The pipeline itself is being built.
+> **Status:** in development. The data engine works: it downloads, checks and stores the data of the
+> first report. The dashboard, the PDF and the monthly automation come next.
 
-## How it will work
+## How it works
 
 | Layer | What it holds | Rule |
 | --- | --- | --- |
-| Raw | API responses, exactly as received | Never modified |
-| Staging | All series in one long format | Format changes only, never values |
+| Raw | API responses, exactly as received (compressed) | Never modified |
+| Staging | All series in one long format, monthly | Values revised by a source are updated, and every change is logged |
 | Curated | Validated series and calculations | Written only if the quality checks pass |
-| Outputs | Dashboard, PDF and one-pager | Every figure comes from curated data |
+| Outputs (next) | Dashboard, PDF and one-pager | Every figure comes from curated data |
+
+Quality checks run on four levels: technical, plausibility, revisions, and reconciliation between
+sources. An error stops the update and keeps the previous curated data.
 
 See [ADR 0001](docs/adr/0001-architecture.md) for the reasoning behind this design.
 
@@ -38,6 +41,9 @@ You need [uv](https://docs.astral.sh/uv/).
 uv sync
 uv run pytest
 uv run ruff check .
+
+# Download, check and update the data of a report (the ECB can take several minutes)
+uv run factory data --report tipos-inflacion-europa
 ```
 
 ## License

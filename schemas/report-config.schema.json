@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Report definition",
+  "description": "Format of reports/<report_id>/config.yaml. One file defines one report.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["report_id", "title_es", "start", "series", "reconcile", "tolerance_pp"],
+  "properties": {
+    "report_id": {
+      "description": "Unique id of the report, in lowercase with hyphens. Same as its folder name; used in URLs, file names and Git tags.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "title_es": {
+      "description": "Report title in Spanish, as shown to readers.",
+      "type": "string",
+      "minLength": 1
+    },
+    "start": {
+      "description": "First month to request, as YYYY-MM. A series that begins later simply starts where its data starts.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+    },
+    "series": {
+      "description": "Series to download. Each one is a single request to a source.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/series" }
+    },
+    "reconcile": {
+      "description": "Pairs of series ids that measure the same thing in two sources. They must match, within tolerance_pp, in every month present in both. For Eurostat use the expanded id: <series_id>_<geo>. Empty list if there is nothing to compare.",
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": { "type": "string" },
+        "minItems": 2,
+        "maxItems": 2
+      }
+    },
+    "tolerance_pp": {
+      "description": "Largest difference allowed between reconciled series, in percentage points.",
+      "type": "number",
+      "minimum": 0
+    }
+  },
+  "$defs": {
+    "series": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "series_id",
+        "source",
+        "key",
+        "unit",
+        "freq",
+        "label_es",
+        "min",
+        "max",
+        "max_monthly_jump",
+        "required_for_edition"
+      ],
+      "properties": {
+        "series_id": {
+          "description": "Unique id of the series, in lowercase with underscores. A Eurostat series with several countries expands to <series_id>_<geo>.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$"
+        },
+        "source": {
+          "description": "Connector that downloads the series: 'ecb' or 'eurostat'. The list of connectors lives in factory/config.py.",
+          "type": "string"
+        },
+        "key": {
+          "description": "Series code at the source. ECB: DATAFLOW/SERIES_KEY. Eurostat: dataset?dimension=code&..., repeating geo= for each country. For the euro area use the changing composition (EA or U2), never a fixed one such as EA20 or EA21.",
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "description": "Unit of the values: 'pct' (percent) or 'pct_yoy' (annual rate of change, percent).",
+          "type": "string",
+          "minLength": 1
+        },
+        "freq": {
+          "description": "Frequency at the source: M (monthly), B (business days) or D (daily). B and D are reduced to the last value of each month; months that end early are dropped.",
+          "enum": ["M", "B", "D"]
+        },
+        "label_es": {
+          "description": "Name of the series in Spanish, as shown to readers.",
+          "type": "string",
+          "minLength": 1
+        },
+        "min": {
+          "description": "Lowest plausible value. Below it, the quality report shows a warning. null disables the check.",
+          "type": ["number", "null"]
+        },
+        "max": {
+          "description": "Highest plausible value. Above it, the quality report shows a warning. null disables the check.",
+          "type": ["number", "null"]
+        },
+        "max_monthly_jump": {
+          "description": "Largest plausible change from one month to the next, in the unit of the series. Above it, the quality report shows a warning. null disables the check.",
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "required_for_edition": {
+          "description": "true if a monthly edition cannot be published until this series has data for that month.",
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

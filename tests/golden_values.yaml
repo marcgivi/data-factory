@@ -1,0 +1,13 @@
+# Published figures, copied by hand from official press releases. The pipeline must return them.
+- series_id: estat_hicp_headline_ea
+  date: "2022-10"
+  value: 10.6
+  source: Eurostat euro indicators 130/2022, 17 November 2022
+- series_id: estat_hicp_headline_es
+  date: "2022-10"
+  value: 7.3
+  source: Eurostat euro indicators 130/2022, 17 November 2022
+- series_id: ecb_dfr
+  date: "2023-09"
+  value: 4.0
+  source: ECB press release, 14 September 2023 (in force from 20 September 2023)
