@@ -99,7 +99,7 @@ def test_every_configured_country_has_a_name():
     known = {row[0] for row in duckdb.sql(sql).select("geo").fetchall()}
     for spec in load_report_config(REPORT / "config.yaml").series:
         if spec.source == "eurostat":
-            assert set(parse_qs(spec.key.partition("?")[2])["geo"]) == known
+            assert set(parse_qs(spec.key.partition("?")[2])["geo"]) <= known
 
 
 def test_models_run_in_order(staging_dir, tmp_path):

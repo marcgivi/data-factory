@@ -131,3 +131,30 @@ def test_schema_documents_every_field():
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
     fields = schema["properties"] | schema["$defs"]["series"]["properties"]
     assert [name for name, spec in fields.items() if not spec.get("description")] == []
+
+
+EURO_21 = "AT BE BG CY DE EE EL ES FI FR HR IE IT LT LU LV MT NL PT SI SK".split()
+
+
+def test_tipos_config_has_components_and_contributions():
+    by_id = {s.series_id: s for s in load_report_config(TIPOS).series}
+    # Components by country: the 21 euro countries plus the euro area, nothing else.
+    for series_id, coicop in (
+        ("estat_hicp_energy", "NRG"),
+        ("estat_hicp_food", "FOOD"),
+        ("estat_hicp_services", "SERV"),
+    ):
+        spec = by_id[series_id]
+        assert spec.key.startswith(f"prc_hicp_minr?coicop18={coicop}&unit=RCH_A&")
+        assert spec.key.split("&geo=")[1:] == EURO_21 + ["EA"]
+        assert spec.unit == "pct_yoy"
+    # Contributions to euro area inflation: four parts that add up to the total.
+    for series_id, coicop in (
+        ("estat_contrib_energy", "NRG"),
+        ("estat_contrib_food", "FOOD"),
+        ("estat_contrib_services", "SERV"),
+        ("estat_contrib_goods", "IGD_NNRG"),
+    ):
+        spec = by_id[series_id]
+        assert spec.key == f"prc_hicp_ctr?coicop18={coicop}&unit=PC_PNT&geo=EA"
+        assert spec.unit == "pp"
