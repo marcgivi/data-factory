@@ -1,0 +1,6 @@
+decision_date,effective_date,inflation_month,source_url,inflation_month_source
+1999-11-04,1999-11-05,1999-09,https://www.ecb.europa.eu/press/pr/date/1999/html/pr991104.en.html,"Eurostat news release 106/1999 of 20 Oct 1999 (September); there was no flash estimate yet, so October was published after the decision"
+2005-12-01,2005-12-06,2005-11,https://www.ecb.europa.eu/press/pr/date/2005/html/pr051201.en.html,"Eurostat flash estimate for November 2005 (published at the end of November, before the decision)"
+2011-04-07,2011-04-13,2011-03,https://www.ecb.europa.eu/press/pr/date/2011/html/pr110407.en.html,"Eurostat flash estimate for March 2011 (published at the end of March, before the decision)"
+2022-07-21,2022-07-27,2022-06,https://www.ecb.europa.eu/press/pr/date/2022/html/ecb.mp220721~53e5bdd317.en.html,Eurostat flash estimate for June 2022 (published on 1 July 2022)
+2026-06-11,2026-06-17,2026-05,https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp260611~4d41bd5e83.en.html,Eurostat flash estimate for May 2026 (published on 2 June 2026)

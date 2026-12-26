@@ -21,6 +21,7 @@ COLUMNS = {
         "headline",
         "core",
         "rank_headline_latest",
+        "in_euro",
     ],
     "mart_ine": ["date", "ipc", "ipc_core"],
     "mart_componentes": ["date", "geo", "geo_name_es", "energy", "food", "services"],
@@ -157,3 +158,10 @@ def test_mart_contribuciones(marts):
     assert marts["mart_contribuciones"] == [
         {"date": "2026-11", "energy": "1.63", "food": "0.3", "services": "1.44", "goods": "0.28"}
     ]
+
+
+def test_country_mart_flags_euro_membership(marts):
+    flags = {(row["date"], row["geo"]): row["in_euro"] for row in marts["mart_inflacion_paises"]}
+    assert flags["2026-11", "ES"] == "true"
+    assert flags["2026-11", "RO"] == "false"
+    assert flags["2026-11", "EA"] == "false"
