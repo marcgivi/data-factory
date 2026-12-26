@@ -1,6 +1,6 @@
 # Design: report outputs for "Tipos de interés e inflación en la zona euro" (task T1.12)
 
-Status: for Marc's approval, 26 Dec 2026 (builder check done; Marc's answers included).
+Status: **approved by Marc on 26 Dec 2026**, including the phone layout (§7.5). Builder check done.
 Parent documents: "Diseño v1 de la Fábrica (aprobado)" and "Plan de implementación v1" (Notion). This
 document replaces Task 9 ("Outputs with Quarto") of the v1 plan and adds what the approved mock-up needs.
 
@@ -144,7 +144,7 @@ ADR 0002 records A and why it deviates from the approved plan (Quarto).
   gráfico" toggles; General/Subyacente; country selector + optional second country (any of the 21).
 - **Edition selector**: lists the published editions (`site/{report}/editions.json`, Task 10) and opens
   the archived page of that edition as it was published. Starts with November 2026; one more each month.
-- Responsive: one column on phones; charts keep their labels readable; nothing cut.
+- Responsive: see §7.5 (phone layout, approved by Marc).
 - **PDF** (A4): the same sections as the page in print layout, charts at the default period (since
   1999), the month commentary, "¿Van de la mano?", ranking, comparison with Spain, then the
   Methodology text and the disclaimer. **One-pager** (one A4 page): title, edition, 4 KPIs, chart 1, the
@@ -156,6 +156,25 @@ ADR 0002 records A and why it deviates from the approved plan (Quarto).
   (IPCA vs IPC, core, month-end rates vs monthly averages, complete months), every calculation
   (correlation, cycles and "last published figure", mortgage example, rounding rule of §7.4), the ECB
   target history, sources with links, and the latest quality report summary.
+
+### 7.5 Phone layout (approved 26 Dec 2026)
+
+Reference: `/home/claude/mock/build7m.py` → `M1.html`; image `Maqueta movil.png` (390 px wide, iPhone
+size). Same content and order as the desktop page; below about 600 px wide:
+- Title and subtitle on top; the edition selector ("Fecha del informe") under them, full width.
+- KPI cards in a 2 × 2 grid; the card notes wrap under the value.
+- Line charts: no labels at the line ends (no room). The latest value of each series goes in a row of
+  colour chips above the chart ("● Inflación z. euro **3,7 %**  ● Euribor 12 m **3,314 %** …"); the
+  end-of-line dots stay. The 2 % line keeps its label ("Objetivo actual: 2 %") at the left, over the line.
+  About 5-6 y-axis ticks and one x tick every 5 years.
+- Period controls: the five preset buttons fit in one row; the two "Desde"/"Hasta" sliders become one
+  range slider with two handles, with the two dates under its ends.
+- "Añadir al gráfico" options and the country selectors wrap onto several lines.
+- Every 3-column text block stacks into one column; the three correlation cards stack (title on top,
+  value and label on one line).
+- Cycle chart: short labels ("nov 1999", "1,2 % (sep.)").
+- Ranking: one column, 1-21 with the euro area in its place.
+- Charts fill the card width; nothing is cut or scrolls sideways.
 
 ### 7.3 Texts
 
