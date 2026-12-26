@@ -79,7 +79,7 @@ def hike_cycles(dfr: pd.Series) -> list[str]:
 def cycle_table(dfr: pd.Series, inflation: pd.Series, reference: pd.DataFrame) -> list[Cycle]:
     """Each cycle with the last inflation figure published on the day the ECB decided."""
     detected = hike_cycles(dfr)
-    known = {str(d)[:7]: row for d, row in zip(reference["effective_date"], reference.itertuples())}
+    known = {str(row.effective_date)[:7]: row for row in reference.itertuples()}
     missing = [m for m in detected if m not in known]
     if missing:
         raise PremiseBroken(
