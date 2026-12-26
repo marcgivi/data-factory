@@ -1,6 +1,6 @@
 # Informe de calidad
 
-🟢 25 · 🟡 1 · 🔴 0
+🟢 35 · 🟡 1 · 🔴 0
 
 |  | Nivel | Control | Serie | Detalle |
 | --- | --- | --- | --- | --- |
@@ -22,6 +22,16 @@
 | 🟢 | 2. Plausibilidad | plausibility | ecb_hicp_es_headline | Valores y cambios mensuales dentro de lo previsto |
 | 🟢 | 2. Plausibilidad | plausibility | ecb_hicp_es_core | Valores y cambios mensuales dentro de lo previsto |
 | 🟢 | 2. Plausibilidad | plausibility | estat_hicp_core | Valores y cambios mensuales dentro de lo previsto |
+| 🟢 | 2. Plausibilidad | plausibility | estat_hicp_energy | Valores y cambios mensuales dentro de lo previsto |
+| 🟢 | 2. Plausibilidad | plausibility | estat_hicp_food | Valores y cambios mensuales dentro de lo previsto |
+| 🟢 | 2. Plausibilidad | plausibility | estat_hicp_services | Valores y cambios mensuales dentro de lo previsto |
+| 🟢 | 2. Plausibilidad | plausibility | estat_contrib_energy | Valores y cambios mensuales dentro de lo previsto |
+| 🟢 | 2. Plausibilidad | plausibility | estat_contrib_food | Valores y cambios mensuales dentro de lo previsto |
+| 🟢 | 2. Plausibilidad | plausibility | estat_contrib_services | Valores y cambios mensuales dentro de lo previsto |
+| 🟢 | 2. Plausibilidad | plausibility | estat_contrib_goods | Valores y cambios mensuales dentro de lo previsto |
+| 🟢 | 2. Plausibilidad | plausibility | ine_ipc_es | Valores y cambios mensuales dentro de lo previsto |
+| 🟢 | 2. Plausibilidad | plausibility | ine_ipc_core_es | Valores y cambios mensuales dentro de lo previsto |
+| 🟢 | 2. Plausibilidad | contributions_sum | Todas | Las contribuciones suman la inflación de la zona euro |
 | 🟢 | 3. Revisiones | revisions | Todas | Las fuentes no han revisado datos |
 | 🟢 | 4. Conciliación | reconciliation | ecb_hicp_ea_headline / estat_hicp_headline_ea | Coinciden en los 335 meses comunes |
 | 🟢 | 4. Conciliación | reconciliation | ecb_hicp_ea_core / estat_hicp_core_ea | Coinciden en los 312 meses comunes |
