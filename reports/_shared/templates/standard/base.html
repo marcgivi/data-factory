@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title }} · {{ page.edition_label | lower }}</title>
+<style>{{ css | safe }}</style>
+{% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<div class="w">
+{% block body %}{% endblock %}
+<footer>
+<b>Fuentes:</b> {{ page.sources }} {{ page.cutoff_label }}.
+<a href="metodologia.html">Metodología</a> · <a href="../index.html">Ediciones anteriores</a>
+<br><br>{{ disclaimer | safe }}
+</footer>
+</div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

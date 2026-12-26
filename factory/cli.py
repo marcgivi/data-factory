@@ -1,11 +1,16 @@
-"""Command line: ``factory data --report <report_id>``."""
+"""Command line.
+
+``factory data --report <id>`` downloads and checks the data of a report;
+``factory render --report <id> --edition AAAAMM`` builds the outputs of one edition.
+"""
 
 import argparse
 import json
+import re
 import shutil
 import sys
 import tempfile
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 import pandas as pd
@@ -14,6 +19,7 @@ from factory.config import load_report_config
 from factory.connectors import get_connector
 from factory.http import SourceUnavailable
 from factory.models import CheckResult, ReportConfig
+from factory.page import PremiseBroken
 from factory.quality import (
     check_completeness,
     check_contributions,
@@ -24,11 +30,12 @@ from factory.quality import (
     is_blocking,
     write_quality_report,
 )
+from factory.render import render_report
 from factory.store import StagingUpdate, save_raw, upsert_staging
 from factory.transform import run_sql_models
 from factory.vintages import append_vintages, revisions_of_month
 
-EXIT_OK, EXIT_BLOCKED, EXIT_SOURCE_UNAVAILABLE = 0, 1, 2
+EXIT_OK, EXIT_BLOCKED, EXIT_SOURCE_UNAVAILABLE, EXIT_PREMISE_BROKEN = 0, 1, 2, 3
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -36,13 +43,42 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     data = commands.add_parser("data", help="download, check and publish the data of a report")
     data.add_argument("--report", required=True, help="folder name under reports/")
+    render = commands.add_parser("render", help="build the outputs of one edition of a report")
+    render.add_argument("--report", required=True, help="folder name under reports/")
+    render.add_argument("--edition", required=True, help="AAAAMM, e.g. 202611")
+    render.add_argument("--published", help="publication date YYYY-MM-DD (default: today)")
+    render.add_argument("--out", help="output folder (default: site/<report>/build)")
     args = parser.parse_args(argv)
 
     root = Path.cwd()
     if not (root / "reports" / args.report / "config.yaml").exists():
         print(f"Unknown report: {args.report}", file=sys.stderr)
         return EXIT_BLOCKED
+    if args.command == "render":
+        return run_render(args.report, args.edition, args.published, args.out, root)
     return run_data(args.report, root, datetime.now(UTC))
+
+
+def run_render(
+    report_id: str, edition: str, published: str | None, out: str | None, root: Path
+) -> int:
+    """Exit 0 when written, 3 when a fixed sentence no longer matches the data, 1 otherwise."""
+    if not re.fullmatch(r"\d{4}(0[1-9]|1[0-2])", edition):
+        print(f"Edition must be AAAAMM, got {edition!r}", file=sys.stderr)
+        return EXIT_BLOCKED
+    when = date.fromisoformat(published) if published else datetime.now(UTC).date()
+    out_dir = Path(out) if out else root / "site" / report_id / "build"
+    try:
+        paths = render_report(report_id, edition, out_dir, when, root=root)
+    except PremiseBroken as exc:
+        print(f"Texto fijo a revisar: {exc}", file=sys.stderr)
+        return EXIT_PREMISE_BROKEN
+    except (ValueError, KeyError, FileNotFoundError) as exc:
+        print(f"{type(exc).__name__}: {exc}", file=sys.stderr)
+        return EXIT_BLOCKED
+    for name, path in paths.items():
+        print(f"{name}: {path}")
+    return EXIT_OK
 
 
 def run_data(report_id: str, root: Path, now: datetime) -> int:

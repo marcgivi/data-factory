@@ -10,9 +10,11 @@ authors = [{ name = "Marc Gili Vicioso" }]
 dependencies = [
     "duckdb>=2.0,<2.1",
     "importlib-resources",  # imported by pointblank, which does not declare it
+    "jinja2>=3.1.6",
     "jsonschema",
     "jupyter",
     "pandas",
+    "playwright>=1.66.1",
     "plotly",
     "pointblank[duckdb]",
     "pyyaml",

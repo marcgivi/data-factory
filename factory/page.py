@@ -28,6 +28,8 @@ class Series:
     values: list[float | None]
     shape: str = "linear"
     visible: bool = True
+    label: str = ""  # short name for end labels and phone chips
+    decimals: int = 1
 
 
 @dataclass
@@ -50,6 +52,9 @@ class BarChart:
     values: list[float]
     texts: list[str]
     colors: list[str]
+    short_labels: list[str] | None = None  # phones
+    short_texts: list[str] | None = None
+    split: int | None = None  # desktop: two columns, the first with this many bars
 
 
 @dataclass
@@ -80,6 +85,7 @@ class Section:
     title: str
     subtitle: str
     blocks: list
+    id: str = ""
 
 
 @dataclass

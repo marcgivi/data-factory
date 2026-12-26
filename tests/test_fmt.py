@@ -3,7 +3,7 @@ from datetime import date
 
 import pytest
 
-from factory.fmt import es, month_abbr, month_name, month_short, pct, points
+from factory.fmt import es, month_abbr, month_name, month_short, month_word, pct, points
 from factory.page import Kpi, Page, PremiseBroken, Series
 
 
@@ -47,6 +47,7 @@ def test_months():
     assert month_short("2026-11") == "nov 2026"
     assert month_abbr("1999-09") == "sep."
     assert month_abbr("2026-05") == "may."
+    assert month_word("2026-06-11") == "junio"
 
 
 def test_page_is_serialisable():

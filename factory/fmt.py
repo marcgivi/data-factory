@@ -44,3 +44,8 @@ def month_short(ym: str) -> str:
 
 def month_abbr(ym: str) -> str:
     return MONTHS[int(ym[5:7]) - 1][:3] + "."
+
+
+def month_word(ym: str) -> str:
+    """'2026-06' or '2026-06-11' -> 'junio'."""
+    return MONTHS[int(ym[5:7]) - 1]
