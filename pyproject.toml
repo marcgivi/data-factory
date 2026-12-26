@@ -41,5 +41,9 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 100
 
+[tool.ruff.lint.per-file-ignores]
+# Tests compare long Spanish sentences approved word for word; splitting them hides the text.
+"tests/*" = ["E501"]
+
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
