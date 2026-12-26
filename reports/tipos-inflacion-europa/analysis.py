@@ -64,6 +64,12 @@ def correlation_label(r: float) -> str:
     return next((label for limit, label in LABELS if r >= limit), "Baja")
 
 
+def _all_at(values: pd.Series, pick) -> list[str]:
+    """Every label whose value equals the extreme (min or max) of the series."""
+    values = values.dropna()
+    return sorted(values[values == pick(values)].index) if not values.empty else []
+
+
 def hike_cycles(dfr: pd.Series) -> list[str]:
     """Months of the first deposit-rate increase of each cycle (no cut in between)."""
     starts, rising = [], False
@@ -79,7 +85,13 @@ def hike_cycles(dfr: pd.Series) -> list[str]:
 def cycle_table(dfr: pd.Series, inflation: pd.Series, reference: pd.DataFrame) -> list[Cycle]:
     """Each cycle with the last inflation figure published on the day the ECB decided."""
     detected = hike_cycles(dfr)
-    known = {str(row.effective_date)[:7]: row for row in reference.itertuples()}
+    last_month = dfr.dropna().index.max()
+    # Only cycles that had started by the edition month: an old edition must still render.
+    known = {
+        str(row.effective_date)[:7]: row
+        for row in reference.itertuples()
+        if str(row.effective_date)[:7] <= last_month
+    }
     missing = [m for m in detected if m not in known]
     if missing:
         raise PremiseBroken(
@@ -152,12 +164,18 @@ def derive_facts(marts: dict[str, pd.DataFrame], month: str) -> dict[str, object
         "countries_fell": int((change < 0).sum()),
         "countries_rose": int((change > 0).sum()),
         "countries_unchanged": int((change == 0).sum()),
-        "countries_fell_more_than_es": list(by_change[by_change < change["ES"]].index),
-        "countries_fell_like_es": sorted(
-            g for g in change.index if g != "ES" and change[g] == change["ES"]
+        # "bajó más / lo mismo que en España" only makes sense when Spain fell.
+        "countries_fell_more_than_es": (
+            list(by_change[by_change < change["ES"]].index) if change["ES"] < 0 else None
         ),
-        "max_services_geo": comp["services"].idxmax(),
-        "max_energy_geo": comp["energy"].idxmax(),
-        "lowest_geo": last.idxmin(),
+        "countries_fell_like_es": (
+            sorted(g for g in change.index if g != "ES" and change[g] == change["ES"])
+            if change["ES"] < 0
+            else None
+        ),
+        # Ties are kept: every country with the extreme value is listed.
+        "max_services_geos": _all_at(comp["services"], max),
+        "max_energy_geos": _all_at(comp["energy"], max),
+        "lowest_geos": _all_at(last, min),
         "highest_geos": sorted(last[last == last.max()].index),
     }

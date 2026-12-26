@@ -80,7 +80,9 @@ footer a{color:var(--mut)}
 .doc h2{margin:18px 0 6px}.doc h2:first-child{margin-top:0}.doc ul{margin:0 0 8px;padding-left:20px}.doc li{margin:3px 0}
 .doc table{border-collapse:collapse;font-size:14px;margin:6px 0 10px;width:100%}.doc th,.doc td{text-align:left;border-bottom:1px solid var(--line);padding:5px 8px}
 .doc a,.sub a{color:var(--blue)}
-@media (max-width:600px){.doc table{font-size:12.5px}.doc th,.doc td{padding:4px}}
+/* Narrow Android phones (360 px): the period presets must still fit on one line. */
+@media (max-width:380px){.q{font-size:12.5px}.q button{padding:3px 5px}}
+@media (max-width:600px){.doc table{font-size:12.5px}.doc th,.doc td{padding:4px}.doc td a{overflow-wrap:anywhere;word-break:break-all}}
 /* Paper (PDF report and one-pager): no controls, laid out at the printable width of A4. */
 .print-only{display:none}
 body.print .print-only{display:inline}

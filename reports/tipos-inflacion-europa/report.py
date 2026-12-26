@@ -8,6 +8,7 @@ from datetime import date
 from pathlib import Path
 
 import pandas as pd
+from markupsafe import escape
 
 from factory.commentary import Commentary, to_html
 from factory.fmt import es, month_abbr, month_name, month_word, pct, points
@@ -215,7 +216,7 @@ def build_page(
             commentary.month_headline,
             [(b.title, to_html(b.text)) for b in commentary.month_blocks],
             "Fuentes: "
-            + "; ".join([s.name for s in commentary.sources] + ["Eurostat"])
+            + "; ".join([str(escape(s.name)) for s in commentary.sources] + ["Eurostat"])
             + ". "
             + MONTH_NOTE,
         )
@@ -404,9 +405,9 @@ FACT_LABELS = {
     "countries_unchanged": "Países del euro en los que no cambió",
     "countries_fell_more_than_es": "Países en los que bajó más que en España",
     "countries_fell_like_es": "Países en los que bajó lo mismo que en España",
-    "max_services_geo": "País con la mayor subida de los servicios",
-    "max_energy_geo": "País con la mayor subida de la energía",
-    "lowest_geo": "País con la inflación más baja",
+    "max_services_geos": "Países con la mayor subida de los servicios",
+    "max_energy_geos": "Países con la mayor subida de la energía",
+    "lowest_geos": "Países con la inflación más baja",
     "highest_geos": "Países con la inflación más alta",
     "corr_inf_dfr": "Correlación inflación y tipo de depósito",
     "corr_inf_eur": "Correlación inflación y Euribor",
@@ -417,6 +418,8 @@ FACT_LABELS = {
 
 
 def _fact_value(value: object, names: dict) -> str:
+    if value is None:
+        return "no aplica"
     if isinstance(value, list):
         return ", ".join(_fact_value(v, names) for v in value) or "ninguno"
     if isinstance(value, str) and value in names:

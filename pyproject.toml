@@ -17,6 +17,7 @@ dependencies = [
     "playwright>=1.66.1",
     "plotly",
     "pointblank[duckdb]",
+    "pypdf>=7.4.2",
     "pyyaml",
     "requests",
     "tenacity",
@@ -27,7 +28,6 @@ factory = "factory.cli:main"
 
 [dependency-groups]
 dev = [
-    "pypdf>=7.4.2",
     "pytest",
     "responses",
     "ruff",

@@ -6,6 +6,7 @@
 
 import argparse
 import json
+import os
 import re
 import shutil
 import sys
@@ -48,6 +49,11 @@ def main(argv: list[str] | None = None) -> int:
     render.add_argument("--edition", required=True, help="AAAAMM, e.g. 202611")
     render.add_argument("--published", help="publication date YYYY-MM-DD (default: today)")
     render.add_argument("--out", help="output folder (default: site/<report>/build)")
+    render.add_argument(
+        "--site-url",
+        default=os.environ.get("FACTORY_SITE_URL"),
+        help="public address of the site, for the links in the PDFs (default: $FACTORY_SITE_URL)",
+    )
     args = parser.parse_args(argv)
 
     root = Path.cwd()
@@ -55,12 +61,17 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Unknown report: {args.report}", file=sys.stderr)
         return EXIT_BLOCKED
     if args.command == "render":
-        return run_render(args.report, args.edition, args.published, args.out, root)
+        return run_render(args.report, args.edition, args.published, args.out, root, args.site_url)
     return run_data(args.report, root, datetime.now(UTC))
 
 
 def run_render(
-    report_id: str, edition: str, published: str | None, out: str | None, root: Path
+    report_id: str,
+    edition: str,
+    published: str | None,
+    out: str | None,
+    root: Path,
+    site_url: str | None = None,
 ) -> int:
     """Exit 0 when written, 3 when a fixed sentence no longer matches the data, 1 otherwise."""
     if not re.fullmatch(r"\d{4}(0[1-9]|1[0-2])", edition):
@@ -69,11 +80,11 @@ def run_render(
     when = date.fromisoformat(published) if published else datetime.now(UTC).date()
     out_dir = Path(out) if out else root / "site" / report_id / "build"
     try:
-        paths = render_report(report_id, edition, out_dir, when, root=root)
+        paths = render_report(report_id, edition, out_dir, when, root=root, site_url=site_url)
     except PremiseBroken as exc:
         print(f"Texto fijo a revisar: {exc}", file=sys.stderr)
         return EXIT_PREMISE_BROKEN
-    except (ValueError, KeyError, FileNotFoundError) as exc:
+    except (ValueError, KeyError, FileNotFoundError, RuntimeError) as exc:
         print(f"{type(exc).__name__}: {exc}", file=sys.stderr)
         return EXIT_BLOCKED
     for name, path in paths.items():
@@ -125,7 +136,7 @@ def _pipeline(report_id: str, root: Path, now: datetime) -> tuple[list[CheckResu
     staging = data / "staging" / report_id / "observations.csv"
 
     # Nothing is written until every series has been downloaded and read.
-    new, payloads = _download(cfg, now.date().isoformat())
+    new, payloads, skipped = _download(cfg, now.date().isoformat())
     for (source, series_id), payload in payloads.items():
         save_raw(source, series_id, payload, now.date().isoformat(), data)
     update = upsert_staging(new, staging)
@@ -144,6 +155,17 @@ def _pipeline(report_id: str, root: Path, now: datetime) -> tuple[list[CheckResu
     results += [
         CheckResult(1, "missing_latest", sid, "warn", "La fuente ya no envía su último mes")
         for sid in update.missing_latest
+        if sid not in skipped
+    ]
+    results += [
+        CheckResult(
+            1,
+            "source_unavailable",
+            sid,
+            "warn",
+            f"Fuente no disponible ({error}); se usa el histórico ya descargado",
+        )
+        for sid, error in skipped.items()
     ]
     runs = data / "runs"
     write_quality_report(
@@ -156,15 +178,23 @@ def _pipeline(report_id: str, root: Path, now: datetime) -> tuple[list[CheckResu
 
 def _download(
     cfg: ReportConfig, extracted_at: str
-) -> tuple[pd.DataFrame, dict[tuple[str, str], bytes]]:
-    frames, payloads = [], {}
+) -> tuple[pd.DataFrame, dict[tuple[str, str], bytes], dict[str, str]]:
+    """Download every series. An optional series (required_for_edition: false) whose source
+    is down is skipped and returned in ``skipped``; a required one stops the run."""
+    frames, payloads, skipped = [], {}, {}
     for spec in cfg.series:
         print(f"Downloading {spec.series_id}", flush=True)
         connector = get_connector(spec.source)
-        payload = connector.fetch(spec, cfg.start)
+        try:
+            payload = connector.fetch(spec, cfg.start)
+        except SourceUnavailable as error:
+            if spec.required_for_edition:
+                raise
+            skipped[spec.series_id] = str(error)
+            continue
         payloads[spec.source, spec.series_id] = payload
         frames.append(connector.to_staging(spec, payload, extracted_at))
-    return pd.concat(frames, ignore_index=True), payloads
+    return pd.concat(frames, ignore_index=True), payloads, skipped
 
 
 def _publish(staging_dir: Path, sql_dir: Path, curated_dir: Path) -> None:

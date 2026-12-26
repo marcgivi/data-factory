@@ -35,6 +35,8 @@ def _open(p, width: int):
         raise RuntimeError(
             "No Chromium found: run 'uv run playwright install chromium' or set FACTORY_CHROME"
         )
+    if executable and not Path(executable).exists():
+        raise RuntimeError(f"No Chromium found at {executable} (FACTORY_CHROME)")
     options = {"args": ["--no-sandbox"]}
     if executable:
         options["executable_path"] = executable
@@ -49,6 +51,12 @@ def _load(page, html_path: Path) -> None:
         page.wait_for_function("window.reportReady === true")
     page.evaluate("document.fonts.ready")
     page.wait_for_timeout(300)
+
+
+def pdf_pages(pdf_path: Path) -> int:
+    from pypdf import PdfReader
+
+    return len(PdfReader(pdf_path).pages)
 
 
 def html_to_pdf(html_path: Path, pdf_path: Path, *, page_format: str = "A4") -> Path:
@@ -70,15 +78,18 @@ def html_to_pdf(html_path: Path, pdf_path: Path, *, page_format: str = "A4") -> 
     return pdf_path
 
 
-def page_metrics(html_path: Path, width: int) -> dict:
-    """Width of the page at a given viewport, and how many charts were drawn."""
+def page_metrics(html_path: Path, width: int, script: str | None = None) -> dict:
+    """Width of the page at a given viewport, and how many charts were drawn.
+
+    ``script``: an optional JavaScript expression, evaluated after loading, returned as ``extra``.
+    """
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as p:
         browser, page = _open(p, width)
         try:
             _load(page, html_path)
-            return page.evaluate(
+            metrics = page.evaluate(
                 """() => ({
                     scroll_width: document.documentElement.scrollWidth,
                     viewport_width: window.innerWidth,
@@ -87,5 +98,8 @@ def page_metrics(html_path: Path, width: int) -> dict:
                         .filter(c => c.querySelector('svg.main-svg')).length,
                 })"""
             )
+            if script:
+                metrics["extra"] = page.evaluate(script)
+            return metrics
         finally:
             browser.close()

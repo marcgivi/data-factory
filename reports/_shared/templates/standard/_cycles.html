@@ -1,0 +1,4 @@
+{% if cycles %}<h3>Primera subida de cada ciclo</h3>
+<table class="cycles"><tr><th>Decisión</th><th>Inflación publicada</th><th>Mes del dato</th><th>Nota del BCE</th></tr>
+{% for c in cycles %}<tr><td>{{ c.decision }}</td><td>{{ c.value }}</td><td>{{ c.month }}</td><td><a href="{{ c.url }}">{{ c.url.rsplit('/', 1)[-1] }}</a></td></tr>{% endfor %}
+</table>{% endif %}

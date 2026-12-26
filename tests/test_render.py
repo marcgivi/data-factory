@@ -131,6 +131,7 @@ def copy_curated(tmp_path, drop_ine=False):
     curated = root / "data" / "curated" / REPORT
     shutil.copytree(CURATED, curated)
     shutil.copytree(ROOT / "data" / "runs", root / "data" / "runs")
+    shutil.copytree(ROOT / "data" / "staging", root / "data" / "staging")
     if drop_ine:
         ine = pd.read_csv(curated / "mart_ine.csv", dtype={"date": str})
         ine[ine.date < "2026-11"].to_csv(curated / "mart_ine.csv", index=False)
@@ -241,3 +242,34 @@ def test_methodology_quality_summary(built):
     counts = re.search(r"🟢 \d+ · 🟡 \d+ · 🔴 \d+", quality).group()
     text = visible_text(built[0]["metodologia"].read_text(encoding="utf-8"))
     assert counts in text
+
+
+def test_source_name_is_escaped(tmp_path):
+    """Final review: a source name cannot inject HTML."""
+    root = copy_curated(tmp_path)
+    path = root / "reports" / REPORT / "commentary" / "202611.yaml"
+    text = path.read_text(encoding="utf-8").replace(
+        '- name: "BCE,', '- name: "<img src=x onerror=alert(1)> BCE,'
+    )
+    path.write_text(text, encoding="utf-8")
+    paths = render_report(REPORT, "202611", tmp_path / "out", PUBLISHED, root=root)
+    html = paths["dashboard"].read_text(encoding="utf-8")
+    assert "<img src=x" not in html and "&lt;img src=x" in html
+
+
+def test_required_series_must_reach_the_edition(tmp_path):
+    """Final review: a euro country missing in the edition month stops the render."""
+    root = copy_curated(tmp_path)
+    staging = root / "data" / "staging" / REPORT / "observations.csv"
+    df = pd.read_csv(staging, dtype={"date": str})
+    df = df[~((df.series_id == "estat_hicp_headline_mt") & (df.date == "2026-11"))]
+    df.to_csv(staging, index=False)
+    with pytest.raises(ValueError, match="estat_hicp_headline_mt"):
+        render_report(REPORT, "202611", tmp_path / "out", PUBLISHED, root=root)
+
+
+def test_old_edition_renders(tmp_path):
+    """Final review: the cycle table is cut at the edition month (2026 cycle not yet known)."""
+    paths = render_report(REPORT, "202310", tmp_path / "out", PUBLISHED, root=ROOT)
+    html = paths["dashboard"].read_text(encoding="utf-8")
+    assert "Datos hasta octubre de 2023" in visible_text(html)

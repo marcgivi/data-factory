@@ -4,6 +4,7 @@
 <section class="c doc methodology">
 <h1 style="font-size:30px">Metodología</h1>
 {{ methodology | safe }}
+{% include "_cycles.html" %}
 <h2>Cifras derivadas de esta edición</h2>
 <ul>{% for label, value in facts %}<li>{{ label }}: {{ value }}</li>{% endfor %}</ul>
 <h2>Controles de calidad</h2>

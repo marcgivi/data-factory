@@ -194,10 +194,10 @@ def test_november_commentary_figure_by_figure(rendered):
         piece = pattern.format(es(value, decimals))
         assert piece in text, (pattern, value)
     assert "sube un " + es(comp.loc[(nov, "LT"), "energy"]) + " %" in text
-    assert facts["highest_geos"] == ["BG", "LT"] and facts["max_services_geo"] == "BG"
+    assert facts["highest_geos"] == ["BG", "LT"] and facts["max_services_geos"] == ["BG"]
     assert facts["countries_fell_more_than_es"] == ["EL", "LU"]
     assert facts["countries_fell_like_es"] == ["CY"]
-    assert facts["lowest_geo"] == "SK"
+    assert facts["lowest_geos"] == ["SK"]
     assert comp.loc[(nov, "MT"), "energy"] == 0  # "cuesta lo mismo que hace un año"
     assert comp.loc[(nov, "DE"), "energy"] < comp.loc[(nov, "EA"), "energy"] / 2
     assert comp.loc[(nov, "ES"), "energy"] < comp.loc[(nov, "EA"), "energy"]

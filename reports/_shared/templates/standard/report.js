@@ -11,10 +11,13 @@
   const state = {};
 
   const phone = () => window.matchMedia("(max-width: 600px)").matches;
+  // Round half away from zero on the decimal text (as factory/fmt.py), not on the binary value:
+  // 4.3645 is 4.36449999... in binary, and toFixed alone would give 4,364.
   const es = (v, d) => {
-    const s = Math.abs(v).toFixed(d).replace(".", ",");
-    return (Number(v.toFixed(d)) < 0 ? "\u2212" : "") + s;
+    const r = Number(Math.round(Number(`${Math.abs(v)}e${d}`)) + `e-${d}`);
+    return (r !== 0 && v < 0 ? "\u2212" : "") + r.toFixed(d).replace(".", ",");
   };
+  window.reportFmt = es;
   const monthLabel = (ym) => `${MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`;
   const last = (arr) => arr[arr.length - 1];
 
@@ -185,7 +188,7 @@
         hoverinfo: "skip" }],
       layout: { height, margin: { l: left, r: 10, t: 2, b: 2 }, paper_bgcolor: CARD, plot_bgcolor: CARD,
         showlegend: false, font: { family: "Barlow, Arial, sans-serif", size: 13, color: INK },
-        xaxis: { visible: false, range: [0, range], fixedrange: true },
+        xaxis: { visible: false, range, fixedrange: true },
         yaxis: { autorange: "reversed", type: "category", showgrid: false, fixedrange: true } },
     };
   }
@@ -194,14 +197,17 @@
     const block = BLOCKS[id];
     const el = document.getElementById(`chart-${id}`);
     const narrow = phone();
-    const max = Math.max(...block.values);
+    const max = Math.max(0, ...block.values);
+    // Negative inflation: bars go left of zero, so the axis starts below the lowest value.
+    const min = Math.min(0, ...block.values);
+    const span = (room) => [min < 0 ? min * room : 0, max > 0 ? max * room : 0.5];
     el.innerHTML = "";
     if (block.split && !narrow) {
       el.className = "chart split";
       [[0, block.split], [block.split, block.values.length]].forEach(([a, b]) => {
         const div = document.createElement("div");
         el.appendChild(div);
-        const c = bars(block, a, b, 24 * (b - a) + 8, 112, block.labels, block.texts, max * 1.12);
+        const c = bars(block, a, b, 24 * (b - a) + 8, 112, block.labels, block.texts, span(1.12));
         c.layout.width = div.getBoundingClientRect().width;
         Plotly.newPlot(div, c.data, c.layout, CONFIG);
       });
@@ -213,7 +219,7 @@
     const height = block.split ? 25 * block.values.length + 10 : narrow ? 210 : 190;
     const left = block.split ? 112 : narrow ? 76 : 150;
     const room = block.split ? 1.12 : narrow ? 1.6 : 1.35;
-    const c = bars(block, 0, block.values.length, height, left, labels, texts, max * room);
+    const c = bars(block, 0, block.values.length, height, left, labels, texts, span(room));
     if (!block.split) c.data[0].text = texts.map((t) => t.replace(/^([^ ]+)/, "<b>$1</b>"));
     c.layout.width = el.getBoundingClientRect().width;
     Plotly.newPlot(div0(el), c.data, c.layout, CONFIG);

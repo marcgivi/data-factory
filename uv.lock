@@ -266,6 +266,7 @@ dependencies = [
     { name = "playwright" },
     { name = "plotly" },
     { name = "pointblank", extra = ["duckdb"] },
+    { name = "pypdf" },
     { name = "pyyaml" },
     { name = "requests" },
     { name = "tenacity" },
@@ -273,7 +274,6 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "pypdf" },
     { name = "pytest" },
     { name = "responses" },
     { name = "ruff" },
@@ -290,6 +290,7 @@ requires-dist = [
     { name = "playwright", specifier = ">=1.66.1" },
     { name = "plotly" },
     { name = "pointblank", extras = ["duckdb"] },
+    { name = "pypdf", specifier = ">=7.4.2" },
     { name = "pyyaml" },
     { name = "requests" },
     { name = "tenacity" },
@@ -297,7 +298,6 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "pypdf", specifier = ">=7.4.2" },
     { name = "pytest" },
     { name = "responses" },
     { name = "ruff" },

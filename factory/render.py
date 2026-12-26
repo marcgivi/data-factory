@@ -6,17 +6,20 @@ The report module (reports/<id>/report.py) builds a Page; the shared "standard" 
 import json
 import re
 import shutil
+import tempfile
 from dataclasses import asdict, is_dataclass
 from datetime import date
 from pathlib import Path
 
+import pandas as pd
 import plotly.offline
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import escape
 
 from factory.commentary import load_commentary
+from factory.config import load_report_config
 from factory.page import BarChart, Cards, CountryCompare, LineChart, Page, TextColumns
-from factory.pdf import html_to_pdf
+from factory.pdf import html_to_pdf, pdf_pages
 from factory.reports import load_marts, load_report_module
 
 STANDARD = Path("reports") / "_shared" / "templates" / "standard"
@@ -77,8 +80,28 @@ def _copy_assets(root: Path, out_dir: Path) -> None:
         plotly_js.write_text(plotly.offline.get_plotlyjs(), encoding="utf-8")
 
 
+def check_required(root: Path, report_id: str, edition: str) -> None:
+    """Every series marked required_for_edition must reach the edition month, or nothing renders
+    (a country late at Eurostat would otherwise drop out of the page without notice)."""
+    cfg = load_report_config(root / "reports" / report_id / "config.yaml")
+    staging = root / "data" / "staging" / report_id / "observations.csv"
+    df = pd.read_csv(staging, usecols=["series_id", "date"], dtype=str)
+    month = f"{edition[:4]}-{edition[4:]}"
+    have = set(df.loc[df["date"] == month, "series_id"])
+    late = [
+        sid
+        for spec in cfg.series
+        if spec.required_for_edition
+        for sid in spec.expanded_ids
+        if sid not in have
+    ]
+    if late:
+        raise ValueError(f"Faltan datos de {month} en series obligatorias: {', '.join(late)}")
+
+
 def build(report_id: str, edition: str, published: date, root: Path) -> tuple[Page, dict]:
     report_dir = root / "reports" / report_id
+    check_required(root, report_id, edition)
     marts = load_marts(root / "data" / "curated" / report_id, edition)
     commentary = load_commentary(report_dir, edition)
     module = load_report_module(report_id, "report", root)
@@ -92,61 +115,83 @@ def build(report_id: str, edition: str, published: date, root: Path) -> tuple[Pa
 
 
 def render_report(
-    report_id: str, edition: str, out_dir: Path, published: date, root: Path = Path(".")
+    report_id: str,
+    edition: str,
+    out_dir: Path,
+    published: date,
+    root: Path = Path("."),
+    site_url: str | None = None,
 ) -> dict[str, Path]:
-    """Write every output of one edition into out_dir and return their paths."""
+    """Write every output of one edition into out_dir and return their paths.
+
+    Everything is written to a temporary folder first and moved into out_dir only when every
+    output exists, so a failed render never leaves a half-written folder.
+    site_url: public address of the site; the PDFs link to it (without it they carry no links).
+    """
     root = root.resolve()
+    out_dir = Path(out_dir).resolve()
     page, facts = build(report_id, edition, published, root)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    _copy_assets(root, out_dir)
+    module = load_report_module(report_id, "report", root)
+    report_dir = root / "reports" / report_id
     env = _environment(root)
-    context = {
+    common = {
         "page": page,
         "data_json": json.dumps(page_data(page), ensure_ascii=False).replace("</", "<\\/"),
         "css": (root / STANDARD / "style.css").read_text(encoding="utf-8"),
         "js": (root / STANDARD / "report.js").read_text(encoding="utf-8"),
         "disclaimer": _disclaimer_html(page.disclaimer_html, published),
-    }
-    paths = {
-        "dashboard": out_dir / "dashboard.html",
-        "facts": out_dir / "facts.json",
-    }
-    paths["dashboard"].write_text(
-        env.get_template("dashboard.html").render(**context), encoding="utf-8"
-    )
-    paths["metodologia"] = out_dir / "metodologia.html"
-    module = load_report_module(report_id, "report", root)
-    paths["metodologia"].write_text(
-        env.get_template("metodologia.html").render(
-            **context,
-            methodology=markdown_to_html(
-                (root / "reports" / report_id / "methodology.md").read_text(encoding="utf-8")
-            ),
-            cycles=module.methodology_cycles(root / "reports" / report_id / "reference", facts),
-            facts=module.fact_lines(facts),
-            quality=_quality(root, report_id),
+        "methodology": markdown_to_html(
+            (report_dir / "methodology.md").read_text(encoding="utf-8")
         ),
-        encoding="utf-8",
-    )
-    for name, template in (("informe", "print.html"), ("onepager", "onepager.html")):
-        html_path = out_dir / f"{name}.html"
-        html_path.write_text(
-            env.get_template(template).render(
-                **context,
-                methodology=markdown_to_html(
-                    (root / "reports" / report_id / "methodology.md").read_text(encoding="utf-8")
-                ),
-                facts=module.fact_lines(facts),
-                quality=_quality(root, report_id),
-            ),
+        "cycles": module.methodology_cycles(report_dir / "reference", facts),
+        "facts": module.fact_lines(facts),
+        "quality": _quality(root, report_id),
+    }
+    web_links = {"methodology": "metodologia.html", "editions": "../index.html"}
+    pdf_links = None
+    if site_url:
+        base = f"{site_url.rstrip('/')}/{report_id}"
+        pdf_links = {"methodology": f"{base}/metodologia.html", "editions": f"{base}/index.html"}
+
+    with tempfile.TemporaryDirectory(dir=out_dir.parent if out_dir.parent.exists() else None) as t:
+        tmp = Path(t) / "build"
+        tmp.mkdir()
+        _copy_assets(root, tmp)
+        for name, template in (
+            ("dashboard", "dashboard.html"),
+            ("metodologia", "metodologia.html"),
+        ):
+            (tmp / f"{name}.html").write_text(
+                env.get_template(template).render(**common, links=web_links), encoding="utf-8"
+            )
+        for name, template in (("informe", "print.html"), ("onepager", "onepager.html")):
+            html_path = tmp / f"{name}.html"
+            html_path.write_text(
+                env.get_template(template).render(**common, links=pdf_links), encoding="utf-8"
+            )
+            html_to_pdf(html_path, tmp / f"{name}.pdf")
+        pages = pdf_pages(tmp / "onepager.pdf")
+        if pages != 1:
+            raise ValueError(f"El one-pager ocupa {pages} páginas: hay que acortar el comentario")
+        (tmp / "facts.json").write_text(
+            json.dumps({"edition": edition, **facts}, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
-        paths[name] = html_to_pdf(html_path, out_dir / f"{name}.pdf")
-    paths["facts"].write_text(
-        json.dumps({"edition": edition, **facts}, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
-    return paths
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for item in tmp.iterdir():
+            target = out_dir / item.name
+            if target.is_dir():
+                shutil.rmtree(target)
+            elif target.exists():
+                target.unlink()
+            shutil.move(str(item), target)
+    return {
+        "dashboard": out_dir / "dashboard.html",
+        "metodologia": out_dir / "metodologia.html",
+        "informe": out_dir / "informe.pdf",
+        "onepager": out_dir / "onepager.pdf",
+        "facts": out_dir / "facts.json",
+    }
 
 
 def _quality(root: Path, report_id: str) -> dict:

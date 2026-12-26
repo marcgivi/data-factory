@@ -86,9 +86,9 @@ def test_derive_facts_november(marts):
     )
     assert facts["countries_fell_more_than_es"] == ["EL", "LU"]
     assert facts["countries_fell_like_es"] == ["CY"]
-    assert facts["max_services_geo"] == "BG"
-    assert facts["max_energy_geo"] == "BE"
-    assert facts["lowest_geo"] == "SK"
+    assert facts["max_services_geos"] == ["BG"]
+    assert facts["max_energy_geos"] == ["BE"]
+    assert facts["lowest_geos"] == ["SK"]
     assert facts["highest_geos"] == ["BG", "LT"]
 
 
@@ -107,3 +107,29 @@ def test_load_report_module_missing(tmp_path):
     shutil.copytree(ROOT / "reports" / REPORT, tmp_path / "reports" / REPORT)
     with pytest.raises(FileNotFoundError):
         load_report_module(REPORT, "nope", tmp_path)
+
+
+def test_spain_comparison_only_when_spain_fell(marts):
+    """Final review: in 2026-06 Spain did not fall, so 'bajó más / lo mismo' does not apply."""
+    june = load_marts(CURATED, "202606")
+    facts = an.derive_facts(june, "2026-06")
+    assert facts["countries_fell_more_than_es"] is None
+    assert facts["countries_fell_like_es"] is None
+
+
+def test_ties_are_lists(marts):
+    june = an.derive_facts(load_marts(CURATED, "202606"), "2026-06")
+    november = an.derive_facts(marts, "2026-11")
+    assert len(june["lowest_geos"]) >= 2  # tied in June 2026
+    assert november["lowest_geos"] == ["SK"]
+    assert november["max_services_geos"] == ["BG"] and november["max_energy_geos"] == ["BE"]
+
+
+def test_reference_cut_at_edition(marts):
+    """Final review: an edition before the 2026 cycle must still render."""
+    old = load_marts(CURATED, "202310")
+    tipos = old["mart_tipos"].set_index("date")
+    ea_es = old["mart_inflacion_ea_es"]
+    inf = ea_es[ea_es.geo == "EA"].set_index("date")["headline"].dropna()
+    cycles = an.cycle_table(tipos["dfr"].dropna(), inf, pd.read_csv(REFERENCE, dtype=str))
+    assert [c.decision_date[:4] for c in cycles] == ["1999", "2005", "2011", "2022"]

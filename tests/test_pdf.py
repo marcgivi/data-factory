@@ -21,7 +21,9 @@ browser = pytest.mark.skipif(
 @pytest.fixture(scope="module")
 def built(tmp_path_factory):
     out = tmp_path_factory.mktemp("pdf")
-    return render_report(REPORT, "202611", out, date(2027, 1, 8), root=ROOT)
+    return render_report(
+        REPORT, "202611", out, date(2027, 1, 8), root=ROOT, site_url="https://example.org/fabrica"
+    )
 
 
 def text_of(path):
@@ -72,3 +74,85 @@ def test_phone_no_horizontal_scroll(built):
     metrics = page_metrics(built["dashboard"], 390)
     assert metrics["scroll_width"] <= 390
     assert metrics["charts_drawn"] == metrics["charts"]
+
+
+def link_uris(path):
+    return [
+        a.get_object()["/A"]["/URI"]
+        for page in PdfReader(path).pages
+        for a in (page.get("/Annots") or [])
+        if "/A" in a.get_object() and "/URI" in a.get_object()["/A"]
+    ]
+
+
+@browser
+def test_pdf_links_are_public(built):
+    """Final review: links in the PDFs point to the public site, not to the build machine."""
+    for name in ("informe", "onepager"):
+        uris = link_uris(built[name])
+        assert uris and all(u.startswith("https://") for u in uris), uris
+        assert "https://example.org/fabrica/tipos-inflacion-europa/metodologia.html" in uris
+        assert "https://example.org/fabrica/tipos-inflacion-europa/index.html" in uris
+
+
+@browser
+def test_pdf_without_site_url_has_no_local_links(tmp_path):
+    paths = render_report(REPORT, "202611", tmp_path / "o", date(2027, 1, 8), root=ROOT)
+    for name in ("informe", "onepager"):
+        assert not [u for u in link_uris(paths[name]) if u.startswith("file:")]
+
+
+@browser
+def test_cycles_table_in_pdf(built):
+    assert "Primera subida de cada ciclo" in text_of(built["informe"])
+
+
+@browser
+def test_negative_bars_are_drawn(tmp_path):
+    """Final review: in October 2023 two euro countries had negative inflation."""
+    paths = render_report(REPORT, "202310", tmp_path / "o", date(2027, 1, 8), root=ROOT)
+    metrics = page_metrics(paths["dashboard"], 1200, script=RANKING_RANGE)
+    assert metrics["extra"] < 0
+
+
+@browser
+def test_narrow_android_and_methodology_fit(built):
+    assert page_metrics(built["dashboard"], 360)["scroll_width"] <= 360
+    assert page_metrics(built["metodologia"], 390)["scroll_width"] <= 390
+
+
+@browser
+def test_js_rounds_half_up(built):
+    metrics = page_metrics(built["dashboard"], 1200, script="window.reportFmt(4.3645, 3)")
+    assert metrics["extra"] == "4,365"
+
+
+def test_render_without_browser_leaves_nothing(tmp_path, monkeypatch):
+    monkeypatch.setenv("FACTORY_CHROME", str(tmp_path / "no-chrome"))
+    out = tmp_path / "out"
+    with pytest.raises(RuntimeError, match="Chrom"):
+        render_report(REPORT, "202611", out, date(2027, 1, 8), root=ROOT)
+    assert not out.exists()
+
+
+@browser
+def test_onepager_too_long_fails(tmp_path):
+    import shutil
+
+    root = tmp_path / "root"
+    for d in ("reports", "schemas"):
+        shutil.copytree(ROOT / d, root / d)
+    shutil.copytree(ROOT / "data" / "curated", root / "data" / "curated")
+    shutil.copytree(ROOT / "data" / "staging", root / "data" / "staging")
+    path = root / "reports" / REPORT / "commentary" / "202611.yaml"
+    text = path.read_text(encoding="utf-8")
+    long = "La inflación de la zona euro bajó al **3,7 %**. " * 60
+    text = text.replace("La inflación de la zona euro bajó al **3,7 %**, desde", long + "desde", 1)
+    path.write_text(text, encoding="utf-8")
+    with pytest.raises(ValueError, match="one-pager"):
+        render_report(REPORT, "202611", tmp_path / "o", date(2027, 1, 8), root=root)
+
+
+RANKING_RANGE = (
+    "document.querySelector('#chart-ranking .js-plotly-plot')._fullLayout.xaxis.range[0]"
+)

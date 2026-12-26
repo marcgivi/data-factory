@@ -3,10 +3,7 @@
 <div class="top"><div><h1>Metodología</h1><div class="sub">{{ page.title }} · {{ page.edition_label | lower }} · <a href="dashboard.html">volver al informe</a></div></div></div>
 <section class="c doc">
 {{ methodology | safe }}
-{% if cycles %}<h3>Primera subida de cada ciclo</h3>
-<table><tr><th>Decisión</th><th>Inflación publicada</th><th>Mes del dato</th><th>Nota del BCE</th></tr>
-{% for c in cycles %}<tr><td>{{ c.decision }}</td><td>{{ c.value }}</td><td>{{ c.month }}</td><td><a href="{{ c.url }}">{{ c.url.rsplit('/', 1)[-1] }}</a></td></tr>{% endfor %}
-</table>{% endif %}
+{% include "_cycles.html" %}
 <h2>Cifras derivadas de esta edición</h2>
 <p>Calculadas con el código del informe a partir de los datos; el comentario mensual solo puede citar estas cifras o las de los datos.</p>
 <ul>{% for label, value in facts %}<li>{{ label }}: {{ value }}</li>{% endfor %}</ul>
