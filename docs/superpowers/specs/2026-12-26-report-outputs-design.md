@@ -157,25 +157,6 @@ ADR 0002 records A and why it deviates from the approved plan (Quarto).
   (correlation, cycles and "last published figure", mortgage example, rounding rule of §7.4), the ECB
   target history, sources with links, and the latest quality report summary.
 
-### 7.5 Phone layout (approved 26 Dec 2026)
-
-Reference: `/home/claude/mock/build7m.py` → `M1.html`; image `Maqueta movil.png` (390 px wide, iPhone
-size). Same content and order as the desktop page; below about 600 px wide:
-- Title and subtitle on top; the edition selector ("Fecha del informe") under them, full width.
-- KPI cards in a 2 × 2 grid; the card notes wrap under the value.
-- Line charts: no labels at the line ends (no room). The latest value of each series goes in a row of
-  colour chips above the chart ("● Inflación z. euro **3,7 %**  ● Euribor 12 m **3,314 %** …"); the
-  end-of-line dots stay. The 2 % line keeps its label ("Objetivo actual: 2 %") at the left, over the line.
-  About 5-6 y-axis ticks and one x tick every 5 years.
-- Period controls: the five preset buttons fit in one row; the two "Desde"/"Hasta" sliders become one
-  range slider with two handles, with the two dates under its ends.
-- "Añadir al gráfico" options and the country selectors wrap onto several lines.
-- Every 3-column text block stacks into one column; the three correlation cards stack (title on top,
-  value and label on one line).
-- Cycle chart: short labels ("nov 1999", "1,2 % (sep.)").
-- Ranking: one column, 1-21 with the euro area in its place.
-- Charts fill the card width; nothing is cut or scrolls sideways.
-
 ### 7.3 Texts
 
 | Text | Who writes it | Where |
@@ -217,6 +198,25 @@ size). Same content and order as the desktop page; below about 600 px wide:
 - Mandatory-minimums test on the three outputs (disclaimer, sources, "Datos hasta <mes>", links to
   Methodology and editions, © year).
 - PDFs: exist, one-pager is exactly one page, text is extractable (not images only).
+
+### 7.5 Phone layout (approved 26 Dec 2026)
+
+Reference: `/home/claude/mock/build7m.py` → `M1.html`; image `Maqueta movil.png` (390 px wide, iPhone
+size). Same content and order as the desktop page; below about 600 px wide:
+- Title and subtitle on top; the edition selector ("Fecha del informe") under them, full width.
+- KPI cards in a 2 × 2 grid; the card notes wrap under the value.
+- Line charts: no labels at the line ends (no room). The latest value of each series goes in a row of
+  colour chips above the chart ("● Inflación z. euro **3,7 %**  ● Euribor 12 m **3,314 %** …"); the
+  end-of-line dots stay. The 2 % line keeps its label ("Objetivo actual: 2 %") at the left, over the line.
+  About 5-6 y-axis ticks and one x tick every 5 years.
+- Period controls: the five preset buttons fit in one row; the two "Desde"/"Hasta" sliders become one
+  range slider with two handles, with the two dates under its ends.
+- "Añadir al gráfico" options and the country selectors wrap onto several lines.
+- Every 3-column text block stacks into one column; the three correlation cards stack (title on top,
+  value and label on one line).
+- Cycle chart: short labels ("nov 1999", "1,2 % (sep.)").
+- Ranking: one column, 1-21 with the euro area in its place.
+- Charts fill the card width; nothing is cut or scrolls sideways.
 
 ## 8. Order of work (for the plan)
 
