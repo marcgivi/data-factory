@@ -22,6 +22,7 @@ COLUMNS = {
         "core",
         "rank_headline_latest",
     ],
+    "mart_ine": ["date", "ipc", "ipc_core"],
 }
 
 
@@ -111,7 +112,7 @@ def test_models_run_in_order(staging_dir, tmp_path):
     (sql_dir / "stg_a.sql").write_text("SELECT count(*) AS n FROM staging")
     result = run_sql_models(staging_dir, sql_dir, tmp_path / "out")
     assert list(result) == ["mart_a"]
-    assert result["mart_a"]["n"].tolist() == [20]
+    assert result["mart_a"]["n"].tolist() == [22]
 
 
 def test_unknown_prefix_is_rejected(staging_dir, tmp_path):
@@ -120,3 +121,7 @@ def test_unknown_prefix_is_rejected(staging_dir, tmp_path):
     (sql_dir / "tipos.sql").write_text("SELECT 1")
     with pytest.raises(ValueError, match="tipos.sql"):
         run_sql_models(staging_dir, sql_dir, tmp_path / "out")
+
+
+def test_mart_ine_columns(marts):
+    assert marts["mart_ine"] == [{"date": "2026-11", "ipc": "4.0", "ipc_core": "2.6"}]

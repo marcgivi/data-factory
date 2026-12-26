@@ -2,6 +2,8 @@
 # - Policy rates use the daily (D) series: the business-day (B) ones only hold the dates of changes.
 # - Only complete months are published: rate = value in force on the last day; the current month is dropped.
 # - MRR_RT joins fixed-rate and minimum bid rates; MRR_FR only covers fixed-rate tenders.
+# - INE: Spanish CPI (IPC) and its core, with INE's own definitions; not required for an edition.
+#   Codes verified live on 26 Dec 2026 (Nov 2026: 4.0 and 2.6). Not the old-base tables 50902/50913.
 # - Components (energy, food, services) cover the 21 euro countries and the euro area only.
 # - Contributions (prc_hicp_ctr) are in percentage points and exist for the euro area only;
 #   energy + food + services + non-energy industrial goods add up to headline inflation.
@@ -191,6 +193,26 @@ series:
   max: 4
   max_monthly_jump: 1.0
   required_for_edition: true
+- series_id: ine_ipc_es
+  source: ine
+  key: IPC290750
+  unit: pct_yoy
+  freq: M
+  label_es: IPC de España (INE), variación anual
+  min: -5
+  max: 30
+  max_monthly_jump: 3.0
+  required_for_edition: false
+- series_id: ine_ipc_core_es
+  source: ine
+  key: IPC292510
+  unit: pct_yoy
+  freq: M
+  label_es: IPC subyacente de España (INE), variación anual
+  min: -5
+  max: 30
+  max_monthly_jump: 3.0
+  required_for_edition: false
 reconcile:
 - - ecb_hicp_ea_headline
   - estat_hicp_headline_ea

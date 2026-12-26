@@ -78,8 +78,8 @@ def test_loads_tipos_config():
 
 def test_rejects_unknown_source(write):
     config = deepcopy(CONFIG)
-    config["series"][0]["source"] = "ine"
-    with pytest.raises(ValueError, match="unknown source 'ine'"):
+    config["series"][0]["source"] = "bde"
+    with pytest.raises(ValueError, match="unknown source 'bde'"):
         load_report_config(write(config))
 
 
@@ -158,3 +158,11 @@ def test_tipos_config_has_components_and_contributions():
         spec = by_id[series_id]
         assert spec.key == f"prc_hicp_ctr?coicop18={coicop}&unit=PC_PNT&geo=EA"
         assert spec.unit == "pp"
+
+
+def test_tipos_config_has_ine_series():
+    by_id = {s.series_id: s for s in load_report_config(TIPOS).series}
+    for series_id, key in (("ine_ipc_es", "IPC290750"), ("ine_ipc_core_es", "IPC292510")):
+        spec = by_id[series_id]
+        assert (spec.source, spec.key, spec.unit) == ("ine", key, "pct_yoy")
+        assert spec.required_for_edition is False

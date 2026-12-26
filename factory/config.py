@@ -10,7 +10,7 @@ from jsonschema import Draft202012Validator
 from factory.models import ReportConfig, SeriesSpec
 
 SCHEMA_PATH = Path(__file__).resolve().parents[1] / "schemas" / "report-config.schema.json"
-ALLOWED_SOURCES = ("ecb", "eurostat")
+ALLOWED_SOURCES = ("ecb", "eurostat", "ine")
 # Fixed compositions go stale when a country joins the euro: use EA (Eurostat) or U2 (ECB).
 FIXED_EURO_AREA = re.compile(r"EA\d+")
 
