@@ -19,3 +19,13 @@ estat_hicp_headline_fr,2026-10,8.0,pct_yoy,M,eurostat,2026-12-20
 estat_hicp_headline_ro,2026-11,9.0,pct_yoy,M,eurostat,2026-12-20
 ine_ipc_es,2026-11,4.0,pct_yoy,M,ine,2026-12-26
 ine_ipc_core_es,2026-11,2.6,pct_yoy,M,ine,2026-12-26
+estat_hicp_energy_es,2026-11,16.6,pct_yoy,M,eurostat,2026-12-20
+estat_hicp_food_es,2026-11,2.3,pct_yoy,M,eurostat,2026-12-20
+estat_hicp_services_es,2026-11,3.7,pct_yoy,M,eurostat,2026-12-20
+estat_hicp_energy_ea,2026-11,17.9,pct_yoy,M,eurostat,2026-12-20
+estat_hicp_energy_ro,2026-11,20.0,pct_yoy,M,eurostat,2026-12-20
+estat_hicp_energy_bg,2025-11,9.0,pct_yoy,M,eurostat,2026-12-20
+estat_contrib_energy_ea,2026-11,1.63,pp,M,eurostat,2026-12-20
+estat_contrib_food_ea,2026-11,0.3,pp,M,eurostat,2026-12-20
+estat_contrib_services_ea,2026-11,1.44,pp,M,eurostat,2026-12-20
+estat_contrib_goods_ea,2026-11,0.28,pp,M,eurostat,2026-12-20

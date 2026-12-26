@@ -108,6 +108,30 @@ def check_plausibility(df: pd.DataFrame, cfg: ReportConfig) -> list[CheckResult]
     return results
 
 
+CONTRIBUTION_IDS = tuple(
+    f"estat_contrib_{part}_ea" for part in ("energy", "food", "services", "goods")
+)
+CONTRIBUTION_TOLERANCE = 0.1
+
+
+def check_contributions(df: pd.DataFrame) -> list[CheckResult]:
+    """Level 2. The four contributions must add up to euro-area headline inflation (± 0.1)."""
+    wide = df[df["series_id"].isin((*CONTRIBUTION_IDS, "estat_hicp_headline_ea"))].pivot_table(
+        index="date", columns="series_id", values="value"
+    )
+    if not set(CONTRIBUTION_IDS) <= set(wide.columns) or "estat_hicp_headline_ea" not in wide:
+        return [CheckResult(2, "contributions_sum", None, "pass", "Sin contribuciones que sumar")]
+    complete = wide.dropna()
+    gap = complete[list(CONTRIBUTION_IDS)].sum(axis=1) - complete["estat_hicp_headline_ea"]
+    off = gap[gap.abs() > CONTRIBUTION_TOLERANCE + 1e-9]
+    if off.empty:
+        text = "Las contribuciones suman la inflación de la zona euro"
+        return [CheckResult(2, "contributions_sum", None, "pass", text)]
+    months = _some([f"{date} ({_es(value)})" for date, value in off.items()])
+    text = f"Las contribuciones no suman la inflación: {months}"
+    return [CheckResult(2, "contributions_sum", None, "warn", text)]
+
+
 def check_revisions(revised: pd.DataFrame) -> list[CheckResult]:
     """Level 3. One warning per past value that a source has changed this month."""
     if revised.empty:

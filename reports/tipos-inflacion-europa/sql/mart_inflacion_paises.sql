@@ -7,7 +7,8 @@ WITH parsed AS (
         regexp_extract(series_id, '^estat_hicp_(headline|core)_(.+)$', 1) AS measure,
         upper(regexp_extract(series_id, '^estat_hicp_(headline|core)_(.+)$', 2)) AS geo
     FROM stg_observations
-    WHERE source = 'eurostat'
+    -- Headline and core only: the components (energy, food...) have their own mart.
+    WHERE source = 'eurostat' AND regexp_matches(series_id, '^estat_hicp_(headline|core)_')
 ),
 
 by_country AS (

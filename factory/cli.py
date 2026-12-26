@@ -16,6 +16,7 @@ from factory.http import SourceUnavailable
 from factory.models import CheckResult, ReportConfig
 from factory.quality import (
     check_completeness,
+    check_contributions,
     check_plausibility,
     check_reconciliation,
     check_revisions,
@@ -101,6 +102,7 @@ def _pipeline(report_id: str, root: Path, now: datetime) -> tuple[list[CheckResu
         last_month = str(pd.Period(now.strftime("%Y-%m"), freq="M") - 1)
         results += check_completeness(df, cfg, last_month)
         results += check_plausibility(df, cfg)
+        results += check_contributions(df)
         results += check_revisions(revisions_of_month(vintages, now.strftime("%Y-%m")))
         results += check_reconciliation(df, cfg)
     results += [

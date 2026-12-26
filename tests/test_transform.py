@@ -23,6 +23,8 @@ COLUMNS = {
         "rank_headline_latest",
     ],
     "mart_ine": ["date", "ipc", "ipc_core"],
+    "mart_componentes": ["date", "geo", "geo_name_es", "energy", "food", "services"],
+    "mart_contribuciones": ["date", "energy", "food", "services", "goods"],
 }
 
 
@@ -112,7 +114,8 @@ def test_models_run_in_order(staging_dir, tmp_path):
     (sql_dir / "stg_a.sql").write_text("SELECT count(*) AS n FROM staging")
     result = run_sql_models(staging_dir, sql_dir, tmp_path / "out")
     assert list(result) == ["mart_a"]
-    assert result["mart_a"]["n"].tolist() == [22]
+    rows = len((staging_dir / "staging_small.csv").read_text(encoding="utf-8").splitlines()) - 1
+    assert result["mart_a"]["n"].tolist() == [rows + 2]
 
 
 def test_unknown_prefix_is_rejected(staging_dir, tmp_path):
@@ -125,3 +128,32 @@ def test_unknown_prefix_is_rejected(staging_dir, tmp_path):
 
 def test_mart_ine_columns(marts):
     assert marts["mart_ine"] == [{"date": "2026-11", "ipc": "4.0", "ipc_core": "2.6"}]
+
+
+def test_country_mart_ignores_other_measures(marts):
+    """Component ids (estat_hicp_energy_es...) must not leak into the headline/core table."""
+    rows = marts["mart_inflacion_paises"]
+    assert all(row["geo"] for row in rows)
+    assert {(row["date"], row["geo"]) for row in rows if row["geo"] == "ES"} == {
+        ("2026-10", "ES"),
+        ("2026-11", "ES"),
+    }
+
+
+def test_mart_componentes_euro_countries_only(marts):
+    rows = {(row["date"], row["geo"]): row for row in marts["mart_componentes"]}
+    assert set(rows) == {("2026-11", "ES"), ("2026-11", "EA")}  # not RO, not BG before 2026
+    assert rows["2026-11", "ES"] == {
+        "date": "2026-11",
+        "geo": "ES",
+        "geo_name_es": "España",
+        "energy": "16.6",
+        "food": "2.3",
+        "services": "3.7",
+    }
+
+
+def test_mart_contribuciones(marts):
+    assert marts["mart_contribuciones"] == [
+        {"date": "2026-11", "energy": "1.63", "food": "0.3", "services": "1.44", "goods": "0.28"}
+    ]
