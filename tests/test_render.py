@@ -167,3 +167,48 @@ def test_cli_render(tmp_path, monkeypatch):
     args = ["render", "--report", REPORT, "--edition", "202611", "--published", "2027-01-08"]
     assert main([*args, "--out", str(out)]) == 0
     assert (out / "dashboard.html").exists()
+
+
+APPROVED_TOGETHER = [
+    (
+        "Por qué la relación es baja",
+        "El BCE sube los tipos para frenar la inflación, pero mira a medio plazo y el efecto tarda "
+        "en llegar. Eso ayuda a entender que los dos datos se muevan poco a la vez (0,29). Y no es "
+        "automático: entre 2001 y 2004 la inflación superó el 2 % en 33 de los 48 meses y el BCE "
+        "bajó el tipo de depósito del 3,75 al 1,00 %.",
+    ),
+    (
+        "2022 fue la excepción",
+        "En los otros cuatro ciclos, el BCE decidió la primera subida con la inflación entre el 1,2 "
+        "y el 3,2 %. En 2022 esperó hasta el <b>8,6 %</b>, tras un año entero por encima del 2 %. En "
+        "2026 decidió el 11 de junio, con la inflación de mayo en el 3,2 %: la cifra más alta de "
+        "todos los ciclos después de 2022.",
+    ),
+    (
+        "El Euribor va con el BCE",
+        "Es la relación más clara (0,93): cuando el BCE mueve los tipos, o se espera que lo haga, el "
+        "Euribor suele moverse en la misma dirección. Por eso las decisiones del BCE importan a "
+        "quien tiene una hipoteca variable. Que dos datos vayan juntos no demuestra que uno cause el "
+        "otro.",
+    ),
+]
+
+
+def test_fixed_texts_november(built):
+    html = built[1].replace("\u00a0", " ")
+    for title, text in APPROVED_TOGETHER:
+        assert f"<h4>{title}</h4><p>{text}</p>" in html, title
+
+
+def test_premise_broken_exits_3(tmp_path, monkeypatch, capsys):
+    """Review Focus 3: a reference table that no longer matches the data stops the render."""
+    root = copy_curated(tmp_path)
+    ref = root / "reports" / REPORT / "reference" / "ecb_hike_cycles.csv"
+    lines = ref.read_text(encoding="utf-8").splitlines()
+    ref.write_text("\n".join(lines[:-1]) + "\n", encoding="utf-8")
+    monkeypatch.chdir(root)
+    assert (
+        main(["render", "--report", REPORT, "--edition", "202611", "--out", str(tmp_path / "o")])
+        == 3
+    )
+    assert "2026-06" in capsys.readouterr().err

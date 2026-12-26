@@ -18,6 +18,7 @@ from factory.page import (
     Kpi,
     LineChart,
     Page,
+    PremiseBroken,
     Section,
     Series,
     TextColumns,
@@ -89,10 +90,30 @@ def _kpis(tipos: pd.DataFrame, ea: pd.Series, es_: pd.Series, month: str, notes:
 def fixed_texts(inflation: pd.Series, dfr: pd.Series, cycles: list, corr: dict) -> TextColumns:
     """'¿Van de la mano?': the approved wording, every figure computed from the data."""
     r_inf = corr["inf_dfr"]
+    # Each approved claim is checked; a claim that no longer holds stops the edition (exit 3)
+    # until Marc approves new wording in the monthly commentary pull request.
+    if an.correlation_label(r_inf) != "Baja":
+        raise PremiseBroken(
+            f"'los dos datos se muevan poco a la vez' ya no se cumple: inflación y tipo del BCE "
+            f"{es(r_inf, 2)} ({an.correlation_label(r_inf)})"
+        )
+    if corr["eur_dfr"] < max(corr.values()):
+        raise PremiseBroken(
+            f"'Es la relación más clara' (Euribor y BCE, {es(corr['eur_dfr'], 2)}) ya no se cumple"
+        )
     period = inflation["2001-01":"2004-12"]
     above = int((period > 2).sum())
     exception = max(cycles, key=lambda c: c.value)
+    if exception.decision_date[:4] != "2022":
+        raise PremiseBroken(
+            f"'2022 fue la excepción' ya no se cumple: el ciclo de {exception.decision_date[:4]} "
+            f"empezó con la inflación en el {es(exception.value)} %"
+        )
     others = [c.value for c in cycles if c is not exception]
+    if len(others) not in NUMBERS:
+        raise PremiseBroken(f"'En los otros N ciclos': no hay palabra para {len(others)} ciclos")
+    if not dfr["2004-12"] < dfr["2000-12"]:
+        raise PremiseBroken("'el BCE bajó el tipo de depósito' entre 2001 y 2004 ya no se cumple")
     last = cycles[-1]
     streak = 0
     for v in inflation[: exception.inflation_month][::-1]:
@@ -312,6 +333,19 @@ def build_page(
     else:
         country_text = TextColumns("Comentario pendiente", [], to_html(country_note))
 
+    # Figures of the fixed texts, so the audit can trace every number on the page.
+    period = inf["2001-01":"2004-12"]
+    facts |= {
+        "corr_inf_dfr": round(corr["inf_dfr"], 4),
+        "corr_inf_eur": round(corr["inf_eur"], 4),
+        "corr_eur_dfr": round(corr["eur_dfr"], 4),
+        "cycle_values": [c.value for c in cycles],
+        "months_above_2_2001_2004": int((period > 2).sum()),
+        "months_2001_2004": len(period),
+        "dfr_2000_12": float(dfr["2000-12"]),
+        "dfr_2004_12": float(dfr["2004-12"]),
+        "euro_countries": len(euro_geos),
+    }
     sources = SOURCES
     if commentary and commentary.sources:
         sources += " " + " ".join(f"{s.name}." for s in commentary.sources)
