@@ -212,3 +212,32 @@ def test_premise_broken_exits_3(tmp_path, monkeypatch, capsys):
         == 3
     )
     assert "2026-06" in capsys.readouterr().err
+
+
+def test_methodology_page(built):
+    paths, _ = built
+    html = paths["metodologia"].read_text(encoding="utf-8")
+    text = visible_text(html)
+    for heading in (
+        "Definiciones",
+        "Cálculos",
+        "Objetivo de inflación del BCE",
+        "Fuentes",
+        "Cifras derivadas de esta edición",
+        "Controles de calidad",
+    ):
+        assert f"<h2>{heading}</h2>" in html, heading
+    for threshold in ("0,40", "0,70", "0,90"):
+        assert threshold in text
+    assert "IPC290750" in text and "IPC292510" in text
+    assert "pr991104" in html and "ecb.mp260611" in html  # the five ECB press releases
+    assert "Meses seguidos con España por encima de la zona euro: 19" in text
+    assert "Países en los que bajó más que en España: Grecia, Luxemburgo" in text
+    assert "No es un informe oficial" in text and "© 2027 Marc Gili Vicioso" in text
+
+
+def test_methodology_quality_summary(built):
+    quality = (ROOT / "data" / "runs" / "quality-tipos-inflacion-europa.md").read_text("utf-8")
+    counts = re.search(r"🟢 \d+ · 🟡 \d+ · 🔴 \d+", quality).group()
+    text = visible_text(built[0]["metodologia"].read_text(encoding="utf-8"))
+    assert counts in text

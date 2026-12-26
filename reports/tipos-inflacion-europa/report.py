@@ -345,6 +345,7 @@ def build_page(
         "dfr_2000_12": float(dfr["2000-12"]),
         "dfr_2004_12": float(dfr["2004-12"]),
         "euro_countries": len(euro_geos),
+        "geo_names": names,
     }
     sources = SOURCES
     if commentary and commentary.sources:
@@ -389,3 +390,66 @@ def build_page(
         disclaimer_html=disclaimer,
     )
     return page, facts
+
+
+FACT_LABELS = {
+    "inflation_rising_months_before": "Meses seguidos de subida de la inflación antes de este mes",
+    "euribor_highest_since": "Último mes con un Euribor a 12 meses igual o mayor",
+    "mortgage_payment_now": "Cuota de la hipoteca de ejemplo con el Euribor del mes (€)",
+    "mortgage_payment_year_ago": "Cuota con el Euribor de doce meses antes (€)",
+    "mortgage_difference_rounded": "Diferencia de cuota, redondeada a 10 € (€)",
+    "es_above_ea_streak": "Meses seguidos con España por encima de la zona euro",
+    "countries_fell": "Países del euro en los que bajó la inflación",
+    "countries_rose": "Países del euro en los que subió",
+    "countries_unchanged": "Países del euro en los que no cambió",
+    "countries_fell_more_than_es": "Países en los que bajó más que en España",
+    "countries_fell_like_es": "Países en los que bajó lo mismo que en España",
+    "max_services_geo": "País con la mayor subida de los servicios",
+    "max_energy_geo": "País con la mayor subida de la energía",
+    "lowest_geo": "País con la inflación más baja",
+    "highest_geos": "Países con la inflación más alta",
+    "corr_inf_dfr": "Correlación inflación y tipo de depósito",
+    "corr_inf_eur": "Correlación inflación y Euribor",
+    "corr_eur_dfr": "Correlación Euribor y tipo de depósito",
+    "months_above_2_2001_2004": "Meses de 2001 a 2004 con la inflación por encima del 2 %",
+    "euro_countries": "Países que usan el euro",
+}
+
+
+def _fact_value(value: object, names: dict) -> str:
+    if isinstance(value, list):
+        return ", ".join(_fact_value(v, names) for v in value) or "ninguno"
+    if isinstance(value, str) and value in names:
+        return names[value]
+    if isinstance(value, float):
+        return es(value, 4 if abs(value) < 1 else 2)
+    if isinstance(value, str) and len(value) == 7 and value[4] == "-":
+        return month_name(value)
+    return str(value)
+
+
+def fact_lines(facts: dict) -> list[tuple[str, str]]:
+    """The derived figures of an edition, in Spanish, for the Methodology page."""
+    names = facts.get("geo_names", {})
+    return [
+        (label, _fact_value(facts[key], names))
+        for key, label in FACT_LABELS.items()
+        if key in facts
+    ]
+
+
+def methodology_cycles(reference_dir: Path, facts: dict) -> list[dict]:
+    reference = pd.read_csv(reference_dir / "ecb_hike_cycles.csv", dtype=str)
+    values = facts.get("cycle_values", [])
+    rows = []
+    for row, value in zip(reference.itertuples(), values, strict=False):
+        decided = date.fromisoformat(row.decision_date)
+        rows.append(
+            {
+                "decision": f"{decided.day} de {month_name(row.decision_date[:7])}",
+                "value": pct(value),
+                "month": month_name(row.inflation_month),
+                "url": row.source_url,
+            }
+        )
+    return rows

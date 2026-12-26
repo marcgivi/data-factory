@@ -4,6 +4,7 @@ The report module (reports/<id>/report.py) builds a Page; the shared "standard" 
 """
 
 import json
+import re
 import shutil
 from dataclasses import asdict, is_dataclass
 from datetime import date
@@ -11,6 +12,7 @@ from pathlib import Path
 
 import plotly.offline
 from jinja2 import Environment, FileSystemLoader, select_autoescape
+from markupsafe import escape
 
 from factory.commentary import load_commentary
 from factory.page import BarChart, Cards, CountryCompare, LineChart, Page, TextColumns
@@ -111,6 +113,20 @@ def render_report(
     paths["dashboard"].write_text(
         env.get_template("dashboard.html").render(**context), encoding="utf-8"
     )
+    paths["metodologia"] = out_dir / "metodologia.html"
+    module = load_report_module(report_id, "report", root)
+    paths["metodologia"].write_text(
+        env.get_template("metodologia.html").render(
+            **context,
+            methodology=markdown_to_html(
+                (root / "reports" / report_id / "methodology.md").read_text(encoding="utf-8")
+            ),
+            cycles=module.methodology_cycles(root / "reports" / report_id / "reference", facts),
+            facts=module.fact_lines(facts),
+            quality=_quality(root, report_id),
+        ),
+        encoding="utf-8",
+    )
     paths["facts"].write_text(
         json.dumps({"edition": edition, **facts}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
@@ -118,12 +134,61 @@ def render_report(
     return paths
 
 
+def _quality(root: Path, report_id: str) -> dict:
+    """Summary of the latest data run (factory data writes these files)."""
+    runs = root / "data" / "runs"
+    summary, issues, run_at = "Sin informe de calidad todavía", [], ""
+    md = runs / f"quality-{report_id}.md"
+    if md.exists():
+        text = md.read_text(encoding="utf-8")
+        found = re.search(r"🟢 \d+ · 🟡 \d+ · 🔴 \d+", text)
+        summary = (
+            f"Controles superados, avisos y errores del último control: {found.group()}"
+            if found
+            else summary
+        )
+        for line in text.splitlines():
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            if cells and cells[0] in ("🟡", "🔴"):
+                issues.append(" · ".join(cells[1:]))
+    last = runs / "last_run.json"
+    if last.exists():
+        run_at = json.loads(last.read_text(encoding="utf-8")).get("run_at", "")[:10]
+    return {"summary": summary, "issues": issues, "run_at": run_at}
+
+
+def markdown_to_html(text: str) -> str:
+    """The small Markdown subset of methodology files: ## headings, - lists, **bold**, links."""
+
+    def inline(line: str) -> str:
+        line = str(escape(line))
+        line = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", line)
+        line = re.sub(r"\[([^\]]+)\]\((https://[^)\s]+)\)", r'<a href="\2">\1</a>', line)
+        return re.sub(r"(\d) %", "\\1\u00a0%", line)
+
+    html, in_list = [], False
+    for raw in text.splitlines():
+        line = raw.strip()
+        if line.startswith("- "):
+            if not in_list:
+                html.append("<ul>")
+                in_list = True
+            html.append(f"<li>{inline(line[2:])}</li>")
+            continue
+        if in_list:
+            html.append("</ul>")
+            in_list = False
+        if line.startswith("## "):
+            html.append(f"<h2>{inline(line[3:])}</h2>")
+        elif line:
+            html.append(f"<p>{inline(line)}</p>")
+    if in_list:
+        html.append("</ul>")
+    return "\n".join(html)
+
+
 def _disclaimer_html(markdown: str, published: date) -> str:
     """The shared notice (Markdown with **bold**) with the © year of the publication date."""
-    import re
-
-    from markupsafe import escape
-
     text = str(escape(markdown.strip()))
     text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)
     text = re.sub(r"© \d{4}", f"© {published.year}", text)
