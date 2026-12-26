@@ -1,0 +1,98 @@
+"""What a report page contains, independent of how it is drawn (HTML, PDF, one-pager).
+
+A report module builds a Page from its data; the shared templates render it.
+"""
+
+from dataclasses import dataclass, field
+from datetime import date
+
+
+class PremiseBroken(Exception):
+    """A fixed sentence or a reference table no longer matches the data: do not publish."""
+
+
+@dataclass
+class Kpi:
+    label: str
+    value: str
+    delta: str
+    note: str
+    color: str
+
+
+@dataclass
+class Series:
+    name: str
+    color: str
+    dates: list[str]
+    values: list[float | None]
+    shape: str = "linear"
+    visible: bool = True
+
+
+@dataclass
+class LineChart:
+    id: str
+    title: str
+    subtitle: str
+    series: list[Series]
+    toggles: list[str] = field(default_factory=list)
+    target: float | None = None
+    target_label: str | None = None
+
+
+@dataclass
+class BarChart:
+    id: str
+    title: str
+    subtitle: str
+    labels: list[str]
+    values: list[float]
+    texts: list[str]
+    colors: list[str]
+
+
+@dataclass
+class Cards:
+    items: list[tuple[str, str, str]]  # title, value, label
+
+
+@dataclass
+class TextColumns:
+    title: str
+    columns: list[tuple[str, str]]  # heading, html text
+    note: str = ""
+
+
+@dataclass
+class CountryCompare:
+    id: str
+    title: str
+    subtitle: str
+    countries: dict[str, str]  # geo -> Spanish name
+    headline: dict[str, Series]
+    core: dict[str, Series]
+    default: list[str]
+
+
+@dataclass
+class Section:
+    title: str
+    subtitle: str
+    blocks: list
+
+
+@dataclass
+class Page:
+    report_id: str
+    title: str
+    subtitle: str
+    edition: str
+    edition_label: str
+    editions: list[tuple[str, str]]
+    kpis: list[Kpi]
+    sections: list[Section]
+    sources: str
+    cutoff_label: str
+    published: date
+    disclaimer_html: str
