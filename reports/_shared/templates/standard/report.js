@@ -158,15 +158,18 @@
     const catchAll = block.toggles.filter((t) => !names.has(t)).some((t) => on.has(t));
     const shown = block.series.filter((s) =>
       s.visible || on.has(s.name) || (catchAll && !block.toggles.includes(s.name)));
-    drawLines(id, shown, { height: 330, right: 178, target: block.target, targetLabel: block.target_label });
+    const cls = document.body.classList;
+    const height = cls.contains("onepager") ? 290 : cls.contains("print") ? 290 : 330;
+    drawLines(id, shown, { height, right: 178, target: block.target, targetLabel: block.target_label });
   }
 
   function compare(id) {
     const block = BLOCKS[id];
-    const measure = document.querySelector(`[data-measure="${id}"] .on`).dataset.value;
+    const chosen = document.querySelector(`[data-measure="${id}"] .on`);
+    const measure = chosen ? chosen.dataset.value : "headline";
     const pick = (geo, color) => ({ ...block[measure][geo], color, label: block.countries[geo], decimals: 1 });
-    const first = document.querySelector('[data-compare="first"]').value;
-    const second = document.querySelector('[data-compare="second"]').value;
+    const first = (document.querySelector('[data-compare="first"]') || {}).value || block.default[0];
+    const second = (document.querySelector('[data-compare="second"]') || {}).value || "";
     const series = [pick("EA", BLUE), pick(first, RED)];
     if (second && second !== first) series.push(pick(second, GREEN));
     drawLines(id, series, { height: 320, right: 130 });
@@ -225,6 +228,7 @@
   // ---- wiring --------------------------------------------------------------------------------
   const draw = {};
   DATA.blocks.forEach((b) => {
+    if (!document.getElementById(`chart-${b.id}`)) return; // a page may show only some charts
     if (b.kind === "line") { draw[b.id] = () => rates(b.id); setupPeriod(b.id, draw[b.id]); }
     if (b.kind === "compare") { draw[b.id] = () => compare(b.id); setupPeriod(b.id, draw[b.id]); }
     if (b.kind === "bar") draw[b.id] = () => barChart(b.id);

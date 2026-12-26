@@ -26,7 +26,12 @@ dependencies = [
 factory = "factory.cli:main"
 
 [dependency-groups]
-dev = ["pytest", "responses", "ruff"]
+dev = [
+    "pypdf>=7.4.2",
+    "pytest",
+    "responses",
+    "ruff",
+]
 
 [build-system]
 requires = ["hatchling"]

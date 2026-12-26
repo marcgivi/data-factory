@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block head %}<script src="assets/plotly.min.js"></script>{% endblock %}
+{% block body_class %}onepager print{% endblock %}
+{% block body %}
+<div class="top"><div><h1>{{ page.title }}</h1><div class="sub">{{ page.edition_label }} · {{ page.subtitle }}</div></div></div>
+<div class="g g4">
+{% for k in page.kpis %}<div class="c k"><small><i style="background:{{ k.color }}"></i>{{ k.label }}</small><b>{{ k.value }}</b><small>{{ k.delta }}</small><small class="kd">{{ k.note }}</small></div>
+{% endfor %}
+</div>
+{% set rates = page.sections[0].blocks[0] %}
+{% set month = page.sections[0].blocks[1] %}
+<section class="c"><h2>{{ rates.title }}</h2><p>{{ rates.subtitle }}</p>
+<div class="chart" id="chart-{{ rates.id }}"></div>
+<div class="n"><h3 class="tt">{{ month.title }}</h3>
+{% if month.columns %}<div class="n3">{% for h, p in month.columns %}<div><h4>{{ h }}</h4><p>{{ p | safe }}</p></div>{% endfor %}</div>{% else %}<p>El comentario de esta edición está pendiente de aprobación.</p>{% endif %}</div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script type="application/json" id="page-data">{{ data_json | safe }}</script>
+<script>{{ js | safe }}</script>
+{% endblock %}

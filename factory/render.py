@@ -16,6 +16,7 @@ from markupsafe import escape
 
 from factory.commentary import load_commentary
 from factory.page import BarChart, Cards, CountryCompare, LineChart, Page, TextColumns
+from factory.pdf import html_to_pdf
 from factory.reports import load_marts, load_report_module
 
 STANDARD = Path("reports") / "_shared" / "templates" / "standard"
@@ -127,6 +128,20 @@ def render_report(
         ),
         encoding="utf-8",
     )
+    for name, template in (("informe", "print.html"), ("onepager", "onepager.html")):
+        html_path = out_dir / f"{name}.html"
+        html_path.write_text(
+            env.get_template(template).render(
+                **context,
+                methodology=markdown_to_html(
+                    (root / "reports" / report_id / "methodology.md").read_text(encoding="utf-8")
+                ),
+                facts=module.fact_lines(facts),
+                quality=_quality(root, report_id),
+            ),
+            encoding="utf-8",
+        )
+        paths[name] = html_to_pdf(html_path, out_dir / f"{name}.pdf")
     paths["facts"].write_text(
         json.dumps({"edition": edition, **facts}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",

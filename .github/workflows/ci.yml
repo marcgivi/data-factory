@@ -17,6 +17,8 @@ jobs:
       # setup-uv has no floating major tag: pin the exact release
       - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --frozen
+      # Chromium prints the PDF report and the one-pager (tests/test_pdf.py)
+      - run: uv run --frozen playwright install --with-deps chromium
       - run: uv run --frozen ruff check .
       - run: uv run --frozen ruff format --check .
       - run: uv run --frozen pytest -q

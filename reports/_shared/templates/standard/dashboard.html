@@ -26,7 +26,7 @@
 {% endfor %}
 </div>
 {% for s in page.sections %}
-<section class="c" id="{{ s.id }}">
+<section class="c{{ " keep" if s.blocks | length == 1 }}" id="{{ s.id }}">
 {% if s.title and kind(s.blocks[0]) != "compare" %}<h2>{{ s.title }}</h2><p>{{ s.subtitle }}</p>{% endif %}
 {% for b in s.blocks %}
 {% set k = kind(b) %}
@@ -41,7 +41,7 @@
   {% if b.title %}<h3 style="margin:18px 0 0">{{ b.title }}</h3><p class="mut">{{ b.subtitle }}</p>{% endif %}
   <div class="chart" id="chart-{{ b.id }}"></div>
 {% elif k == "compare" %}
-  <div class="hd"><div><h2 class="ch">{{ b.title }} <select class="sel2" data-compare="first">{% for g, n in b.countries.items() if g != "EA" %}<option value="{{ g }}"{{ ' selected' if g == b.default[0] }}>{{ n }}</option>{% endfor %}</select>
+  <div class="hd"><div><h2 class="ch">{{ b.title }} <span class="print-only">{{ b.countries[b.default[0]] }}</span><select class="sel2" data-compare="first">{% for g, n in b.countries.items() if g != "EA" %}<option value="{{ g }}"{{ ' selected' if g == b.default[0] }}>{{ n }}</option>{% endfor %}</select>
   <select class="sel2 add2" data-compare="second"><option value="">+ Añadir otro país</option>{% for g, n in b.countries.items() if g != "EA" %}<option value="{{ g }}">{{ n }}</option>{% endfor %}</select></h2>
   <p class="mut">{{ b.subtitle }}</p></div>
   <span class="q" data-measure="{{ b.id }}"><button type="button" class="on" data-value="headline">General</button><button type="button" data-value="core">Subyacente</button></span></div>
@@ -54,6 +54,7 @@
 {% endfor %}
 </section>
 {% endfor %}
+{% block after %}{% endblock %}
 {% endblock %}
 {% block scripts %}
 <script type="application/json" id="page-data">{{ data_json | safe }}</script>
