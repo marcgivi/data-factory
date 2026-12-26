@@ -162,7 +162,7 @@ ADR 0002 records A and why it deviates from the approved plan (Quarto).
 | Text | Who writes it | Where |
 |---|---|---|
 | Titles, KPI labels, chart titles and notes, ranking note, sources | Fixed template | code/template |
-| "¿Van de la mano?" 3 columns + cycle note | Fixed template: the approved wording, every figure and count computed (number of cycles, min/max, which cycle is highest…), and every comparative claim backed by a check. If a premise stops being true (e.g. a new cycle beats 2022), the render stops with a clear message and that month's commentary PR proposes new wording for Marc *(Claude's call)* | `report.py` |
+| "¿Van de la mano?" 3 columns + cycle note | Fixed template: the approved wording, every figure and count computed (number of cycles, min/max, which cycle is highest…), and every comparative claim backed by a check. If a premise stops being true (e.g. a new cycle beats 2022), the render stops with a clear message, **a GitHub issue notifies Marc the same day** (he gets it by email), and that month's commentary PR proposes new wording for him to approve, so the edition is never left unpublished *(Claude's call; condition set by Marc on 26 Dec)* | `report.py` |
 | Month commentary: headline + 3 blocks ("Los precios", "Qué supone para una hipoteca", "Lo que viene") | Claude, monthly PR approved by Marc | `reports/tipos-inflacion-europa/commentary/AAAAMM.yaml` |
 | Country commentary: headline + 3 blocks ("Los que más suben", "España", "Los que menos suben") | Claude, same PR | same file |
 | IPCA/IPC note | Fixed sentence + INE figures from `mart_ine` when present | template |
