@@ -54,9 +54,9 @@ texts and charts, are not covered by it: see the notice below.
 ## Disclaimer
 
 This is a personal, independent analysis based on public data from official sources. It is not an
-official report, it does not represent the views of any company or institution, including my
-employer, and it does not constitute financial or investment advice. It has been carefully reviewed
-but may contain errors, and the author accepts no liability for any use made of this information.
+official report, it does not represent the views of any company or institution, including the author's
+employer, and it does not constitute financial or investment advice. It has been carefully reviewed but
+may contain errors, and the author accepts no liability for any use made of this information.
 
 © 2026 Marc Gili Vicioso. All rights reserved. No report, nor its texts or charts, may be
 reproduced, distributed or used, in whole or in part, without the author's express written
