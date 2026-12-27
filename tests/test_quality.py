@@ -4,6 +4,7 @@ import pytest
 from factory.models import STAGING_COLUMNS, ReportConfig, SeriesSpec
 from factory.quality import (
     check_completeness,
+    check_contributions,
     check_plausibility,
     check_reconciliation,
     check_revisions,
@@ -257,3 +258,25 @@ def test_write_quality_report(tmp_path):
     page = html.read_text(encoding="utf-8")
     assert "Pointblank" in page
     assert f"🟢 {passed} · 🟡 1 · 🔴 1" in page
+
+
+def contributions(total, parts):
+    names = ("energy", "food", "services", "goods")
+    series = {f"estat_contrib_{n}_ea": {"2026-11": v} for n, v in zip(names, parts, strict=True)}
+    return frame(estat_hicp_headline_ea={"2026-11": total}, **series)
+
+
+def test_contributions_sum_warns():
+    [result] = check_contributions(contributions(3.7, (1.6, 0.3, 1.2, 0.3)))
+    assert (result.level, result.name, result.status) == (2, "contributions_sum", "warn")
+    assert "2026-11" in result.detail
+
+
+def test_contributions_sum_passes():
+    [result] = check_contributions(contributions(3.7, (1.63, 0.3, 1.44, 0.28)))
+    assert (result.name, result.status) == ("contributions_sum", "pass")
+
+
+def test_contributions_absent_passes():
+    [result] = check_contributions(frame(estat_hicp_headline_ea={"2026-11": 3.7}))
+    assert result.status == "pass"

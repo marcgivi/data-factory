@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% macro periods(id) %}
+<div class="s" data-chart="{{ id }}">
+  <span class="q">{% for p, l in [("all","Desde 1999"),("2005","Desde 2005"),("120","10 años"),("60","5 años"),("24","24 meses")] %}<button type="button" data-period="{{ p }}" class="{{ 'on' if loop.first }}">{{ l }}</button>{% endfor %}</span>
+  <label class="from">Desde</label><input class="from" type="range" data-role="from"><b class="from" data-role="from-label"></b>
+  <label class="to">Hasta</label><input class="to" type="range" data-role="to"><b class="to" data-role="to-label"></b>
+</div>
+<div class="rg" data-chart="{{ id }}"><input type="range" data-role="from" aria-label="Desde"><input type="range" data-role="to" aria-label="Hasta"></div>
+<div class="rgl" data-chart="{{ id }}"><b data-role="from-label"></b><b data-role="to-label"></b></div>
+{% endmacro %}
+{% macro text_columns(t) %}
+<div class="n"><h3 class="tt">{{ t.title }}</h3>
+{% if t.columns %}<div class="n3">{% for h, p in t.columns %}<div><h4>{{ h }}</h4><p>{{ p | safe }}</p></div>{% endfor %}</div>
+{% else %}<p>El comentario de esta edición está pendiente de aprobación.</p>{% endif %}
+{% if t.note %}<small>{{ t.note | safe }}</small>{% endif %}</div>
+{% endmacro %}
+{% block head %}<script src="assets/plotly.min.js"></script>{% endblock %}
+{% block body %}
+<div class="top">
+  <div><h1>{{ page.title }}<span class="pe">{{ page.edition_label | replace(" de ", " ") }}</span></h1><div class="sub">{{ page.subtitle }}</div></div>
+  <div class="ed"><a class="dl" href="informe.pdf" download>Descargar en PDF</a><label for="edition">Fecha del informe</label>
+    <select id="edition">{% for e, label in page.editions %}<option value="{{ e }}"{{ ' selected' if e == page.edition }}>{{ label }}</option>{% endfor %}</select></div>
+</div>
+<div class="g g4">
+{% for k in page.kpis %}<div class="c k"><small><i style="background:{{ k.color }}"></i>{{ k.label }}</small><b>{{ k.value }}</b><small>{{ k.delta }}</small><small class="kd">{{ k.note }}</small></div>
+{% endfor %}
+</div>
+{% for s in page.sections %}
+<section class="c{{ " keep" if s.blocks | length == 1 }}" id="{{ s.id }}">
+{% if s.title and kind(s.blocks[0]) != "compare" %}<h2>{{ s.title }}</h2><p>{{ s.subtitle }}</p>{% endif %}
+{% for b in s.blocks %}
+{% set k = kind(b) %}
+{% if k == "line" %}
+  {{ periods(b.id) }}
+  {% if b.toggles %}<div class="s"><label>Añadir al gráfico</label>{% for t in b.toggles %}<label class="chk"><input type="checkbox" data-toggle="{{ b.id }}" value="{{ t }}"> {{ t }}</label>{% endfor %}</div>{% endif %}
+  <div class="chips" data-chips="{{ b.id }}"></div>
+  <div class="chart" id="chart-{{ b.id }}"></div>
+{% elif k == "cards" %}
+  <div class="g g3">{% for title, value, label in b.items %}<div class="k2"><h4>{{ title }}</h4><b>{{ value }}</b><span>{{ label }}</span></div>{% endfor %}</div>
+{% elif k == "bar" %}
+  {% if b.title %}<h3 style="margin:18px 0 0">{{ b.title }}</h3><p class="mut">{{ b.subtitle }}</p>{% endif %}
+  <div class="chart" id="chart-{{ b.id }}"></div>
+{% elif k == "compare" %}
+  <div class="hd"><div><h2 class="ch">{{ b.title }} <span class="print-only">{{ b.countries[b.default[0]] }}</span><select class="sel2" data-compare="first">{% for g, n in b.countries.items() if g != "EA" %}<option value="{{ g }}"{{ ' selected' if g == b.default[0] }}>{{ n }}</option>{% endfor %}</select>
+  <select class="sel2 add2" data-compare="second"><option value="">+ Añadir otro país</option>{% for g, n in b.countries.items() if g != "EA" %}<option value="{{ g }}">{{ n }}</option>{% endfor %}</select></h2>
+  <p class="mut">{{ b.subtitle }}</p></div>
+  <span class="q" data-measure="{{ b.id }}"><button type="button" class="on" data-value="headline">General</button><button type="button" data-value="core">Subyacente</button></span></div>
+  {{ periods(b.id) }}
+  <div class="chips" data-chips="{{ b.id }}"></div>
+  <div class="chart" id="chart-{{ b.id }}"></div>
+{% elif k == "text" %}
+  {{ text_columns(b) }}
+{% endif %}
+{% endfor %}
+</section>
+{% endfor %}
+{% block after %}{% endblock %}
+{% endblock %}
+{% block scripts %}
+<script type="application/json" id="page-data">{{ data_json | safe }}</script>
+<script>{{ js | safe }}</script>
+{% endblock %}

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Monthly commentary of a report",
+  "description": "reports/<report_id>/commentary/AAAAMM.yaml. Written by Claude every month and approved by Marc in a pull request. Spanish text; figures must come from the marts, the derived facts, or a source listed in 'sources'.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["month_headline", "month_blocks", "countries_headline", "country_blocks", "sources"],
+  "properties": {
+    "month_headline": {"type": "string", "minLength": 1, "description": "Title of the month commentary."},
+    "month_blocks": {"$ref": "#/$defs/three_blocks", "description": "Los precios, Qué supone para una hipoteca, Lo que viene."},
+    "short_text": {"type": "string", "minLength": 1, "maxLength": 600, "description": "Two or three sentences for the phone image and the one-pager when the blocks do not fit (spec §11.3). With markers; the 330-character limit applies to the filled text and is checked when the phone image is made."},
+    "countries_headline": {"type": "string", "minLength": 1, "description": "Title of the country commentary."},
+    "country_blocks": {"$ref": "#/$defs/three_blocks", "description": "Los que más suben, España, Los que menos suben."},
+    "kpi_notes": {
+      "type": "object",
+      "description": "Optional short note under a KPI card, for facts after the data cut-off.",
+      "additionalProperties": false,
+      "properties": {
+        "euribor_12m": {"type": "string"},
+        "dfr": {"type": "string"},
+        "ea_headline": {"type": "string"},
+        "es_headline": {"type": "string"}
+      }
+    },
+    "figures": {
+      "type": "object",
+      "description": "Figures that are not in our data, cited in the text as {{fuente:<key>}} (spec §11.1).",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "url"],
+        "properties": {"text": {"type": "string", "minLength": 1}, "url": {"type": "string", "pattern": "^https://"}}
+      }
+    },
+    "sources": {
+      "type": "array",
+      "description": "Official sources of facts that are not in the data (e.g. an ECB press release).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "url"],
+        "properties": {"name": {"type": "string", "minLength": 1}, "url": {"type": "string", "pattern": "^https://"}}
+      }
+    }
+  },
+  "$defs": {
+    "three_blocks": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "text"],
+        "properties": {"title": {"type": "string", "minLength": 1}, "text": {"type": "string", "minLength": 1, "description": "Plain text; **bold** is the only markup."}}
+      }
+    }
+  }
+}

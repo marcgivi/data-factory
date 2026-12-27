@@ -1,0 +1,16 @@
+{% extends "dashboard.html" %}
+{% block body_class %}print{% endblock %}
+{% block after %}
+<section class="c doc methodology">
+<h1 style="font-size:30px">Metodología</h1>
+{{ methodology | safe }}
+{% include "_cycles.html" %}
+<h2>Cifras derivadas de esta edición</h2>
+<ul>{% for label, value, key in facts %}<li>{{ label }}: {{ value }}{% if key %} <code class="mk">dato:{{ key }}</code>{% endif %}</li>{% endfor %}</ul>
+{% if page.external_figures %}<h3>Cifras de fuentes externas</h3>
+<p>Cifras del comentario que no salen de los datos del informe, cada una con su fuente oficial.</p>
+<ul>{% for key, text, url in page.external_figures %}<li>{{ text }} <code class="mk">fuente:{{ key }}</code> · <a href="{{ url }}">fuente</a></li>{% endfor %}</ul>{% endif %}
+<h2>Controles de calidad</h2>
+<p>{{ quality.summary }}{% if quality.run_at %} · última descarga de datos: {{ quality.run_at }}{% endif %}</p>
+</section>
+{% endblock %}

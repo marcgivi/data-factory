@@ -28,7 +28,7 @@ See [ADR 0001](docs/adr/0001-architecture.md) for the reasoning behind this desi
 
 | Report | Sources | Status |
 | --- | --- | --- |
-| Tipos de interés e inflación en Europa (interest rates, Euribor and inflation) | ECB, Eurostat | In development |
+| Tipos de interés e inflación en la zona euro (interest rates, Euribor and inflation) | ECB, Eurostat, INE | In development |
 
 More reports and connectors will follow. Reports are written in Spanish; code and documentation are
 in English.
@@ -44,7 +44,14 @@ uv run ruff check .
 
 # Download, check and update the data of a report (the ECB can take several minutes)
 uv run factory data --report tipos-inflacion-europa
+
+# Build one edition: dashboard, PDF report, one-pager and Methodology page in site/<report>/build/
+uv run factory render --report tipos-inflacion-europa --edition 202611
 ```
+
+The PDFs are printed with a headless Chromium: `uv run playwright install chromium` once, or set
+`FACTORY_CHROME` to the path of an installed Chrome (one in the usual place is found on its own).
+How reports look and what every report must include: [docs/report-style-guide.md](docs/report-style-guide.md).
 
 ## License
 
@@ -54,9 +61,9 @@ texts and charts, are not covered by it: see the notice below.
 ## Disclaimer
 
 This is a personal, independent analysis based on public data from official sources. It is not an
-official report, it does not represent the views of any company or institution, including my
-employer, and it does not constitute financial or investment advice. It has been carefully reviewed
-but may contain errors, and the author accepts no liability for any use made of this information.
+official report, it does not represent the views of any company or institution, including the author's
+employer, and it does not constitute financial or investment advice. It has been carefully reviewed but
+may contain errors, and the author accepts no liability for any use made of this information.
 
 © 2026 Marc Gili Vicioso. All rights reserved. No report, nor its texts or charts, may be
 reproduced, distributed or used, in whole or in part, without the author's express written

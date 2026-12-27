@@ -19,3 +19,6 @@ _freeze/
 # Secrets and OS files
 .env
 .DS_Store
+
+# Render output before an edition is archived (factory render default)
+site/*/build/

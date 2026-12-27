@@ -1,5 +1,6 @@
 -- Every EU country and both aggregates, from Eurostat.
 -- The ranking covers the countries that use the euro and have data in their latest month.
+-- in_euro: the country used the euro that month (older editions rank with it).
 WITH parsed AS (
     SELECT
         date,
@@ -7,7 +8,8 @@ WITH parsed AS (
         regexp_extract(series_id, '^estat_hicp_(headline|core)_(.+)$', 1) AS measure,
         upper(regexp_extract(series_id, '^estat_hicp_(headline|core)_(.+)$', 2)) AS geo
     FROM stg_observations
-    WHERE source = 'eurostat'
+    -- Headline and core only: the components (energy, food...) have their own mart.
+    WHERE source = 'eurostat' AND regexp_matches(series_id, '^estat_hicp_(headline|core)_')
 ),
 
 by_country AS (
@@ -45,7 +47,8 @@ SELECT
     int_countries.geo_name_es,
     by_country.headline,
     by_country.core,
-    ranked.position AS rank_headline_latest
+    ranked.position AS rank_headline_latest,
+    coalesce(int_countries.euro_since <= by_country.date, FALSE) AS in_euro
 FROM by_country
 LEFT JOIN int_countries USING (geo)
 LEFT JOIN ranked ON by_country.date = ranked.date AND by_country.geo = ranked.geo

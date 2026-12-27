@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 import factory
@@ -20,3 +21,12 @@ def test_shared_disclaimer_names_no_source():
     """It is shared by every report, so each report must cite its own sources."""
     text = DISCLAIMER.read_text(encoding="utf-8")
     assert not [name for name in ("BCE", "Eurostat") if name in text]
+
+
+def test_disclaimer_speaks_of_the_author_in_third_person():
+    """Marc, 26 Dec 2026: the notice is written about 'el autor', never 'mi/me'."""
+    text = DISCLAIMER.read_text(encoding="utf-8")
+    assert "empresa en la que trabaja el autor" in text
+    assert not re.search(r"\b(mi|mis|me|yo)\b", text, flags=re.IGNORECASE)
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "including the author's" in readme and "my\nemployer" not in readme

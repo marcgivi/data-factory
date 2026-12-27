@@ -10,11 +10,14 @@ authors = [{ name = "Marc Gili Vicioso" }]
 dependencies = [
     "duckdb>=2.0,<2.1",
     "importlib-resources",  # imported by pointblank, which does not declare it
+    "jinja2>=3.1.6",
     "jsonschema",
     "jupyter",
     "pandas",
+    "playwright>=1.66.1",
     "plotly",
     "pointblank[duckdb]",
+    "pypdf>=7.4.2",
     "pyyaml",
     "requests",
     "tenacity",
@@ -24,7 +27,11 @@ dependencies = [
 factory = "factory.cli:main"
 
 [dependency-groups]
-dev = ["pytest", "responses", "ruff"]
+dev = [
+    "pytest",
+    "responses",
+    "ruff",
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -38,6 +45,10 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
+
+[tool.ruff.lint.per-file-ignores]
+# Tests compare long Spanish sentences approved word for word; splitting them hides the text.
+"tests/*" = ["E501"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]

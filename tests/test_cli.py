@@ -210,3 +210,20 @@ def test_unknown_report(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     assert cli.main(["data", "--report", "nope"]) == 1
     assert "nope" in capsys.readouterr().err
+
+
+def test_optional_source_down_does_not_block(run, tmp_path):
+    """Final review: an INE outage (required_for_edition: false) must not stop the data run."""
+    path = tmp_path / "reports" / "demo" / "config.yaml"
+    config = yaml.safe_load(path.read_text(encoding="utf-8"))
+    optional = {**config["series"][0], "series_id": "ecb_c", "key": "ecb_c"}
+    optional["required_for_edition"] = False
+    config["series"].append(optional)
+    path.write_text(yaml.safe_dump(config), encoding="utf-8")
+    assert run({**GOOD, "ecb_c": {"2026-10": 1.0, "2026-11": 1.1}}) == 0
+    down = {**GOOD, "ecb_c": SourceUnavailable("HTTP 503")}
+    assert run(down, LATER) == 0
+    result = last_run(tmp_path)
+    assert any("ecb_c" in w and "503" in w for w in result["warnings"])
+    staging = (tmp_path / "data" / "staging" / "demo" / "observations.csv").read_text()
+    assert "ecb_c,2026-11,1.1" in staging

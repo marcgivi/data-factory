@@ -1,0 +1,372 @@
+"""Render a report edition: dashboard (HTML), PDF report, one-pager and Methodology page.
+
+The report module (reports/<id>/report.py) builds a Page; the shared "standard" templates draw it.
+"""
+
+import json
+import re
+import shutil
+import tempfile
+from dataclasses import asdict, is_dataclass
+from datetime import date
+from pathlib import Path
+
+import pandas as pd
+import plotly.offline
+import yaml
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+from markupsafe import escape
+
+from factory.commentary import load_commentary
+from factory.config import load_report_config
+from factory.fmt import month_abbr, pct
+from factory.page import BarChart, Cards, CountryCompare, LineChart, Page, TextColumns
+from factory.pdf import html_to_pdf, html_to_png, pdf_pages
+from factory.reports import load_marts, load_report_module
+
+STANDARD = Path("reports") / "_shared" / "templates" / "standard"
+ASSETS = Path("reports") / "_shared" / "assets"
+
+
+def _editions(root: Path, report_id: str, edition: str, label: str) -> list[tuple[str, str]]:
+    """Published editions, newest first (Task 10 writes editions.json); always the current one."""
+    path = root / "site" / report_id / "editions.json"
+    known = []
+    if path.exists():
+        known = [(e["edition"], e["label"]) for e in json.loads(path.read_text(encoding="utf-8"))]
+    if edition not in {e for e, _ in known}:
+        known.append((edition, label))
+    return sorted(known, reverse=True)
+
+
+def _block_kind(block) -> str:
+    kinds = {
+        LineChart: "line",
+        BarChart: "bar",
+        Cards: "cards",
+        TextColumns: "text",
+        CountryCompare: "compare",
+    }
+    return kinds[type(block)]
+
+
+def page_data(page: Page) -> dict:
+    """What the browser needs to draw the charts: every chart block, as plain JSON."""
+    blocks = []
+    for section in page.sections:
+        for block in section.blocks:
+            if isinstance(block, LineChart | BarChart | CountryCompare):
+                blocks.append({"kind": _block_kind(block), **asdict(block)})
+    return {"edition": page.edition, "blocks": blocks}
+
+
+def _environment(root: Path) -> Environment:
+    env = Environment(
+        loader=FileSystemLoader(root / STANDARD),
+        autoescape=select_autoescape(["html"]),
+        trim_blocks=True,
+        lstrip_blocks=True,
+    )
+    env.globals["kind"] = _block_kind
+    env.filters["is_dataclass"] = is_dataclass
+    return env
+
+
+def _copy_assets(root: Path, out_dir: Path) -> None:
+    assets = out_dir / "assets"
+    assets.mkdir(parents=True, exist_ok=True)
+    for path in (root / ASSETS).iterdir():
+        shutil.copy(path, assets / path.name)
+    plotly_js = assets / "plotly.min.js"
+    if not plotly_js.exists():
+        plotly_js.write_text(plotly.offline.get_plotlyjs(), encoding="utf-8")
+
+
+ONEPAGER_MODES = ("full", "two", "short")
+
+
+def fit_onepager(render, count_pages) -> tuple[str, str | None]:
+    """Spec §11.3: print the one-pager with the whole month commentary; if it takes more than one
+    page, with two blocks and a pointer to the web report; then with the short text. Never fails:
+    the last mode is kept even if it still overflows. Returns (mode, warning or None)."""
+    for mode in ONEPAGER_MODES:
+        pages = count_pages(render(mode))
+        if pages == 1:
+            break
+    if mode == "full":
+        return mode, None
+    shown = {"two": "dos bloques", "short": "el texto corto"}[mode]
+    return mode, f"El comentario no cabía en el one-pager: se ha impreso con {shown} ({pages} pág.)"
+
+
+PHONE_SIZE = (1080, 1350)  # LinkedIn portrait 4:5 (spec §11.6)
+PHONE_MONTHS = 120  # the chart of the phone image shows the last ten years
+SHORT_TEXT_MAX = 330
+
+
+def phone_context(page: Page, published: date, site_url: str | None) -> dict:
+    """What the phone image shows: KPIs, the month headline and short text, the main chart."""
+    chart = next(b for s in page.sections for b in s.blocks if isinstance(b, LineChart))
+    lines = []
+    for series in chart.series:
+        if not series.visible:
+            continue
+        points = [(d, v) for d, v in zip(series.dates, series.values, strict=True) if v is not None]
+        points = points[-PHONE_MONTHS:]
+        lines.append(
+            {
+                "x": [d for d, _ in points],
+                "y": [v for _, v in points],
+                "color": series.color,
+                "shape": series.shape,
+                "decimals": series.decimals,
+                "name": series.name,
+            }
+        )
+    first = min(line["x"][0] for line in lines)
+    last = max(line["x"][-1] for line in lines)
+    year = int(first[:4]) + 1
+    month_text = next(
+        (b for s in page.sections for b in s.blocks if isinstance(b, TextColumns) and b.columns),
+        None,
+    )
+    headline = ""
+    if month_text:
+        # "Noviembre de 2026: la inflación afloja…" -> "La inflación afloja…" (date is in the badge)
+        headline = re.sub(r"^\w+ de \d{4}: ", "", month_text.title)
+        headline = headline[:1].upper() + headline[1:]
+    data = {
+        "lines": lines,
+        "from": first,
+        "to": last,
+        "tick0": f"{year + year % 2}-01-01",
+        "target": chart.target,
+    }
+    edition = f"{page.edition[:4]}-{page.edition[4:]}"
+    year_before, month_before = divmod(int(page.edition[:4]) * 12 + int(page.edition[4:]) - 2, 12)
+    previous = f"{year_before}-{month_before + 1:02d}"
+    before = f"{month_abbr(previous).capitalize()} {previous[2:4]}"
+    return {
+        "badge": f"{month_abbr(edition).capitalize()} {page.edition[:4]}",
+        "headline": headline,
+        "target_label": f"Objetivo del BCE: {pct(chart.target, 0)}"
+        if chart.target is not None
+        else "",
+        # "▲ 0,075 puntos frente a octubre" -> "▲ 0,075 puntos vs Oct. 26" (short, as Marc asked)
+        "deltas": [re.sub(r" frente a \w+$", "", k.delta) + f" vs {before}" for k in page.kpis],
+        "legend": [(line["name"], line["color"]) for line in lines],
+        "lines_json": json.dumps(data, ensure_ascii=False).replace("</", "<\\/"),
+        "sources": page.sources_short,
+        "year": published.year,
+        "author": "Marc Gili Vicioso",
+        "site_host": site_url.split("//", 1)[-1].rstrip("/") if site_url else "",
+    }
+
+
+def check_required(root: Path, report_id: str, edition: str) -> None:
+    """Every series marked required_for_edition must reach the edition month, or nothing renders
+    (a country late at Eurostat would otherwise drop out of the page without notice)."""
+    cfg = load_report_config(root / "reports" / report_id / "config.yaml")
+    staging = root / "data" / "staging" / report_id / "observations.csv"
+    df = pd.read_csv(staging, usecols=["series_id", "date"], dtype=str)
+    month = f"{edition[:4]}-{edition[4:]}"
+    have = set(df.loc[df["date"] == month, "series_id"])
+    late = [
+        sid
+        for spec in cfg.series
+        if spec.required_for_edition
+        for sid in spec.expanded_ids
+        if sid not in have
+    ]
+    if late:
+        raise ValueError(f"Faltan datos de {month} en series obligatorias: {', '.join(late)}")
+
+
+def build(report_id: str, edition: str, published: date, root: Path) -> tuple[Page, dict]:
+    report_dir = root / "reports" / report_id
+    check_required(root, report_id, edition)
+    marts = load_marts(root / "data" / "curated" / report_id, edition)
+    commentary = load_commentary(report_dir, edition)
+    module = load_report_module(report_id, "report", root)
+    label = f"{edition[:4]}-{edition[4:]}"
+    editions = _editions(root, report_id, edition, label)
+    page, facts = module.build_page(
+        marts, edition, commentary, report_dir / "reference", published, editions
+    )
+    page.editions = [(e, page.edition_label if e == edition else lab) for e, lab in editions]
+    return page, facts
+
+
+def render_report(
+    report_id: str,
+    edition: str,
+    out_dir: Path,
+    published: date,
+    root: Path = Path("."),
+    site_url: str | None = None,
+) -> dict[str, Path]:
+    """Write every output of one edition into out_dir and return their paths.
+
+    Everything is written to a temporary folder first and moved into out_dir only when every
+    output exists, so a failed render never leaves a half-written folder.
+    site_url: public address of the site; the PDFs link to it (without it they carry no links).
+    """
+    root = root.resolve()
+    out_dir = Path(out_dir).resolve()
+    page, facts = build(report_id, edition, published, root)
+    module = load_report_module(report_id, "report", root)
+    report_dir = root / "reports" / report_id
+    env = _environment(root)
+    common = {
+        "page": page,
+        "data_json": json.dumps(page_data(page), ensure_ascii=False).replace("</", "<\\/"),
+        "css": (root / STANDARD / "style.css").read_text(encoding="utf-8"),
+        "js": (root / STANDARD / "report.js").read_text(encoding="utf-8"),
+        "disclaimer": _disclaimer_html(page.disclaimer_html, published),
+        "methodology": markdown_to_html(
+            (report_dir / "methodology.md").read_text(encoding="utf-8")
+        ),
+        "cycles": module.methodology_cycles(report_dir / "reference", facts),
+        "facts": module.fact_lines(facts),
+        "quality": _quality(root, report_id),
+    }
+    if site_url is None and (root / "site.yaml").exists():
+        site_url = yaml.safe_load((root / "site.yaml").read_text(encoding="utf-8")).get("url")
+    web_links = {"methodology": "metodologia.html", "editions": "../index.html"}
+    pdf_links = None
+    web_report = None
+    if site_url:
+        base = f"{site_url.rstrip('/')}/{report_id}"
+        pdf_links = {"methodology": f"{base}/metodologia.html", "editions": f"{base}/index.html"}
+        web_report = f"{base}/index.html"
+
+    with tempfile.TemporaryDirectory(dir=out_dir.parent if out_dir.parent.exists() else None) as t:
+        tmp = Path(t) / "build"
+        tmp.mkdir()
+        _copy_assets(root, tmp)
+        for name, template in (
+            ("dashboard", "dashboard.html"),
+            ("metodologia", "metodologia.html"),
+        ):
+            (tmp / f"{name}.html").write_text(
+                env.get_template(template).render(**common, links=web_links), encoding="utf-8"
+            )
+        informe = tmp / "informe.html"
+        informe.write_text(
+            env.get_template("print.html").render(**common, links=pdf_links), encoding="utf-8"
+        )
+        html_to_pdf(informe, tmp / "informe.pdf")
+
+        def print_onepager(mode: str) -> Path:
+            html_path = tmp / "onepager.html"
+            html_path.write_text(
+                env.get_template("onepager.html").render(
+                    **common, links=pdf_links, mode=mode, web_report=web_report
+                ),
+                encoding="utf-8",
+            )
+            return html_to_pdf(html_path, tmp / "onepager.pdf")
+
+        _, warning = fit_onepager(print_onepager, pdf_pages)
+        if warning:
+            page.warnings.append(warning)
+
+        short = re.sub(r"<[^>]+>", "", page.short_text)
+        if len(short) > SHORT_TEXT_MAX:
+            page.warnings.append(
+                f"El texto corto tiene {len(short)} caracteres (máximo {SHORT_TEXT_MAX}): "
+                "puede no caber en la imagen para el móvil"
+            )
+        phone = tmp / "imagen-movil.html"
+        phone.write_text(
+            env.get_template("imagen-movil.html").render(
+                page=page, **phone_context(page, published, site_url)
+            ),
+            encoding="utf-8",
+        )
+        html_to_png(phone, tmp / "imagen-movil.png", *PHONE_SIZE)
+        (tmp / "avisos.json").write_text(
+            json.dumps(page.warnings, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        (tmp / "facts.json").write_text(
+            json.dumps({"edition": edition, **facts}, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for item in tmp.iterdir():
+            target = out_dir / item.name
+            if target.is_dir():
+                shutil.rmtree(target)
+            elif target.exists():
+                target.unlink()
+            shutil.move(str(item), target)
+    return {
+        "dashboard": out_dir / "dashboard.html",
+        "metodologia": out_dir / "metodologia.html",
+        "informe": out_dir / "informe.pdf",
+        "onepager": out_dir / "onepager.pdf",
+        "facts": out_dir / "facts.json",
+        "avisos": out_dir / "avisos.json",
+        "imagen_movil": out_dir / "imagen-movil.png",
+    }
+
+
+def _quality(root: Path, report_id: str) -> dict:
+    """Summary of the latest data run (factory data writes these files)."""
+    runs = root / "data" / "runs"
+    summary, issues, run_at = "Sin informe de calidad todavía", [], ""
+    md = runs / f"quality-{report_id}.md"
+    if md.exists():
+        text = md.read_text(encoding="utf-8")
+        found = re.search(r"🟢 \d+ · 🟡 \d+ · 🔴 \d+", text)
+        summary = (
+            f"Controles superados, avisos y errores del último control: {found.group()}"
+            if found
+            else summary
+        )
+        for line in text.splitlines():
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            if cells and cells[0] in ("🟡", "🔴"):
+                issues.append(" · ".join(cells[1:]))
+    last = runs / "last_run.json"
+    if last.exists():
+        run_at = json.loads(last.read_text(encoding="utf-8")).get("run_at", "")[:10]
+    return {"summary": summary, "issues": issues, "run_at": run_at}
+
+
+def markdown_to_html(text: str) -> str:
+    """The small Markdown subset of methodology files: ## headings, - lists, **bold**, links."""
+
+    def inline(line: str) -> str:
+        line = str(escape(line))
+        line = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", line)
+        line = re.sub(r"\[([^\]]+)\]\((https://[^)\s]+)\)", r'<a href="\2">\1</a>', line)
+        return re.sub(r"(\d) %", "\\1\u00a0%", line)
+
+    html, in_list = [], False
+    for raw in text.splitlines():
+        line = raw.strip()
+        if line.startswith("- "):
+            if not in_list:
+                html.append("<ul>")
+                in_list = True
+            html.append(f"<li>{inline(line[2:])}</li>")
+            continue
+        if in_list:
+            html.append("</ul>")
+            in_list = False
+        if line.startswith("## "):
+            html.append(f"<h2>{inline(line[3:])}</h2>")
+        elif line:
+            html.append(f"<p>{inline(line)}</p>")
+    if in_list:
+        html.append("</ul>")
+    return "\n".join(html)
+
+
+def _disclaimer_html(markdown: str, published: date) -> str:
+    """The shared notice (Markdown with **bold**) with the © year of the publication date."""
+    text = str(escape(markdown.strip()))
+    text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)
+    text = re.sub(r"© \d{4}", f"© {published.year}", text)
+    return "<br><br>".join(p.replace("\n", " ") for p in text.split("\n\n"))

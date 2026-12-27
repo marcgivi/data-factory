@@ -1,0 +1,25 @@
+{"COD":"IPC292510", "Nombre":"Nacional. Subyacente: General sin alimentos no elaborados ni productos energéticos. Variación anual. ", "FK_Unidad":135, "FK_Escala":1, "Data":[{"Fecha":1735686000000, "FK_TipoDato":1, "FK_Periodo":1, "Anyo":2025, "Valor":2.4, "Secreto":false}
+,{"Fecha":1738364400000, "FK_TipoDato":1, "FK_Periodo":2, "Anyo":2025, "Valor":2.2, "Secreto":false}
+,{"Fecha":1740783600000, "FK_TipoDato":1, "FK_Periodo":3, "Anyo":2025, "Valor":2.0, "Secreto":false}
+,{"Fecha":1743458400000, "FK_TipoDato":1, "FK_Periodo":4, "Anyo":2025, "Valor":2.4, "Secreto":false}
+,{"Fecha":1746050400000, "FK_TipoDato":1, "FK_Periodo":5, "Anyo":2025, "Valor":2.2, "Secreto":false}
+,{"Fecha":1748728800000, "FK_TipoDato":1, "FK_Periodo":6, "Anyo":2025, "Valor":2.2, "Secreto":false}
+,{"Fecha":1751320800000, "FK_TipoDato":1, "FK_Periodo":7, "Anyo":2025, "Valor":2.3, "Secreto":false}
+,{"Fecha":1753999200000, "FK_TipoDato":1, "FK_Periodo":8, "Anyo":2025, "Valor":2.4, "Secreto":false}
+,{"Fecha":1756677600000, "FK_TipoDato":1, "FK_Periodo":9, "Anyo":2025, "Valor":2.4, "Secreto":false}
+,{"Fecha":1759269600000, "FK_TipoDato":1, "FK_Periodo":10, "Anyo":2025, "Valor":2.5, "Secreto":false}
+,{"Fecha":1761951600000, "FK_TipoDato":1, "FK_Periodo":11, "Anyo":2025, "Valor":2.6, "Secreto":false}
+,{"Fecha":1764543600000, "FK_TipoDato":1, "FK_Periodo":12, "Anyo":2025, "Valor":2.6, "Secreto":false}
+,{"Fecha":1767222000000, "FK_TipoDato":1, "FK_Periodo":1, "Anyo":2026, "Valor":2.6, "Secreto":false}
+,{"Fecha":1769900400000, "FK_TipoDato":1, "FK_Periodo":2, "Anyo":2026, "Valor":2.7, "Secreto":false}
+,{"Fecha":1772319600000, "FK_TipoDato":1, "FK_Periodo":3, "Anyo":2026, "Valor":2.9, "Secreto":false}
+,{"Fecha":1774994400000, "FK_TipoDato":1, "FK_Periodo":4, "Anyo":2026, "Valor":2.8, "Secreto":false}
+,{"Fecha":1777586400000, "FK_TipoDato":1, "FK_Periodo":5, "Anyo":2026, "Valor":3.0, "Secreto":false}
+,{"Fecha":1780264800000, "FK_TipoDato":1, "FK_Periodo":6, "Anyo":2026, "Valor":2.9, "Secreto":false}
+,{"Fecha":1782856800000, "FK_TipoDato":1, "FK_Periodo":7, "Anyo":2026, "Valor":3.0, "Secreto":false}
+,{"Fecha":1785535200000, "FK_TipoDato":1, "FK_Periodo":8, "Anyo":2026, "Valor":2.9, "Secreto":false}
+,{"Fecha":1788213600000, "FK_TipoDato":1, "FK_Periodo":9, "Anyo":2026, "Valor":3.1, "Secreto":false}
+,{"Fecha":1790805600000, "FK_TipoDato":1, "FK_Periodo":10, "Anyo":2026, "Valor":3.1, "Secreto":false}
+,{"Fecha":1793487600000, "FK_TipoDato":1, "FK_Periodo":11, "Anyo":2026, "Valor":2.6, "Secreto":false}
+]
+}

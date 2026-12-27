@@ -1,0 +1,86 @@
+# Monthly commentary, edition November 2026. Approved by Marc in the mock-up review (26 Dec 2026),
+# converted to markers on 27 Dec 2026 (spec §11.1): every figure is {{dato:…}} (computed from the
+# data of the edition) or {{fuente:…}} (declared below under "figures", with its official source).
+# tests/test_markers.py checks that it renders word for word to the approved text.
+month_headline: "{{dato:mes.edicion|mayuscula}}: la inflación afloja, el Euribor no"
+short_text: >-
+  La inflación de la zona euro bajó al **{{dato:inflacion.EA}}**, la primera bajada tras
+  {{dato:meses_subiendo|palabra}} meses de subidas. El Euribor subió al **{{dato:euribor_12m}}**,
+  el más alto desde {{dato:euribor_maximo_desde}}: unos **{{dato:diferencia_cuota}} más al mes** en
+  una hipoteca de {{dato:hipoteca.importe}} respecto a {{dato:mes.hace_un_año}}.
+month_blocks:
+  - title: Los precios
+    text: >-
+      La inflación de la zona euro bajó al **{{dato:inflacion.EA}}**, desde el
+      {{dato:inflacion.EA|anterior}}. Es la primera bajada tras {{dato:meses_subiendo|palabra}}
+      meses de subidas, pero hace un año estaba en el {{dato:inflacion.EA|hace_un_año}}. Lo que más
+      empuja es la energía, un {{dato:energia.EA}} más cara que hace un año: aporta
+      {{dato:contribucion.energia}} de esos {{dato:inflacion.EA|numero}} puntos. Sin energía,
+      alimentos, alcohol ni tabaco, la inflación es del {{dato:subyacente.EA}}.
+  - title: Qué supone para una hipoteca
+    text: >-
+      El Euribor subió al **{{dato:euribor_12m}}**, el nivel más alto desde
+      {{dato:euribor_maximo_desde}}. En una hipoteca de {{dato:hipoteca.importe}} a
+      {{dato:hipoteca.años}} años (Euribor + {{dato:hipoteca.diferencial}} punto), la cuota es de
+      {{dato:cuota_ahora}} con este dato; con el de {{dato:mes.hace_un_año}} era de
+      {{dato:cuota_hace_un_año}}. Son **unos {{dato:diferencia_cuota}} más al mes**.
+  - title: Lo que viene
+    text: >-
+      El BCE cerró noviembre con el tipo de depósito en el {{dato:tipo_deposito}}. El
+      {{fuente:fecha_decision}} anunció la {{fuente:subida_ordinal}} subida del año, hasta el
+      **{{fuente:tipo_deposito_nuevo}}** desde el día {{fuente:dia_efecto}}, y avisó de que el
+      encarecimiento de la energía está siendo más persistente. Los expertos del Eurosistema prevén
+      una inflación media del {{fuente:proyeccion_inflacion}} en {{fuente:proyeccion_año_1}} y en
+      {{fuente:proyeccion_año_2}}.
+countries_headline: "{{dato:mes.edicion|mayuscula}}: la energía sube en casi toda la zona euro, pero no igual"
+country_blocks:
+  - title: Los que más suben
+    text: >-
+      **{{dato:inflacion_mas_alta}}** encabezan la zona euro ({{dato:inflacion.BG}}). En Lituania
+      destaca la energía, que sube un {{dato:energia.LT}}; en Bulgaria, los servicios
+      ({{dato:servicios.BG}}, la mayor subida de los servicios en la zona euro), con la energía
+      también un {{dato:energia.BG}} más cara. En **Italia** la energía sube un
+      {{dato:energia.IT}}, pero la inflación subyacente es solo del {{dato:subyacente.IT}}.
+  - title: España
+    text: >-
+      Baja al **{{dato:inflacion.ES}}**, {{dato:inflacion.ES|cambio}} menos; solo bajó más en
+      {{dato:bajan_mas_que_espana}}, y {{dato:bajan_igual_que_espana}} bajó lo mismo. Aun así, lleva
+      {{dato:racha_espana}} meses seguidos por encima de la zona euro. La diferencia no viene de la
+      energía, que sube menos que en la zona euro ({{dato:energia.ES}} frente al
+      {{dato:energia.EA}}), sino de los alimentos ({{dato:alimentos.ES}} frente al
+      {{dato:alimentos.EA}}) y del resto de precios: la subyacente es del {{dato:subyacente.ES}},
+      frente al {{dato:subyacente.EA}}.
+  - title: Los que menos suben
+    text: >-
+      **{{dato:inflacion_mas_baja}}** tiene la inflación más baja ({{dato:inflacion.SK}}): los
+      alimentos, el alcohol y el tabaco cuestan un {{dato:alimentos.SK|abs}} menos que hace un año.
+      Le sigue **Malta** ({{dato:inflacion.MT}}), donde la energía cuesta lo mismo que hace un año.
+      En **Alemania** ({{dato:inflacion.DE}}) la energía sube un {{dato:energia.DE}}, menos de la
+      mitad que en la zona euro.
+kpi_notes:
+  dfr: "{{fuente:tipo_deposito_nuevo}} desde el {{fuente:dia_efecto}} de diciembre"
+figures:
+  fecha_decision:
+    text: "17 de diciembre"
+    url: https://www.bde.es/f/webbe/GAP/Secciones/SalaPrensa/ComunicadosBCE/DecisionesPoliticaMonetaria/26/mp261217en.pdf
+  subida_ordinal:
+    text: tercera
+    url: https://www.bde.es/f/webbe/GAP/Secciones/SalaPrensa/ComunicadosBCE/DecisionesPoliticaMonetaria/26/mp261217en.pdf
+  tipo_deposito_nuevo:
+    text: "2,75 %"
+    url: https://www.bde.es/f/webbe/GAP/Secciones/SalaPrensa/ComunicadosBCE/DecisionesPoliticaMonetaria/26/mp261217en.pdf
+  dia_efecto:
+    text: "23"
+    url: https://www.bde.es/f/webbe/GAP/Secciones/SalaPrensa/ComunicadosBCE/DecisionesPoliticaMonetaria/26/mp261217en.pdf
+  proyeccion_inflacion:
+    text: "3,1 %"
+    url: https://www.bde.es/f/webbe/GAP/Secciones/SalaPrensa/ComunicadosBCE/DecisionesPoliticaMonetaria/26/mp261217en.pdf
+  proyeccion_año_1:
+    text: "2026"
+    url: https://www.bde.es/f/webbe/GAP/Secciones/SalaPrensa/ComunicadosBCE/DecisionesPoliticaMonetaria/26/mp261217en.pdf
+  proyeccion_año_2:
+    text: "2027"
+    url: https://www.bde.es/f/webbe/GAP/Secciones/SalaPrensa/ComunicadosBCE/DecisionesPoliticaMonetaria/26/mp261217en.pdf
+sources:
+  - name: "BCE, decisiones de política monetaria del 17 de diciembre de 2026 y proyecciones del Eurosistema"
+    url: https://www.bde.es/f/webbe/GAP/Secciones/SalaPrensa/ComunicadosBCE/DecisionesPoliticaMonetaria/26/mp261217en.pdf

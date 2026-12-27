@@ -66,7 +66,7 @@
           "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$"
         },
         "source": {
-          "description": "Connector that downloads the series: 'ecb' or 'eurostat'. The list of connectors lives in factory/config.py.",
+          "description": "Connector that downloads the series: 'ecb', 'eurostat' or 'ine'. The list of connectors lives in factory/config.py.",
           "type": "string"
         },
         "key": {
@@ -75,7 +75,7 @@
           "minLength": 1
         },
         "unit": {
-          "description": "Unit of the values: 'pct' (percent) or 'pct_yoy' (annual rate of change, percent).",
+          "description": "Unit of the values: 'pct' (percent), 'pct_yoy' (annual rate of change, percent) or 'pp' (percentage points, e.g. contributions).",
           "type": "string",
           "minLength": 1
         },
