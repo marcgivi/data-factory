@@ -241,3 +241,85 @@ reference build; it is published when the site and edition archive exist (Tasks 
 Module and template structure, Jinja2 vs plain string templates, how charts are drawn in the browser
 (Plotly JSON vs plotly.py), JS organisation, exact responsive breakpoints, Playwright setup and caching
 in CI, file names not fixed above.
+
+## 11. Changes agreed on 27 Dec 2026 (after the final review)
+
+Agreed with Marc in conversation on 27 Dec 2026. They extend §7 and win over it where they differ.
+
+### 11.1 Figures in the commentary come from markers, never typed by hand
+
+- Every figure in the monthly commentary YAML is a marker that the renderer fills in:
+  - `{{dato:<key>}}`: a value computed from the data of the edition (marts or derived facts).
+  - `{{fuente:<key>}}`: a figure that is not in our data (an ECB decision, a projection, a date),
+    declared in the YAML under `figures` with its text and the official `url` it comes from.
+- A digit anywhere in the commentary text outside a marker is an error when the YAML is loaded
+  (the edition cannot be approved with it). Numbers written as words ("cuatro meses") cannot be
+  detected this way: they come from a marker with the `palabra` modifier, and the reviewer (§11.2)
+  checks the rest.
+- Keys (Spanish, stable, listed on the Methodology page with their value for the edition):
+  - derived facts (`racha_espana`, `meses_subiendo`, `euribor_maximo_desde`, `cuota_ahora`, …);
+  - `<medida>.<geo>` for the edition month, with `medida` in `inflacion`, `subyacente`, `energia`,
+    `alimentos`, `servicios` and `geo` an ISO code (`EA`, `ES`, `LT`…);
+  - `euribor_12m`, `tipo_deposito`; `contribucion.<energia|alimentos|servicios|bienes>`;
+  - `hipoteca.importe`, `hipoteca.años`, `hipoteca.diferencial`; `mes.anterior`, `mes.hace_un_año`.
+- Modifiers after `|`: `anterior` (previous month), `hace_un_año` (twelve months before), `abs`,
+  `cambio` (change against the previous month, in points, without sign), `numero` (no unit),
+  `palabra` (whole number in words). Formatting follows §7.4: decimal comma, rounding half up,
+  differences computed before rounding.
+- An unknown key or modifier stops the render with an error naming it.
+- The approved November 2026 commentary is converted to markers; a test checks that the rendered
+  text is word for word the approved text.
+
+### 11.2 The commentary is reviewed with the numbers filled in
+
+When the monthly commentary is written (plan Tasks 11 and 13), a second Claude instance that did
+not write it reads the full rendered text, with the figures in place, against the data and facts.
+Anything that does not make sense (e.g. "bajó" next to a figure that rose) is flagged in the pull
+request for Marc; Claude rewrites the text so it fits the numbers.
+
+### 11.3 The one-pager never blocks the edition
+
+- The commentary gains `short_text`: the headline plus 2-3 sentences (max 330 characters after the
+  markers are filled), also with markers. It is used by the phone image (§11.6) and as the one-pager
+  fallback.
+- At render: the one-pager is printed with the three month blocks. If it takes more than one page,
+  the last block is dropped and replaced by "Comentario completo en el informe web"; if it still
+  does not fit, `short_text` replaces the blocks. The edition is always produced; a warning is
+  recorded (§11.5).
+- When Claude writes the commentary, the pull request check renders the one-pager; if it does not
+  fit, Claude shortens the text before asking Marc to approve.
+
+### 11.4 Links and labels
+
+- The site address is `https://marcgivi.github.io/data-factory/` (GitHub Pages enabled 27 Dec 2026,
+  source GitHub Actions). It lives in `site.yaml` at the repo root; `--site-url` overrides it. The
+  PDFs link to `<site>/<report>/metodologia.html` and `<site>/<report>/index.html`.
+- Sources of the commentary are always links (their `url` is required and shown).
+- The dashboard has a "Descargar en PDF" link to the edition's PDF.
+- The first page of the PDF report shows the edition month at the right of the title
+  ("Noviembre 2026").
+- On the Methodology page, the facts "bajó más / lo mismo que en España" read
+  "En España no bajó este mes" when Spain did not fall.
+
+### 11.5 Warnings that do not block
+
+The render writes `avisos.json` next to the outputs (and prints each warning). The workflow (Task 12)
+sends them to Marc with the other notices. Warnings so far: one-pager shortened automatically; any of
+the three correlations is negative (Marc decides how to show it).
+
+### 11.6 Phone image for LinkedIn
+
+`imagen-movil.png`, 1080 × 1350 (4:5 portrait), produced with every edition. Content, top to bottom:
+title and edition month; the four KPI cards (value and change); the commentary headline and
+`short_text`; the main chart (inflation, Euribor 12 m, deposit rate, 2 % target, last ten years, value
+labels at the end of each line); sources, © and the site address. Sizes: KPI values 86 px, headline
+44 px, body text 34 px, KPI labels 30 px; axis labels, chart note and footer 25-26 px (about 9 px on a
+390 px phone screen: secondary information only). Layout as in
+the mock-up shown to Marc on 27 Dec 2026 (pending his approval).
+
+### 11.7 Data runs
+
+- INE down: the data run loads everything else and warns; the next scheduled run tries INE again.
+- A required series missing for the edition month: the render stops; the next scheduled run tries
+  again (Task 12 sets the schedule and notifies Marc).
+- CI caches Playwright's Chromium between runs.
