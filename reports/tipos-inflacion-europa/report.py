@@ -10,8 +10,17 @@ from pathlib import Path
 import pandas as pd
 from markupsafe import escape
 
-from factory.commentary import Commentary, to_html
-from factory.fmt import es, month_abbr, month_name, month_word, pct, points
+from factory.commentary import Commentary, filled, to_html
+from factory.fmt import (
+    es,
+    month_abbr,
+    month_name,
+    month_word,
+    number_word,
+    pct,
+    points,
+    rnd,
+)
 from factory.page import (
     BarChart,
     Cards,
@@ -160,6 +169,10 @@ def fixed_texts(inflation: pd.Series, dfr: pd.Series, cycles: list, corr: dict) 
     )
 
 
+def _geo_names(paises: pd.DataFrame) -> dict[str, str]:
+    return dict(zip(paises["geo"], paises["geo_name_es"], strict=True))
+
+
 def build_page(
     marts: dict[str, pd.DataFrame],
     edition: str,
@@ -173,6 +186,8 @@ def build_page(
     ea_es, paises = marts["mart_inflacion_ea_es"], marts["mart_inflacion_paises"]
     ea, es_ = _geo(ea_es, "EA", "headline").dropna(), _geo(ea_es, "ES", "headline").dropna()
     facts = an.derive_facts(marts, month)
+    if commentary:
+        commentary = filled(commentary, text_values(marts, facts, month, commentary.figures))
     notes = commentary.kpi_notes if commentary else {}
 
     # 1. Rates and inflation
@@ -394,6 +409,8 @@ def build_page(
         disclaimer_html=disclaimer,
     )
     page.warnings += correlation_warnings(corr)
+    if commentary:
+        page.external_figures = [(f.key, f.text, f.url) for f in commentary.figures]
     if commentary and commentary.short_text:
         page.short_text = to_html(commentary.short_text)
     return page, facts
@@ -457,11 +474,16 @@ def _fact_value(value: object, names: dict) -> str:
     return str(value)
 
 
-def fact_lines(facts: dict) -> list[tuple[str, str]]:
-    """The derived figures of an edition, in Spanish, for the Methodology page."""
+def fact_lines(facts: dict) -> list[tuple[str, str, str]]:
+    """The derived figures of an edition for the Methodology page: label, value, marker key."""
     names = facts.get("geo_names", {})
+    marker = {fact: key for key, fact in FACT_KEYS.items()}
     return [
-        (label, FACT_NONE.get(key, "—") if facts[key] is None else _fact_value(facts[key], names))
+        (
+            label,
+            FACT_NONE.get(key, "—") if facts[key] is None else _fact_value(facts[key], names),
+            marker.get(key, ""),
+        )
         for key, label in FACT_LABELS.items()
         if key in facts
     ]
@@ -482,3 +504,132 @@ def methodology_cycles(reference_dir: Path, facts: dict) -> list[dict]:
             }
         )
     return rows
+
+
+# ---- markers of the monthly commentary (spec §11.1) -------------------------------------------
+
+# Spanish key -> derived fact, and how it reads.
+FACT_KEYS = {
+    "meses_subiendo": "inflation_rising_months_before",
+    "euribor_maximo_desde": "euribor_highest_since",
+    "cuota_ahora": "mortgage_payment_now",
+    "cuota_hace_un_año": "mortgage_payment_year_ago",
+    "diferencia_cuota": "mortgage_difference_rounded",
+    "racha_espana": "es_above_ea_streak",
+    "paises_bajan": "countries_fell",
+    "paises_suben": "countries_rose",
+    "paises_sin_cambio": "countries_unchanged",
+    "bajan_mas_que_espana": "countries_fell_more_than_es",
+    "bajan_igual_que_espana": "countries_fell_like_es",
+    "mayor_subida_servicios": "max_services_geos",
+    "mayor_subida_energia": "max_energy_geos",
+    "inflacion_mas_baja": "lowest_geos",
+    "inflacion_mas_alta": "highest_geos",
+    "paises_euro": "euro_countries",
+}
+EUROS = {"cuota_ahora", "cuota_hace_un_año", "diferencia_cuota"}
+MEASURES = {
+    "inflacion": "headline",
+    "subyacente": "core",
+    "energia": "energy",
+    "alimentos": "food",
+    "servicios": "services",
+}
+CONTRIBUTIONS = {
+    "energia": "energy",
+    "alimentos": "food",
+    "servicios": "services",
+    "bienes": "goods",
+}
+SERIES_MODS = {"anterior", "hace_un_año", "abs", "cambio", "numero"}
+TEXT_MODS = {"palabra", "mayuscula"}
+
+
+def _names(geos: list[str], names: dict) -> str:
+    words = [names.get(g, g) for g in geos]
+    return " y ".join([", ".join(words[:-1]), words[-1]]) if len(words) > 1 else "".join(words)
+
+
+def text_values(marts: dict[str, pd.DataFrame], facts: dict, month: str, figures: list):
+    """A resolver for the markers of the commentary: resolve(kind, key, modifiers) -> text.
+
+    Unknown keys and modifiers raise ValueError naming them, so a typo never reaches the page.
+    """
+    declared = {f.key: f.text for f in figures}
+    ea_es = marts["mart_inflacion_ea_es"]
+    paises = marts["mart_inflacion_paises"]
+    comp = marts["mart_componentes"]
+    tipos = marts["mart_tipos"].set_index("date")
+    contrib = marts["mart_contribuciones"].set_index("date")
+    names = facts.get("geo_names") or _geo_names(paises)
+
+    def series(key: str) -> tuple[pd.Series, int, str]:
+        """The monthly series behind a key, its decimals and its unit."""
+        if key == "euribor_12m":
+            return tipos["euribor_12m"].dropna(), 3, " %"
+        if key == "tipo_deposito":
+            return tipos["dfr"].dropna(), 2, " %"
+        head, _, tail = key.partition(".")
+        if head == "contribucion" and tail in CONTRIBUTIONS:
+            return contrib[CONTRIBUTIONS[tail]].dropna(), 1, ""
+        if head in MEASURES and tail:
+            geo, column = tail.upper(), MEASURES[head]
+            if column in ("energy", "food", "services"):
+                values = comp[comp["geo"] == geo].set_index("date")[column]
+            elif geo in ("EA", "ES"):
+                values = ea_es[ea_es["geo"] == geo].set_index("date")[column]
+            else:
+                values = paises[paises["geo"] == geo].set_index("date")[column]
+            if values.dropna().empty:
+                raise ValueError(f"marcador desconocido: {key}")
+            return values.dropna(), 1, " %"
+        raise ValueError(f"marcador desconocido: {key}")
+
+    def from_series(key: str, mods: list[str]) -> str:
+        values, decimals, unit = series(key)
+        when = {"anterior": an.previous(month), "hace_un_año": an.previous(month, 12)}
+        at = next((when[m] for m in mods if m in when), month)
+        if at not in values.index:
+            raise ValueError(f"{key}: no hay dato de {at}")
+        if "cambio" in mods:
+            change = rnd(values[month] - values[an.previous(month)], decimals)
+            return f"{es(abs(change), decimals)} puntos"
+        value = abs(values[at]) if "abs" in mods else values[at]
+        if "numero" in mods:
+            unit = ""
+        return es(value, decimals) + ("\u00a0%" if unit else "")
+
+    def resolve(kind: str, key: str, mods: list[str]) -> str:
+        unknown = [m for m in mods if m not in SERIES_MODS | TEXT_MODS]
+        if unknown:
+            raise ValueError(f"modificador desconocido en {key}: {', '.join(unknown)}")
+        if kind == "fuente":
+            if key not in declared:
+                raise ValueError(f"cifra externa no declarada en 'figures': {key}")
+            text = declared[key]
+        elif key in FACT_KEYS:
+            value = facts[FACT_KEYS[key]]
+            if value is None:
+                raise ValueError(f"{key} no aplica este mes")
+            if isinstance(value, list):
+                text = _names(value, names)
+            elif isinstance(value, str) and len(value) == 7:
+                text = month_name(value)
+            elif key in EUROS:
+                text = f"{es(value, 0)}\u00a0€"
+            else:
+                text = number_word(value) if "palabra" in mods else str(value)
+        elif key == "hipoteca.importe":
+            text = f"{es(an.MORTGAGE_CAPITAL, 0)}\u00a0€"
+        elif key == "hipoteca.años":
+            text = str(an.MORTGAGE_PAYMENTS // 12)
+        elif key == "hipoteca.diferencial":
+            text = es(an.MORTGAGE_SPREAD, 0)
+        elif key in ("mes.edicion", "mes.anterior", "mes.hace_un_año"):
+            back = {"mes.edicion": 0, "mes.anterior": 1, "mes.hace_un_año": 12}[key]
+            text = month_name(an.previous(month, back) if back else month)
+        else:
+            text = from_series(key, mods)
+        return text[:1].upper() + text[1:] if "mayuscula" in mods else text
+
+    return resolve

@@ -49,3 +49,30 @@ def month_abbr(ym: str) -> str:
 def month_word(ym: str) -> str:
     """'2026-06' or '2026-06-11' -> 'junio'."""
     return MONTHS[int(ym[5:7]) - 1]
+
+
+_UNITS = (
+    "cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince "
+    "dieciséis diecisiete dieciocho diecinueve veinte veintiuno veintidós veintitrés veinticuatro "
+    "veinticinco veintiséis veintisiete veintiocho veintinueve"
+).split()
+_TENS = {
+    30: "treinta",
+    40: "cuarenta",
+    50: "cincuenta",
+    60: "sesenta",
+    70: "setenta",
+    80: "ochenta",
+    90: "noventa",
+}
+
+
+def number_word(n: int) -> str:
+    """Whole numbers 0-99 in Spanish words: 4 -> 'cuatro', 31 -> 'treinta y uno'."""
+    if not 0 <= n <= 99 or int(n) != n:
+        raise ValueError(f"number_word: solo números enteros de 0 a 99, no {n}")
+    n = int(n)
+    if n < 30:
+        return _UNITS[n]
+    tens, unit = divmod(n, 10)
+    return _TENS[tens * 10] + (f" y {_UNITS[unit]}" if unit else "")

@@ -181,15 +181,16 @@ def test_november_commentary_figure_by_figure(rendered):
         ("**Alemania** ({} %)", paises.loc[(nov, "DE"), "headline"], 1),
         ("la energía sube un {} %, menos de la mitad", comp.loc[(nov, "DE"), "energy"], 1),
     ]
+    # The commentary holds markers (spec §11.1): check the text as it is filled in.
+    from factory.commentary import fill, load_commentary
+    from factory.reports import load_report_module
+
+    report = load_report_module(REPORT, "report", ROOT)
+    commentary = load_commentary(ROOT / "reports" / REPORT, EDITION)
+    resolve = report.text_values(m, facts, nov, commentary.figures)
     text = " ".join(
-        b["text"]
-        for b in yaml.safe_load(
-            (ROOT / "reports" / REPORT / "commentary" / f"{EDITION}.yaml").read_text("utf-8")
-        )["month_blocks"]
-        + yaml.safe_load(
-            (ROOT / "reports" / REPORT / "commentary" / f"{EDITION}.yaml").read_text("utf-8")
-        )["country_blocks"]
-    )
+        fill(b.text, resolve) for b in commentary.month_blocks + commentary.country_blocks
+    ).replace("\u00a0", " ")
     for pattern, value, decimals in expected:
         piece = pattern.format(es(value, decimals))
         assert piece in text, (pattern, value)

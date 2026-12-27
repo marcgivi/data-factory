@@ -13,7 +13,11 @@ def test_loads_november():
     c = load_commentary(REPORT, "202611")
     assert len(c.month_blocks) == 3 and len(c.country_blocks) == 3
     assert c.month_blocks[0].title == "Los precios"
-    assert c.kpi_notes["dfr"] == "2,75 % desde el 23 de diciembre"
+    assert (
+        c.kpi_notes["dfr"]
+        == "{{fuente:tipo_deposito_nuevo}} desde el {{fuente:dia_efecto}} de diciembre"
+    )
+    assert {f.key: f.text for f in c.figures}["tipo_deposito_nuevo"] == "2,75 %"
     assert len(c.sources) == 1 and "17 de diciembre de 2026" in c.sources[0].name
     assert c.sources[0].url.startswith("https://")
 

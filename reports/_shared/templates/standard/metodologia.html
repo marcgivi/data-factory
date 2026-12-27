@@ -5,8 +5,11 @@
 {{ methodology | safe }}
 {% include "_cycles.html" %}
 <h2>Cifras derivadas de esta edición</h2>
-<p>Calculadas con el código del informe a partir de los datos; el comentario mensual solo puede citar estas cifras o las de los datos.</p>
-<ul>{% for label, value in facts %}<li>{{ label }}: {{ value }}</li>{% endfor %}</ul>
+<p>Calculadas con el código del informe a partir de los datos. El comentario mensual no lleva cifras escritas a mano: cada cifra es un marcador que el código rellena (<code class="mk">dato:</code> para estas cifras y para los valores de cada serie, como <code class="mk">dato:inflacion.ES</code>; <code class="mk">fuente:</code> para las cifras de fuentes externas).</p>
+<ul>{% for label, value, key in facts %}<li>{{ label }}: {{ value }}{% if key %} <code class="mk">dato:{{ key }}</code>{% endif %}</li>{% endfor %}</ul>
+{% if page.external_figures %}<h3>Cifras de fuentes externas</h3>
+<p>Cifras del comentario que no salen de los datos del informe, cada una con su fuente oficial.</p>
+<ul>{% for key, text, url in page.external_figures %}<li>{{ text }} <code class="mk">fuente:{{ key }}</code> · <a href="{{ url }}">fuente</a></li>{% endfor %}</ul>{% endif %}
 <h2>Controles de calidad</h2>
 <p>{{ quality.summary }}{% if quality.run_at %} · última descarga de datos: {{ quality.run_at }}{% endif %}</p>
 {% if quality.issues %}<ul>{% for issue in quality.issues %}<li>{{ issue }}</li>{% endfor %}</ul>{% endif %}
