@@ -17,8 +17,8 @@
 {% block head %}<script src="assets/plotly.min.js"></script>{% endblock %}
 {% block body %}
 <div class="top">
-  <div><h1>{{ page.title }}</h1><div class="sub">{{ page.subtitle }}</div></div>
-  <div class="ed"><label for="edition">Fecha del informe</label>
+  <div><h1>{{ page.title }}<span class="pe">{{ page.edition_label | replace(" de ", " ") }}</span></h1><div class="sub">{{ page.subtitle }}</div></div>
+  <div class="ed"><a class="dl" href="informe.pdf" download>Descargar en PDF</a><label for="edition">Fecha del informe</label>
     <select id="edition">{% for e, label in page.editions %}<option value="{{ e }}"{{ ' selected' if e == page.edition }}>{{ label }}</option>{% endfor %}</select></div>
 </div>
 <div class="g g4">

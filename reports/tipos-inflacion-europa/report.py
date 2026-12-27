@@ -216,7 +216,10 @@ def build_page(
             commentary.month_headline,
             [(b.title, to_html(b.text)) for b in commentary.month_blocks],
             "Fuentes: "
-            + "; ".join([str(escape(s.name)) for s in commentary.sources] + ["Eurostat"])
+            + "; ".join(
+                [f'<a href="{escape(s.url)}">{escape(s.name)}</a>' for s in commentary.sources]
+                + ["Eurostat"]
+            )
             + ". "
             + MONTH_NOTE,
         )
@@ -390,6 +393,7 @@ def build_page(
         published=published,
         disclaimer_html=disclaimer,
     )
+    page.warnings += correlation_warnings(corr)
     return page, facts
 
 
@@ -417,9 +421,29 @@ FACT_LABELS = {
 }
 
 
+# What a fact line says when the fact does not apply this month (it is None).
+FACT_NONE = {
+    "countries_fell_more_than_es": "en España no bajó este mes",
+    "countries_fell_like_es": "en España no bajó este mes",
+    "euribor_highest_since": "es el más alto de la serie",
+}
+
+
+def correlation_warnings(corr: dict[str, float]) -> list[str]:
+    """Spec §11.5: a negative correlation is unexpected here; Marc decides how to show it."""
+    pairs = {
+        "inf_dfr": "inflación y tipo de depósito",
+        "inf_eur": "inflación y Euribor",
+        "eur_dfr": "Euribor y tipo de depósito",
+    }
+    return [
+        f"Correlación negativa entre {pairs[key]} ({es(r, 2)}): revisar cómo se presenta"
+        for key, r in corr.items()
+        if r < 0
+    ]
+
+
 def _fact_value(value: object, names: dict) -> str:
-    if value is None:
-        return "no aplica"
     if isinstance(value, list):
         return ", ".join(_fact_value(v, names) for v in value) or "ninguno"
     if isinstance(value, str) and value in names:
@@ -435,7 +459,7 @@ def fact_lines(facts: dict) -> list[tuple[str, str]]:
     """The derived figures of an edition, in Spanish, for the Methodology page."""
     names = facts.get("geo_names", {})
     return [
-        (label, _fact_value(facts[key], names))
+        (label, FACT_NONE.get(key, "—") if facts[key] is None else _fact_value(facts[key], names))
         for key, label in FACT_LABELS.items()
         if key in facts
     ]

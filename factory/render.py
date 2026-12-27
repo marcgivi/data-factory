@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 import plotly.offline
+import yaml
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import escape
 
@@ -147,6 +148,8 @@ def render_report(
         "facts": module.fact_lines(facts),
         "quality": _quality(root, report_id),
     }
+    if site_url is None and (root / "site.yaml").exists():
+        site_url = yaml.safe_load((root / "site.yaml").read_text(encoding="utf-8")).get("url")
     web_links = {"methodology": "metodologia.html", "editions": "../index.html"}
     pdf_links = None
     if site_url:
@@ -173,6 +176,9 @@ def render_report(
         pages = pdf_pages(tmp / "onepager.pdf")
         if pages != 1:
             raise ValueError(f"El one-pager ocupa {pages} páginas: hay que acortar el comentario")
+        (tmp / "avisos.json").write_text(
+            json.dumps(page.warnings, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
         (tmp / "facts.json").write_text(
             json.dumps({"edition": edition, **facts}, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
@@ -191,6 +197,7 @@ def render_report(
         "informe": out_dir / "informe.pdf",
         "onepager": out_dir / "onepager.pdf",
         "facts": out_dir / "facts.json",
+        "avisos": out_dir / "avisos.json",
     }
 
 

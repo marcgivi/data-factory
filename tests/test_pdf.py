@@ -97,7 +97,14 @@ def test_pdf_links_are_public(built):
 
 @browser
 def test_pdf_without_site_url_has_no_local_links(tmp_path):
-    paths = render_report(REPORT, "202611", tmp_path / "o", date(2027, 1, 8), root=ROOT)
+    import shutil
+
+    root = tmp_path / "root"
+    for d in ("reports", "schemas"):
+        shutil.copytree(ROOT / d, root / d)
+    for d in ("curated", "staging"):
+        shutil.copytree(ROOT / "data" / d, root / "data" / d)
+    paths = render_report(REPORT, "202611", tmp_path / "o", date(2027, 1, 8), root=root)
     for name in ("informe", "onepager"):
         assert not [u for u in link_uris(paths[name]) if u.startswith("file:")]
 
@@ -156,3 +163,17 @@ def test_onepager_too_long_fails(tmp_path):
 RANKING_RANGE = (
     "document.querySelector('#chart-ranking .js-plotly-plot')._fullLayout.xaxis.range[0]"
 )
+
+
+@browser
+def test_site_url_from_site_yaml(tmp_path):
+    """Spec §11.4: without --site-url the address comes from site.yaml."""
+    paths = render_report(REPORT, "202611", tmp_path / "o", date(2027, 1, 8), root=ROOT)
+    uris = link_uris(paths["informe"])
+    assert "https://marcgivi.github.io/data-factory/tipos-inflacion-europa/metodologia.html" in uris
+
+
+@browser
+def test_pdf_first_page_has_edition(built):
+    first = re.sub(r"\s+", " ", PdfReader(built["informe"]).pages[0].extract_text())
+    assert "Noviembre 2026" in first

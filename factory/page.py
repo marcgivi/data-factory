@@ -102,3 +102,5 @@ class Page:
     cutoff_label: str
     published: date
     disclaimer_html: str
+    # Notices that do not block the edition (spec §11.5); written to avisos.json.
+    warnings: list[str] = field(default_factory=list)

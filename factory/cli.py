@@ -89,6 +89,8 @@ def run_render(
         return EXIT_BLOCKED
     for name, path in paths.items():
         print(f"{name}: {path}")
+    for warning in json.loads(paths["avisos"].read_text(encoding="utf-8")):
+        print(f"Aviso: {warning}", file=sys.stderr)
     return EXIT_OK
 
 

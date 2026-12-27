@@ -14,6 +14,9 @@ h3{font:700 19px BC,Arial Narrow,sans-serif;margin:0 0 4px}
 .sub{font:500 20px BC,Arial Narrow,sans-serif;color:var(--mut);margin:4px 0 14px}
 .top,.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
 .ed{text-align:right}
+.dl{display:inline-block;margin-bottom:8px;font-size:14px;font-weight:600;color:var(--blue)}
+.pe{display:none}
+body.print .pe{display:inline;font-size:.62em;color:var(--blue);margin-left:14px;white-space:nowrap}
 .ed label{display:block;color:var(--mut);font-size:13px;margin-bottom:3px}
 .ed select{border:2px solid var(--ink);border-radius:6px;padding:7px 12px;font:700 21px BC,sans-serif;background:#fff;color:var(--ink)}
 .g{display:grid;gap:14px;margin-top:14px}

@@ -273,3 +273,38 @@ def test_old_edition_renders(tmp_path):
     paths = render_report(REPORT, "202310", tmp_path / "out", PUBLISHED, root=ROOT)
     html = paths["dashboard"].read_text(encoding="utf-8")
     assert "Datos hasta octubre de 2023" in visible_text(html)
+
+
+# ---- spec §11.4 / §11.5 (27 Dec 2026) -----------------------------------------------------
+
+
+def test_month_note_sources_are_links(built):
+    _, html = built
+    note = html[html.index("Fuentes: <a") :][:400]
+    assert '<a href="https://www.bde.es/' in note
+
+
+def test_download_pdf_link(built):
+    _, html = built
+    assert re.search(r'<a [^>]*href="informe.pdf"[^>]*>Descargar en PDF</a>', html)
+
+
+def test_avisos_written(built):
+    paths, _ = built
+    assert json.loads(paths["avisos"].read_text(encoding="utf-8")) == []
+
+
+def test_spain_not_falling_reads_naturally(tmp_path):
+    paths = render_report(REPORT, "202606", tmp_path / "o", PUBLISHED, root=ROOT)
+    text = visible_text(paths["metodologia"].read_text(encoding="utf-8"))
+    assert "Países en los que bajó más que en España: en España no bajó este mes" in text
+    assert "no aplica" not in text
+
+
+def test_negative_correlation_warns():
+    from factory.reports import load_report_module
+
+    report = load_report_module(REPORT, "report", ROOT)
+    warnings = report.correlation_warnings({"inf_dfr": -0.12, "inf_eur": 0.3, "eur_dfr": 0.93})
+    assert len(warnings) == 1 and "inflación y tipo de depósito" in warnings[0]
+    assert report.correlation_warnings({"inf_dfr": 0.29, "inf_eur": 0.31, "eur_dfr": 0.93}) == []
