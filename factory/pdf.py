@@ -78,6 +78,21 @@ def html_to_pdf(html_path: Path, pdf_path: Path, *, page_format: str = "A4") -> 
     return pdf_path
 
 
+def html_to_png(html_path: Path, png_path: Path, width: int, height: int) -> Path:
+    """Screenshot a page laid out at exactly width x height CSS pixels (the phone image)."""
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as p:
+        browser, page = _open(p, width)
+        try:
+            page.set_viewport_size({"width": width, "height": height})
+            _load(page, html_path)
+            page.screenshot(path=str(png_path))
+        finally:
+            browser.close()
+    return png_path
+
+
 def page_metrics(html_path: Path, width: int, script: str | None = None) -> dict:
     """Width of the page at a given viewport, and how many charts were drawn.
 

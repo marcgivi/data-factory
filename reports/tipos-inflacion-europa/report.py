@@ -404,6 +404,7 @@ def build_page(
             Section(compare.title, compare.subtitle, [compare, country_text], "s-compare"),
         ],
         sources=sources,
+        sources_short="BCE, Eurostat",
         cutoff_label=f"Datos hasta {month_name(month)}",
         published=published,
         disclaimer_html=disclaimer,

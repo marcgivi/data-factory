@@ -198,3 +198,38 @@ def test_site_url_from_site_yaml(tmp_path):
 def test_pdf_first_page_has_edition(built):
     first = re.sub(r"\s+", " ", PdfReader(built["informe"]).pages[0].extract_text())
     assert "Noviembre 2026" in first
+
+
+@browser
+def test_onepager_has_edition_next_to_title(built):
+    first_line = text_of(built["onepager"])[:120]
+    assert "Tipos de interés e inflación en la zona euro Noviembre 2026" in first_line
+
+
+@browser
+def test_phone_image_size(built):
+    import struct
+
+    header = built["imagen_movil"].read_bytes()[:24]
+    assert header[:8] == b"\x89PNG\r\n\x1a\n"
+    assert struct.unpack(">II", header[16:24]) == (1080, 1350)
+
+
+@browser
+def test_phone_image_fits(built):
+    """Spec §11.6: nothing overlaps the footer, the chart is drawn, the texts are there."""
+    html = built["imagen_movil"].with_suffix(".html")
+    script = """[document.querySelector('#c').getBoundingClientRect().bottom,
+        document.querySelector('.f').getBoundingClientRect().top,
+        document.querySelector('.t').getBoundingClientRect().bottom,
+        !!document.querySelector('#c svg.main-svg'),
+        document.body.innerText]"""
+    chart_bottom, footer_top, text_bottom, drawn, text = page_metrics(html, 1080, script=script)[
+        "extra"
+    ]
+    assert drawn and chart_bottom <= footer_top and text_bottom <= footer_top
+    text = text.replace("\u00a0", " ")
+    assert "Nov. 2026" in text and "3,314 %" in text
+    assert "respecto a noviembre de 2025" in text
+    assert "example.org/fabrica" in text and "© 2027" in text
+    assert "▲ 0,075 puntos\n" in text  # change shown without "frente a octubre", as in the mock-up

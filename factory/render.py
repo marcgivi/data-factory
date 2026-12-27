@@ -19,8 +19,9 @@ from markupsafe import escape
 
 from factory.commentary import load_commentary
 from factory.config import load_report_config
+from factory.fmt import month_abbr
 from factory.page import BarChart, Cards, CountryCompare, LineChart, Page, TextColumns
-from factory.pdf import html_to_pdf, pdf_pages
+from factory.pdf import html_to_pdf, html_to_png, pdf_pages
 from factory.reports import load_marts, load_report_module
 
 STANDARD = Path("reports") / "_shared" / "templates" / "standard"
@@ -96,6 +97,62 @@ def fit_onepager(render, count_pages) -> tuple[str, str | None]:
         return mode, None
     shown = {"two": "dos bloques", "short": "el texto corto"}[mode]
     return mode, f"El comentario no cabía en el one-pager: se ha impreso con {shown} ({pages} pág.)"
+
+
+PHONE_SIZE = (1080, 1350)  # LinkedIn portrait 4:5 (spec §11.6)
+PHONE_MONTHS = 120  # the chart of the phone image shows the last ten years
+SHORT_TEXT_MAX = 330
+
+
+def phone_context(page: Page, published: date, site_url: str | None) -> dict:
+    """What the phone image shows: KPIs, the month headline and short text, the main chart."""
+    chart = next(b for s in page.sections for b in s.blocks if isinstance(b, LineChart))
+    lines = []
+    for series in chart.series:
+        if not series.visible:
+            continue
+        points = [(d, v) for d, v in zip(series.dates, series.values, strict=True) if v is not None]
+        points = points[-PHONE_MONTHS:]
+        lines.append(
+            {
+                "x": [d for d, _ in points],
+                "y": [v for _, v in points],
+                "color": series.color,
+                "shape": series.shape,
+                "decimals": series.decimals,
+            }
+        )
+    first = min(line["x"][0] for line in lines)
+    last = max(line["x"][-1] for line in lines)
+    year = int(first[:4]) + 1
+    month_text = next(
+        (b for s in page.sections for b in s.blocks if isinstance(b, TextColumns) and b.columns),
+        None,
+    )
+    headline = ""
+    if month_text:
+        # "Noviembre de 2026: la inflación afloja…" -> "La inflación afloja…" (date is in the badge)
+        headline = re.sub(r"^\w+ de \d{4}: ", "", month_text.title)
+        headline = headline[:1].upper() + headline[1:]
+    data = {
+        "lines": lines,
+        "from": first,
+        "to": last,
+        "tick0": f"{year + year % 2}-01-01",
+        "target": chart.target,
+    }
+    edition = f"{page.edition[:4]}-{page.edition[4:]}"
+    return {
+        "badge": f"{month_abbr(edition).capitalize()} {page.edition[:4]}",
+        "headline": headline,
+        # "▲ 0,075 puntos frente a octubre" -> "▲ 0,075 puntos": the badge already says the month
+        "deltas": [re.sub(r" frente a \w+$", "", k.delta) for k in page.kpis],
+        "lines_json": json.dumps(data, ensure_ascii=False).replace("</", "<\\/"),
+        "sources": page.sources_short,
+        "year": published.year,
+        "author": "Marc Gili Vicioso",
+        "site_host": site_url.split("//", 1)[-1].rstrip("/") if site_url else "",
+    }
 
 
 def check_required(root: Path, report_id: str, edition: str) -> None:
@@ -205,6 +262,21 @@ def render_report(
         _, warning = fit_onepager(print_onepager, pdf_pages)
         if warning:
             page.warnings.append(warning)
+
+        short = re.sub(r"<[^>]+>", "", page.short_text)
+        if len(short) > SHORT_TEXT_MAX:
+            page.warnings.append(
+                f"El texto corto tiene {len(short)} caracteres (máximo {SHORT_TEXT_MAX}): "
+                "puede no caber en la imagen para el móvil"
+            )
+        phone = tmp / "imagen-movil.html"
+        phone.write_text(
+            env.get_template("imagen-movil.html").render(
+                page=page, **phone_context(page, published, site_url)
+            ),
+            encoding="utf-8",
+        )
+        html_to_png(phone, tmp / "imagen-movil.png", *PHONE_SIZE)
         (tmp / "avisos.json").write_text(
             json.dumps(page.warnings, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
@@ -227,6 +299,7 @@ def render_report(
         "onepager": out_dir / "onepager.pdf",
         "facts": out_dir / "facts.json",
         "avisos": out_dir / "avisos.json",
+        "imagen_movil": out_dir / "imagen-movil.png",
     }
 
 

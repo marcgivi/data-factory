@@ -1,0 +1,81 @@
+{# Phone image for LinkedIn, 1080 x 1350 (spec §11.6). Approved mock-up: 27 Dec 2026. #}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>{{ page.title }} · {{ badge }}</title>
+<style>
+@font-face{font-family:Barlow;font-weight:400;src:url(assets/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600 700;src:url(assets/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:BC;font-weight:700;src:url(assets/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+*{box-sizing:border-box}
+body{margin:0;width:1080px;height:1350px;background:#fff;color:#14171a;font-family:Barlow,Arial,sans-serif;overflow:hidden;position:relative}
+.w{padding:52px 56px 0}
+.h{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+h1{font:700 58px/1.02 BC,Arial,sans-serif;margin:0;letter-spacing:-.3px}
+.m{flex:none;background:#0f5c86;color:#fff;font:700 40px/1 BC,Arial,sans-serif;padding:14px 22px;border-radius:12px;margin-top:6px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}
+.k{background:#f3f4f6;border-radius:16px;padding:16px 26px 14px}
+.kl{font-size:30px;color:#3d4247;font-weight:600;display:flex;align-items:center;gap:12px}
+.kl i{width:20px;height:20px;border-radius:50%;flex:none}
+.kv{font:700 86px/1 BC,Arial,sans-serif;margin:6px 0 4px}
+.kd{font-size:29px;color:#3d4247}
+.t{margin-top:24px}
+.t .hd{display:block;font:700 44px/1.1 BC,Arial,sans-serif;margin-bottom:12px}
+.t p{font-size:34px;line-height:1.32;margin:0;color:#24292e}
+#c{margin-top:14px;height:368px}
+.f{position:absolute;left:56px;right:56px;bottom:30px;display:flex;justify-content:space-between;font-size:26px;color:#5f656b;border-top:2px solid #e1e4e7;padding-top:14px}
+.f b{color:#0f5c86}
+</style>
+<script src="assets/plotly.min.js"></script>
+</head>
+<body>
+<div class="w">
+<div class="h"><h1>{{ page.title }}</h1><div class="m">{{ badge }}</div></div>
+<div class="g">
+{% for k in page.kpis %}<div class="k"><div class="kl"><i style="background:{{ k.color }}"></i>{{ k.label }}</div><div class="kv">{{ k.value }}</div><div class="kd">{{ deltas[loop.index0] }}</div></div>
+{% endfor %}
+</div>
+<div class="t">{% if headline %}<span class="hd">{{ headline }}</span>{% endif %}{% if page.short_text %}<p>{{ page.short_text | safe }}</p>{% endif %}</div>
+<div id="c"></div>
+</div>
+<div class="f"><span>Fuentes: {{ sources }} · © {{ year }} {{ author }}</span><b>{{ site_host }}</b></div>
+<script type="application/json" id="page-data">{{ lines_json | safe }}</script>
+<script>
+(function () {
+  "use strict";
+  const L = JSON.parse(document.getElementById("page-data").textContent);
+  const es = (v, d) => {
+    const r = Number(Math.round(Number(`${Math.abs(v)}e${d}`)) + `e-${d}`);
+    return (r !== 0 && v < 0 ? "\u2212" : "") + r.toFixed(d).replace(".", ",") + " %";
+  };
+  const el = document.getElementById("c");
+  const traces = L.lines.map((s) => ({ x: s.x, y: s.y, type: "scatter", mode: "lines",
+    line: { color: s.color, width: 5, shape: s.shape }, hoverinfo: "skip" }));
+  const ys = L.lines.flatMap((s) => s.y);
+  const lo = Math.min(-0.8, Math.min(...ys) - 0.8), hi = Math.max(...ys) + 0.5;
+  const step = (hi - lo) * 0.12;  // keep end labels apart (font 30 px in a 320 px plot)
+  const ann = L.lines.map((s) => ({ x: s.x[s.x.length - 1], y: s.y[s.y.length - 1], xanchor: "left",
+    xshift: 10, showarrow: false, text: `<b>${es(s.y[s.y.length - 1], s.decimals)}</b>`,
+    font: { size: 30, color: s.color, family: "Barlow" } }));
+  ann.sort((a, b) => b.y - a.y);
+  for (let i = 1; i < ann.length; i++) if (ann[i - 1].y - ann[i].y < step) ann[i].y = ann[i - 1].y - step;
+  if (L.target !== null) ann.push({ xref: "paper", yref: "paper", x: 0.02, y: 0.97, xanchor: "left",
+    yanchor: "top", showarrow: false, text: `- - -  objetivo del BCE: ${es(L.target, 0)}`,
+    font: { size: 25, color: "#5f656b", family: "Barlow" } });
+  Plotly.newPlot(el, traces, {
+    height: 368, width: el.getBoundingClientRect().width, margin: { l: 62, r: 128, t: 8, b: 40 },
+    showlegend: false, paper_bgcolor: "#fff", plot_bgcolor: "#fff", separators: ",.",
+    font: { family: "Barlow", size: 26, color: "#5f656b" },
+    xaxis: { showgrid: false, tickformat: "%Y", dtick: "M24", tick0: L.tick0,
+      range: [`${L.from}-01`, `${L.to}-15`], linecolor: "#c3c8cd" },
+    yaxis: { gridcolor: "#e1e4e7", ticksuffix: " %", dtick: 2, range: [lo, hi], zeroline: true,
+      zerolinecolor: "#a9afb5" },
+    shapes: L.target === null ? [] : [{ type: "line", xref: "paper", x0: 0, x1: 1, y0: L.target,
+      y1: L.target, line: { dash: "dash", color: "#8a9096", width: 3 } }],
+    annotations: ann,
+  }, { displayModeBar: false, staticPlot: true }).then(() => { window.reportReady = true; });
+})();
+</script>
+</body>
+</html>

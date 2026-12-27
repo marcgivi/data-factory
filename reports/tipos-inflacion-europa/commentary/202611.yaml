@@ -7,7 +7,7 @@ short_text: >-
   La inflación de la zona euro bajó al **{{dato:inflacion.EA}}**, la primera bajada tras
   {{dato:meses_subiendo|palabra}} meses de subidas. El Euribor subió al **{{dato:euribor_12m}}**,
   el más alto desde {{dato:euribor_maximo_desde}}: unos **{{dato:diferencia_cuota}} más al mes** en
-  una hipoteca de {{dato:hipoteca.importe}}.
+  una hipoteca de {{dato:hipoteca.importe}} respecto a {{dato:mes.hace_un_año}}.
 month_blocks:
   - title: Los precios
     text: >-

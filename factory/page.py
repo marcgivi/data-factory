@@ -106,5 +106,7 @@ class Page:
     warnings: list[str] = field(default_factory=list)
     # Headline plus two or three sentences (spec §11.3): phone image and one-pager fallback.
     short_text: str = ""
+    # Sources in a few words, for the phone image footer.
+    sources_short: str = ""
     # Figures of the commentary that are not in our data: (marker key, text, official url).
     external_figures: list[tuple[str, str, str]] = field(default_factory=list)
