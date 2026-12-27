@@ -12,7 +12,11 @@
 <section class="c"><h2>{{ rates.title }}</h2><p>{{ rates.subtitle }}</p>
 <div class="chart" id="chart-{{ rates.id }}"></div>
 <div class="n"><h3 class="tt">{{ month.title }}</h3>
-{% if month.columns %}<div class="n3">{% for h, p in month.columns %}<div><h4>{{ h }}</h4><p>{{ p | safe }}</p></div>{% endfor %}</div>{% else %}<p>El comentario de esta edición está pendiente de aprobación.</p>{% endif %}</div>
+{% if not month.columns %}<p>El comentario de esta edición está pendiente de aprobación.</p>
+{% elif mode == "short" %}{% if page.short_text %}<p class="short">{{ page.short_text | safe }}</p>{% endif %}
+{% else %}<div class="n3">{% for h, p in (month.columns[:2] if mode != "full" else month.columns) %}<div><h4>{{ h }}</h4><p>{{ p | safe }}</p></div>{% endfor %}</div>{% endif %}
+{% if mode != "full" %}<p class="more">Comentario completo en el informe web{% if web_report %}: <a href="{{ web_report }}">{{ web_report.split("//")[1] }}</a>{% endif %}.</p>{% endif %}
+</div>
 </section>
 {% endblock %}
 {% block scripts %}

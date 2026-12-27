@@ -1,9 +1,11 @@
+import json
 import os
 import re
 from datetime import date
 from pathlib import Path
 
 import pytest
+import yaml
 from pypdf import PdfReader
 
 from factory.pdf import find_browser, page_metrics
@@ -142,22 +144,41 @@ def test_render_without_browser_leaves_nothing(tmp_path, monkeypatch):
     assert not out.exists()
 
 
-@browser
-def test_onepager_too_long_fails(tmp_path):
+def root_with_long_commentary(tmp_path, repeat=60):
     import shutil
 
     root = tmp_path / "root"
     for d in ("reports", "schemas"):
         shutil.copytree(ROOT / d, root / d)
-    shutil.copytree(ROOT / "data" / "curated", root / "data" / "curated")
-    shutil.copytree(ROOT / "data" / "staging", root / "data" / "staging")
+    for d in ("curated", "staging", "runs"):
+        shutil.copytree(ROOT / "data" / d, root / "data" / d)
     path = root / "reports" / REPORT / "commentary" / "202611.yaml"
-    text = path.read_text(encoding="utf-8")
-    long = "La inflación de la zona euro bajó al **3,7 %**. " * 60
-    text = text.replace("La inflación de la zona euro bajó al **3,7 %**, desde", long + "desde", 1)
-    path.write_text(text, encoding="utf-8")
-    with pytest.raises(ValueError, match="one-pager"):
-        render_report(REPORT, "202611", tmp_path / "o", date(2027, 1, 8), root=root)
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    data["month_blocks"][0]["text"] += " La inflación sigue su curso en la zona euro." * repeat
+    path.write_text(yaml.safe_dump(data, allow_unicode=True), encoding="utf-8")
+    return root
+
+
+@browser
+def test_onepager_too_long_is_shortened(tmp_path):
+    """Spec §11.3: a long commentary never blocks the edition; the one-pager shortens itself."""
+    root = root_with_long_commentary(tmp_path)
+    paths = render_report(REPORT, "202611", tmp_path / "o", date(2027, 1, 8), root=root)
+    assert len(PdfReader(paths["onepager"]).pages) == 1
+    assert "Comentario completo en el informe web" in text_of(paths["onepager"])
+    warnings = json.loads(paths["avisos"].read_text(encoding="utf-8"))
+    assert any("one-pager" in w for w in warnings)
+
+
+def test_onepager_falls_back_to_short_text():
+    from factory.render import fit_onepager
+
+    pages = {"full": 2, "two": 2, "short": 1}
+    mode, warning = fit_onepager(lambda m: m, lambda m: pages[m])
+    assert mode == "short" and "one-pager" in warning
+    assert fit_onepager(lambda m: m, lambda m: 1) == ("full", None)
+    mode, warning = fit_onepager(lambda m: m, lambda m: 3)  # never blocks
+    assert mode == "short" and warning
 
 
 RANKING_RANGE = (

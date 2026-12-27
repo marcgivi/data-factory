@@ -394,6 +394,8 @@ def build_page(
         disclaimer_html=disclaimer,
     )
     page.warnings += correlation_warnings(corr)
+    if commentary and commentary.short_text:
+        page.short_text = to_html(commentary.short_text)
     return page, facts
 
 

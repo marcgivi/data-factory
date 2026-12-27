@@ -32,6 +32,7 @@ class Commentary:
     country_blocks: list[Block]
     kpi_notes: dict[str, str] = field(default_factory=dict)
     sources: list[Source] = field(default_factory=list)
+    short_text: str = ""
 
 
 def load_commentary(report_dir: Path, edition: str) -> Commentary | None:
@@ -53,6 +54,7 @@ def load_commentary(report_dir: Path, edition: str) -> Commentary | None:
         country_blocks=[Block(**b) for b in data["country_blocks"]],
         kpi_notes=data.get("kpi_notes", {}),
         sources=[Source(**s) for s in data["sources"]],
+        short_text=data.get("short_text", ""),
     )
 
 

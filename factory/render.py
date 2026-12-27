@@ -81,6 +81,23 @@ def _copy_assets(root: Path, out_dir: Path) -> None:
         plotly_js.write_text(plotly.offline.get_plotlyjs(), encoding="utf-8")
 
 
+ONEPAGER_MODES = ("full", "two", "short")
+
+
+def fit_onepager(render, count_pages) -> tuple[str, str | None]:
+    """Spec §11.3: print the one-pager with the whole month commentary; if it takes more than one
+    page, with two blocks and a pointer to the web report; then with the short text. Never fails:
+    the last mode is kept even if it still overflows. Returns (mode, warning or None)."""
+    for mode in ONEPAGER_MODES:
+        pages = count_pages(render(mode))
+        if pages == 1:
+            break
+    if mode == "full":
+        return mode, None
+    shown = {"two": "dos bloques", "short": "el texto corto"}[mode]
+    return mode, f"El comentario no cabía en el one-pager: se ha impreso con {shown} ({pages} pág.)"
+
+
 def check_required(root: Path, report_id: str, edition: str) -> None:
     """Every series marked required_for_edition must reach the edition month, or nothing renders
     (a country late at Eurostat would otherwise drop out of the page without notice)."""
@@ -152,9 +169,11 @@ def render_report(
         site_url = yaml.safe_load((root / "site.yaml").read_text(encoding="utf-8")).get("url")
     web_links = {"methodology": "metodologia.html", "editions": "../index.html"}
     pdf_links = None
+    web_report = None
     if site_url:
         base = f"{site_url.rstrip('/')}/{report_id}"
         pdf_links = {"methodology": f"{base}/metodologia.html", "editions": f"{base}/index.html"}
+        web_report = f"{base}/index.html"
 
     with tempfile.TemporaryDirectory(dir=out_dir.parent if out_dir.parent.exists() else None) as t:
         tmp = Path(t) / "build"
@@ -167,15 +186,25 @@ def render_report(
             (tmp / f"{name}.html").write_text(
                 env.get_template(template).render(**common, links=web_links), encoding="utf-8"
             )
-        for name, template in (("informe", "print.html"), ("onepager", "onepager.html")):
-            html_path = tmp / f"{name}.html"
+        informe = tmp / "informe.html"
+        informe.write_text(
+            env.get_template("print.html").render(**common, links=pdf_links), encoding="utf-8"
+        )
+        html_to_pdf(informe, tmp / "informe.pdf")
+
+        def print_onepager(mode: str) -> Path:
+            html_path = tmp / "onepager.html"
             html_path.write_text(
-                env.get_template(template).render(**common, links=pdf_links), encoding="utf-8"
+                env.get_template("onepager.html").render(
+                    **common, links=pdf_links, mode=mode, web_report=web_report
+                ),
+                encoding="utf-8",
             )
-            html_to_pdf(html_path, tmp / f"{name}.pdf")
-        pages = pdf_pages(tmp / "onepager.pdf")
-        if pages != 1:
-            raise ValueError(f"El one-pager ocupa {pages} páginas: hay que acortar el comentario")
+            return html_to_pdf(html_path, tmp / "onepager.pdf")
+
+        _, warning = fit_onepager(print_onepager, pdf_pages)
+        if warning:
+            page.warnings.append(warning)
         (tmp / "avisos.json").write_text(
             json.dumps(page.warnings, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )

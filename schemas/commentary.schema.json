@@ -8,6 +8,7 @@
   "properties": {
     "month_headline": {"type": "string", "minLength": 1, "description": "Title of the month commentary."},
     "month_blocks": {"$ref": "#/$defs/three_blocks", "description": "Los precios, Qué supone para una hipoteca, Lo que viene."},
+    "short_text": {"type": "string", "minLength": 1, "maxLength": 330, "description": "Two or three sentences for the phone image and the one-pager when the blocks do not fit (spec §11.3)."},
     "countries_headline": {"type": "string", "minLength": 1, "description": "Title of the country commentary."},
     "country_blocks": {"$ref": "#/$defs/three_blocks", "description": "Los que más suben, España, Los que menos suben."},
     "kpi_notes": {

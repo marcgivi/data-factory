@@ -104,3 +104,5 @@ class Page:
     disclaimer_html: str
     # Notices that do not block the edition (spec §11.5); written to avisos.json.
     warnings: list[str] = field(default_factory=list)
+    # Headline plus two or three sentences (spec §11.3): phone image and one-pager fallback.
+    short_text: str = ""

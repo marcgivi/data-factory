@@ -16,6 +16,8 @@ h3{font:700 19px BC,Arial Narrow,sans-serif;margin:0 0 4px}
 .ed{text-align:right}
 .dl{display:inline-block;margin-bottom:8px;font-size:14px;font-weight:600;color:var(--blue)}
 .pe{display:none}
+body.onepager .short{font-size:16px;line-height:1.45;margin:4px 0 0}
+body.onepager .more{font-size:13px;color:var(--mut);margin:8px 0 0}
 body.print .pe{display:inline;font-size:.62em;color:var(--blue);margin-left:14px;white-space:nowrap}
 .ed label{display:block;color:var(--mut);font-size:13px;margin-bottom:3px}
 .ed select{border:2px solid var(--ink);border-radius:6px;padding:7px 12px;font:700 21px BC,sans-serif;background:#fff;color:var(--ink)}
