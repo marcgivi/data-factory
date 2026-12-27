@@ -8,7 +8,7 @@ import pytest
 import yaml
 from pypdf import PdfReader
 
-from factory.pdf import find_browser, page_metrics
+from factory.pdf import A4_PRINTABLE_WIDTH, find_browser, page_metrics
 from factory.render import render_report
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -246,3 +246,16 @@ def test_phone_image_legend_above_footer(built):
     script = "[document.querySelector('.lg').getBoundingClientRect().bottom, document.querySelector('.f').getBoundingClientRect().top]"
     legend_bottom, footer_top = page_metrics(html, 1080, script=script)["extra"]
     assert legend_bottom + 8 <= footer_top
+
+
+@browser
+def test_edition_label_at_the_right_edge(built):
+    """Marc, 27 Dec: on paper the edition goes at the right edge of the page, not after the title."""
+    script = """(() => { const pe = document.querySelector('.pe').getBoundingClientRect();
+        const top = document.querySelector('.top').getBoundingClientRect();
+        return [Math.round(top.right - pe.right), pe.top < top.top + 60]; })()"""
+    for name in ("onepager", "informe"):
+        gap, on_title_line = page_metrics(
+            built[name].with_suffix(".html"), A4_PRINTABLE_WIDTH, script=script
+        )["extra"]
+        assert gap <= 2 and on_title_line, (name, gap)
