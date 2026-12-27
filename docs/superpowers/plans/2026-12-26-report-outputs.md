@@ -217,3 +217,41 @@ Browser tests are marked `@pytest.mark.browser`: skipped when no browser is foun
 - [ ] **Step 2: Final check:** `uv run ruff check . && uv run ruff format --check . && uv run pytest -q` → all pass; `uv run factory render --report tipos-inflacion-europa --edition 202611 --published 2027-01-08` → exit 0; screenshots of the dashboard at 1200 and 390 px compared with the mock-ups; send them to Marc.
 - [ ] **Step 3: Commit** `docs: ADR 0002, report style guide and changelog`.
 - [ ] **Step 4:** Update Notion: v1 plan (Task 9 replaced; Tasks 10, 11, 13 with the interfaces of spec §9, Task 12 with the render check after each data run that opens an issue for Marc on exit 3), and T1.12 → "Hecha" once Marc has approved the PDF images.
+
+---
+
+## Addendum (27 Dec 2026): spec §11
+
+Executed inline after the final review, same branch. Tasks 11-15 implement spec §11.
+
+### Task 11: Small changes (links, labels, warnings, CI cache)
+
+**Files:** `site.yaml`, `factory/render.py`, `factory/cli.py`, templates (`dashboard.html`, `print.html`, `base.html`), `reports/tipos-inflacion-europa/report.py`, `.github/workflows/ci.yml`, tests.
+
+**Interfaces:** `render_report(..., site_url=None)` reads `site.yaml` (`url:`) when `site_url` is None; returns also `avisos` (path to `avisos.json`, a JSON list of Spanish strings). `build_page` returns `(page, facts, warnings)`.
+
+- [ ] Tests: `test_site_url_from_site_yaml` (PDF links start with `https://marcgivi.github.io/data-factory/`), `test_month_note_sources_are_links` (`<a href="https://www.bde.es/` in the month note), `test_download_pdf_link` (dashboard has `href="informe.pdf"` with text "Descargar en PDF"), `test_pdf_first_page_has_edition` (page-1 text contains "Noviembre 2026"), `test_spain_not_falling_reads_naturally` (fact line "En España no bajó este mes" for 202606), `test_negative_correlation_warns` (unit: a negative r gives a warning string naming the pair), `test_avisos_written` (202611: `avisos.json` is `[]`).
+- [ ] CI: cache `~/.cache/ms-playwright` keyed on `uv.lock`.
+- [ ] Commit `feat: site links, PDF download, edition label, warnings`.
+
+### Task 12: One-pager that never blocks
+
+- [ ] Tests: `test_onepager_too_long_is_shortened` (long commentary → render succeeds, one page, "Comentario completo en el informe web" in the one-pager text, a warning in `avisos.json`); `test_onepager_falls_back_to_short_text` (unit of the chooser: when two blocks still overflow, `short_text` is used). Replace `test_onepager_too_long_fails`.
+- [ ] Commit `feat: one-pager shortens itself instead of failing`.
+
+### Task 13: Markers in the commentary
+
+**Interfaces:** `factory/commentary.py`: `MARKER = re.compile(r"\{\{(dato|fuente):([^}|]+)((?:\|[a-zñ_]+)*)\}\}")`; `check_no_free_digits(text) -> None` (ValueError naming the field); `fill(text, values: Callable[[kind, key, mods], str]) -> str`. Commentary gains `short_text: str`, `figures: list[Figure(key, text, url)]`. Report module: `text_values(marts, facts, month, figures) -> Callable` resolving keys and modifiers of spec §11.1; unknown key/modifier → `ValueError`.
+
+- [ ] Tests: `test_digit_outside_marker_is_rejected`; `test_unknown_key_names_it`; `test_modifiers` (`inflacion.ES|cambio` → "0,8 puntos", `meses_subiendo|palabra` → "cuatro", `alimentos.SK|abs` → "1,9 %", `contribucion.energia` → "1,6", `inflacion.EA|numero` → "3,7", `mes.hace_un_año` → "noviembre de 2025"); `test_november_text_word_for_word` (rendered blocks equal the approved 202611 text); figure source links shown.
+- [ ] Convert `commentary/202611.yaml`; methodology lists the keys and their values.
+- [ ] Commit `feat: commentary figures come from markers`.
+
+### Task 14: Phone image
+
+- [ ] Template `imagen-movil.html` (spec §11.6), rendered to `imagen-movil.png` 1080 × 1350 with Playwright. Tests: `test_phone_image_size` (PNG 1080 × 1350), `test_phone_image_fits` (nothing below the footer line; chart drawn).
+- [ ] Only after Marc approves the mock-up. Commit `feat: phone image for LinkedIn`.
+
+### Task 15: Check and report
+
+- [ ] ruff + pytest green; render 202611; send Marc the PDF, one-pager and phone image; update Notion (T1.12, plan v1 Tasks 11 and 13 with §11.1-11.3).
