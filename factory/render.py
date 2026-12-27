@@ -19,7 +19,7 @@ from markupsafe import escape
 
 from factory.commentary import load_commentary
 from factory.config import load_report_config
-from factory.fmt import month_abbr
+from factory.fmt import month_abbr, pct
 from factory.page import BarChart, Cards, CountryCompare, LineChart, Page, TextColumns
 from factory.pdf import html_to_pdf, html_to_png, pdf_pages
 from factory.reports import load_marts, load_report_module
@@ -120,6 +120,7 @@ def phone_context(page: Page, published: date, site_url: str | None) -> dict:
                 "color": series.color,
                 "shape": series.shape,
                 "decimals": series.decimals,
+                "name": series.name,
             }
         )
     first = min(line["x"][0] for line in lines)
@@ -142,11 +143,18 @@ def phone_context(page: Page, published: date, site_url: str | None) -> dict:
         "target": chart.target,
     }
     edition = f"{page.edition[:4]}-{page.edition[4:]}"
+    year_before, month_before = divmod(int(page.edition[:4]) * 12 + int(page.edition[4:]) - 2, 12)
+    previous = f"{year_before}-{month_before + 1:02d}"
+    before = f"{month_abbr(previous).capitalize()} {previous[2:4]}"
     return {
         "badge": f"{month_abbr(edition).capitalize()} {page.edition[:4]}",
         "headline": headline,
-        # "▲ 0,075 puntos frente a octubre" -> "▲ 0,075 puntos": the badge already says the month
-        "deltas": [re.sub(r" frente a \w+$", "", k.delta) for k in page.kpis],
+        "target_label": f"Objetivo del BCE: {pct(chart.target, 0)}"
+        if chart.target is not None
+        else "",
+        # "▲ 0,075 puntos frente a octubre" -> "▲ 0,075 puntos vs Oct. 26" (short, as Marc asked)
+        "deltas": [re.sub(r" frente a \w+$", "", k.delta) + f" vs {before}" for k in page.kpis],
+        "legend": [(line["name"], line["color"]) for line in lines],
         "lines_json": json.dumps(data, ensure_ascii=False).replace("</", "<\\/"),
         "sources": page.sources_short,
         "year": published.year,

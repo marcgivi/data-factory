@@ -23,7 +23,11 @@ h1{font:700 58px/1.02 BC,Arial,sans-serif;margin:0;letter-spacing:-.3px}
 .t{margin-top:24px}
 .t .hd{display:block;font:700 44px/1.1 BC,Arial,sans-serif;margin-bottom:12px}
 .t p{font-size:34px;line-height:1.32;margin:0;color:#24292e}
-#c{margin-top:14px;height:368px}
+#c{margin-top:10px;height:292px}
+.lg{display:grid;grid-template-columns:1fr 1fr;gap:4px 30px;margin-top:4px;font-size:25px;line-height:1.25;color:#3d4247}
+.lg span{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.lg i{display:inline-block;width:34px;height:0;border-top:5px solid}
+.lg i.dash{border-top:3px dashed #8a9096}
 .f{position:absolute;left:56px;right:56px;bottom:30px;display:flex;justify-content:space-between;font-size:26px;color:#5f656b;border-top:2px solid #e1e4e7;padding-top:14px}
 .f b{color:#0f5c86}
 </style>
@@ -38,6 +42,7 @@ h1{font:700 58px/1.02 BC,Arial,sans-serif;margin:0;letter-spacing:-.3px}
 </div>
 <div class="t">{% if headline %}<span class="hd">{{ headline }}</span>{% endif %}{% if page.short_text %}<p>{{ page.short_text | safe }}</p>{% endif %}</div>
 <div id="c"></div>
+<div class="lg">{% for name, color in legend %}<span><i style="border-color:{{ color }}"></i>{{ name }}</span>{% endfor %}{% if target_label %}<span><i class="dash"></i>{{ target_label }}</span>{% endif %}</div>
 </div>
 <div class="f"><span>Fuentes: {{ sources }} · © {{ year }} {{ author }}</span><b>{{ site_host }}</b></div>
 <script type="application/json" id="page-data">{{ lines_json | safe }}</script>
@@ -54,17 +59,14 @@ h1{font:700 58px/1.02 BC,Arial,sans-serif;margin:0;letter-spacing:-.3px}
     line: { color: s.color, width: 5, shape: s.shape }, hoverinfo: "skip" }));
   const ys = L.lines.flatMap((s) => s.y);
   const lo = Math.min(-0.8, Math.min(...ys) - 0.8), hi = Math.max(...ys) + 0.5;
-  const step = (hi - lo) * 0.12;  // keep end labels apart (font 30 px in a 320 px plot)
+  const step = (hi - lo) * 0.14;  // keep end labels apart (font 30 px in a 245 px plot)
   const ann = L.lines.map((s) => ({ x: s.x[s.x.length - 1], y: s.y[s.y.length - 1], xanchor: "left",
     xshift: 10, showarrow: false, text: `<b>${es(s.y[s.y.length - 1], s.decimals)}</b>`,
     font: { size: 30, color: s.color, family: "Barlow" } }));
   ann.sort((a, b) => b.y - a.y);
   for (let i = 1; i < ann.length; i++) if (ann[i - 1].y - ann[i].y < step) ann[i].y = ann[i - 1].y - step;
-  if (L.target !== null) ann.push({ xref: "paper", yref: "paper", x: 0.02, y: 0.97, xanchor: "left",
-    yanchor: "top", showarrow: false, text: `- - -  objetivo del BCE: ${es(L.target, 0)}`,
-    font: { size: 25, color: "#5f656b", family: "Barlow" } });
   Plotly.newPlot(el, traces, {
-    height: 368, width: el.getBoundingClientRect().width, margin: { l: 62, r: 128, t: 8, b: 40 },
+    height: 292, width: el.getBoundingClientRect().width, margin: { l: 62, r: 128, t: 8, b: 40 },
     showlegend: false, paper_bgcolor: "#fff", plot_bgcolor: "#fff", separators: ",.",
     font: { family: "Barlow", size: 26, color: "#5f656b" },
     xaxis: { showgrid: false, tickformat: "%Y", dtick: "M24", tick0: L.tick0,
