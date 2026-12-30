@@ -5,9 +5,9 @@
 <meta charset="utf-8">
 <title>{{ page.title }} · {{ badge }}</title>
 <style>
-@font-face{font-family:Barlow;font-weight:400;src:url(assets/barlow-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:Barlow;font-weight:600 700;src:url(assets/barlow-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:BC;font-weight:700;src:url(assets/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:400;src:url({{ assets }}/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600 700;src:url({{ assets }}/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:BC;font-weight:700;src:url({{ assets }}/barlow-condensed-latin-700-normal.woff2) format("woff2")}
 *{box-sizing:border-box}
 body{margin:0;width:1080px;height:1350px;background:#fff;color:#14171a;font-family:Barlow,Arial,sans-serif;overflow:hidden;position:relative}
 .w{padding:52px 56px 0}
@@ -31,7 +31,7 @@ h1{font:700 58px/1.02 BC,Arial,sans-serif;margin:0;letter-spacing:-.3px}
 .f{position:absolute;left:56px;right:56px;bottom:30px;display:flex;justify-content:space-between;font-size:26px;color:#5f656b;border-top:2px solid #e1e4e7;padding-top:14px}
 .f b{color:#0f5c86}
 </style>
-<script src="assets/plotly.min.js"></script>
+<script src="{{ assets }}/plotly.min.js"></script>
 </head>
 <body>
 <div class="w">

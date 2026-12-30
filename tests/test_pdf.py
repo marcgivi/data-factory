@@ -93,8 +93,9 @@ def test_pdf_links_are_public(built):
     for name in ("informe", "onepager"):
         uris = link_uris(built[name])
         assert uris and all(u.startswith("https://") for u in uris), uris
-        assert "https://example.org/fabrica/tipos-inflacion-europa/metodologia.html" in uris
-        assert "https://example.org/fabrica/tipos-inflacion-europa/index.html" in uris
+        base = "https://example.org/fabrica/tipos-inflacion-europa"
+        assert f"{base}/ediciones/202611/metodologia-202611.html" in uris
+        assert f"{base}/" in uris
 
 
 @browser
@@ -191,7 +192,8 @@ def test_site_url_from_site_yaml(tmp_path):
     """Spec §11.4: without --site-url the address comes from site.yaml."""
     paths = render_report(REPORT, "202611", tmp_path / "o", date(2027, 1, 8), root=ROOT)
     uris = link_uris(paths["informe"])
-    assert "https://marcgivi.github.io/data-factory/tipos-inflacion-europa/metodologia.html" in uris
+    base = "https://marcgivi.github.io/data-factory/tipos-inflacion-europa"
+    assert f"{base}/ediciones/202611/metodologia-202611.html" in uris
 
 
 @browser

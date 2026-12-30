@@ -249,11 +249,9 @@
   }));
   const edition = document.getElementById("edition");
   if (edition) edition.addEventListener("change", () => {
-    // Archived editions live in editions/AAAAMM/ next to latest/ (see factory/editions.py).
+    // Each edition lives in ediciones/AAAAMM/, next to the others (factory/editions.py).
     const id = edition.value;
-    const here = window.location.pathname;
-    const target = /\/editions\/\d{6}\//.test(here) ? `../${id}/dashboard-${id}.html` : `../editions/${id}/dashboard-${id}.html`;
-    if (id !== DATA.edition) window.location.href = target;
+    if (id !== DATA.edition) window.location.href = `../${id}/dashboard-${id}.html`;
   });
   let wasPhone = phone();
   Object.values(draw).forEach((f) => f());

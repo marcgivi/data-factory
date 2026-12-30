@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block head %}<script src="assets/plotly.min.js"></script>{% endblock %}
+{% block head %}<script src="{{ assets }}/plotly.min.js"></script>{% endblock %}
 {% block body_class %}onepager print{% endblock %}
 {% block body %}
 <div class="top"><div><h1>{{ page.title }}<span class="pe">{{ page.edition_label | replace(" de ", " ") }}</span></h1><div class="sub">{{ page.subtitle }}</div></div></div>

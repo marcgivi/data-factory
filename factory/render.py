@@ -197,6 +197,26 @@ def build(report_id: str, edition: str, published: date, root: Path) -> tuple[Pa
     return page, facts
 
 
+OUTPUTS = {
+    "dashboard": "dashboard.html",
+    "metodologia": "metodologia.html",
+    "informe": "informe.pdf",
+    "onepager": "onepager.pdf",
+    "facts": "facts.json",
+    "avisos": "avisos.json",
+    "imagen_movil": "imagen-movil.png",
+}
+
+
+def output_name(key: str, edition: str, suffix: bool) -> str:
+    """dashboard.html, or dashboard-202611.html in the edition layout."""
+    name = OUTPUTS[key]
+    if not suffix:
+        return name
+    stem, dot, ext = name.rpartition(".")
+    return f"{stem}-{edition}{dot}{ext}"
+
+
 def render_report(
     report_id: str,
     edition: str,
@@ -204,12 +224,19 @@ def render_report(
     published: date,
     root: Path = Path("."),
     site_url: str | None = None,
+    *,
+    suffix: bool = False,
+    assets_href: str | None = None,
 ) -> dict[str, Path]:
     """Write every output of one edition into out_dir and return their paths.
 
-    Everything is written to a temporary folder first and moved into out_dir only when every
-    output exists, so a failed render never leaves a half-written folder.
+    Everything is written to a temporary folder next to out_dir first (same depth, so relative
+    asset paths work while rendering) and moved into out_dir only when every output exists, so a
+    failed render never leaves a half-written folder.
     site_url: public address of the site; the PDFs link to it (without it they carry no links).
+    suffix: edition layout (spec 2026-12-30): every output name ends in -AAAAMM and the print-only
+        HTML files are not kept.
+    assets_href: where the pages find fonts and plotly.js; None copies them to out_dir/assets.
     """
     root = root.resolve()
     out_dir = Path(out_dir).resolve()
@@ -217,10 +244,14 @@ def render_report(
     module = load_report_module(report_id, "report", root)
     report_dir = root / "reports" / report_id
     env = _environment(root)
+    assets = assets_href or "assets"
+    names = {key: output_name(key, edition, suffix) for key in OUTPUTS}
+    css = (root / STANDARD / "style.css").read_text(encoding="utf-8")
     common = {
         "page": page,
+        "assets": assets,
         "data_json": json.dumps(page_data(page), ensure_ascii=False).replace("</", "<\\/"),
-        "css": (root / STANDARD / "style.css").read_text(encoding="utf-8"),
+        "css": css.replace("url(assets/", f"url({assets}/"),
         "js": (root / STANDARD / "report.js").read_text(encoding="utf-8"),
         "disclaimer": _disclaimer_html(page.disclaimer_html, published),
         "methodology": markdown_to_html(
@@ -232,30 +263,37 @@ def render_report(
     }
     if site_url is None and (root / "site.yaml").exists():
         site_url = yaml.safe_load((root / "site.yaml").read_text(encoding="utf-8")).get("url")
-    web_links = {"methodology": "metodologia.html", "editions": "../index.html"}
+    web_links = {
+        "methodology": names["metodologia"],
+        "editions": "../../" if suffix else "../index.html",
+        "pdf": names["informe"],
+    }
     pdf_links = None
     web_report = None
     if site_url:
+        # Where the edition lives once published: the PDFs always point there (spec 2026-12-30).
         base = f"{site_url.rstrip('/')}/{report_id}"
-        pdf_links = {"methodology": f"{base}/metodologia.html", "editions": f"{base}/index.html"}
-        web_report = f"{base}/index.html"
+        methodology = output_name("metodologia", edition, True)
+        pdf_links = {
+            "methodology": f"{base}/ediciones/{edition}/{methodology}",
+            "editions": f"{base}/",
+        }
+        web_report = f"{base}/"
 
-    with tempfile.TemporaryDirectory(dir=out_dir.parent if out_dir.parent.exists() else None) as t:
-        tmp = Path(t) / "build"
-        tmp.mkdir()
-        _copy_assets(root, tmp)
-        for name, template in (
-            ("dashboard", "dashboard.html"),
-            ("metodologia", "metodologia.html"),
-        ):
-            (tmp / f"{name}.html").write_text(
+    out_dir.parent.mkdir(parents=True, exist_ok=True)
+    tmp = Path(tempfile.mkdtemp(dir=out_dir.parent, prefix=".tmp-render-"))
+    try:
+        if assets_href is None:
+            _copy_assets(root, tmp)
+        for key, template in (("dashboard", "dashboard.html"), ("metodologia", "metodologia.html")):
+            (tmp / names[key]).write_text(
                 env.get_template(template).render(**common, links=web_links), encoding="utf-8"
             )
         informe = tmp / "informe.html"
         informe.write_text(
             env.get_template("print.html").render(**common, links=pdf_links), encoding="utf-8"
         )
-        html_to_pdf(informe, tmp / "informe.pdf")
+        html_to_pdf(informe, tmp / names["informe"])
 
         def print_onepager(mode: str) -> Path:
             html_path = tmp / "onepager.html"
@@ -265,7 +303,7 @@ def render_report(
                 ),
                 encoding="utf-8",
             )
-            return html_to_pdf(html_path, tmp / "onepager.pdf")
+            return html_to_pdf(html_path, tmp / names["onepager"])
 
         _, warning = fit_onepager(print_onepager, pdf_pages)
         if warning:
@@ -280,18 +318,21 @@ def render_report(
         phone = tmp / "imagen-movil.html"
         phone.write_text(
             env.get_template("imagen-movil.html").render(
-                page=page, **phone_context(page, published, site_url)
+                page=page, assets=assets, **phone_context(page, published, site_url)
             ),
             encoding="utf-8",
         )
-        html_to_png(phone, tmp / "imagen-movil.png", *PHONE_SIZE)
-        (tmp / "avisos.json").write_text(
+        html_to_png(phone, tmp / names["imagen_movil"], *PHONE_SIZE)
+        (tmp / names["avisos"]).write_text(
             json.dumps(page.warnings, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
-        (tmp / "facts.json").write_text(
+        (tmp / names["facts"]).write_text(
             json.dumps({"edition": edition, **facts}, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
+        if suffix:
+            for print_only in ("informe.html", "onepager.html", "imagen-movil.html"):
+                (tmp / print_only).unlink()
         out_dir.mkdir(parents=True, exist_ok=True)
         for item in tmp.iterdir():
             target = out_dir / item.name
@@ -300,15 +341,9 @@ def render_report(
             elif target.exists():
                 target.unlink()
             shutil.move(str(item), target)
-    return {
-        "dashboard": out_dir / "dashboard.html",
-        "metodologia": out_dir / "metodologia.html",
-        "informe": out_dir / "informe.pdf",
-        "onepager": out_dir / "onepager.pdf",
-        "facts": out_dir / "facts.json",
-        "avisos": out_dir / "avisos.json",
-        "imagen_movil": out_dir / "imagen-movil.png",
-    }
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return {key: out_dir / name for key, name in names.items()}
 
 
 def _quality(root: Path, report_id: str) -> dict:
