@@ -106,6 +106,14 @@ class _Links(HTMLParser):
         for name, value in attrs:
             if name in ("href", "src") and value:
                 self.found.append(value)
+            if tag == "option" and name == "value" and value and value.isdigit():
+                self.found.append(f"../{value}/dashboard-{value}.html")
+            if tag == "meta" and name == "content" and value and "url=" in value:
+                self.found.append(value.split("url=", 1)[1])
+
+    def handle_data(self, data):
+        # CSS url(...) in <style> blocks (fonts), as the reviewer's checker did
+        self.found += re.findall(r"url\(([^)'\"]+)\)", data)
 
 
 def test_internal_links_resolve(site_root):
@@ -153,3 +161,47 @@ def test_pages_command_is_idempotent(site_root, tmp_path):
     before = (root / "site" / "index.html").read_text(encoding="utf-8")
     write_site_pages(root)
     assert (root / "site" / "index.html").read_text(encoding="utf-8") == before
+
+
+def test_gitignore_covers_temporary_folders():
+    """Review M3 (re-graded): a render killed half-way must never be committed with site/."""
+    import subprocess
+
+    probe = "site/tipos-inflacion-europa/ediciones/.tmp-render-abc/x.html"
+    assert subprocess.run(["git", "check-ignore", "-q", probe], cwd=ROOT).returncode == 0
+    assert (
+        subprocess.run(["git", "check-ignore", "-q", "site/index.html"], cwd=ROOT).returncode == 1
+    )
+
+
+@browser
+def test_old_edition_selector_lists_newer_editions(site_root):
+    """Review T2-2: served over http, an old edition's selector also offers newer editions."""
+    import functools
+    import http.server
+    import threading
+
+    from playwright.sync_api import sync_playwright
+
+    handler = functools.partial(
+        http.server.SimpleHTTPRequestHandler, directory=str(site_root / "site")
+    )
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        url = (
+            f"http://127.0.0.1:{server.server_port}/{REPORT}/ediciones/202610/dashboard-202610.html"
+        )
+        with sync_playwright() as p:
+            options = {"args": ["--no-sandbox"]}
+            if find_browser():
+                options["executable_path"] = find_browser()
+            browser_ = p.chromium.launch(**options)
+            page = browser_.new_page()
+            page.goto(url)
+            page.wait_for_function("document.querySelectorAll('#edition option').length === 2")
+            values = page.eval_on_selector_all("#edition option", "o => o.map(x => x.value)")
+            browser_.close()
+        assert values == ["202611", "202610"]
+    finally:
+        server.shutdown()

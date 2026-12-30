@@ -43,3 +43,12 @@ def test_pages_command(site_root, tmp_path, monkeypatch, capsys):
     assert main(["pages"]) == 0
     assert (root / "site" / "index.html").exists()
     assert "site/index.html" in capsys.readouterr().out
+
+
+def test_edition_command_without_commentary(tmp_path, monkeypatch, capsys):
+    root = copy_root(tmp_path / "root")
+    monkeypatch.chdir(root)
+    args = ["edition", "--report", REPORT, "--edition", "202610", "--published", "2026-12-08"]
+    assert main(args) == 1
+    assert "comentario" in capsys.readouterr().err
+    assert not (root / "site" / REPORT / "ediciones" / "202610").exists()

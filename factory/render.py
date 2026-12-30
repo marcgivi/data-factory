@@ -279,7 +279,9 @@ def render_report(
             "methodology": f"{base}/ediciones/{edition}/{methodology}",
             "editions": f"{base}/",
         }
-        web_report = f"{base}/"
+        # The one-pager points to its own edition, which never changes (review, 30 Dec 2026).
+        dashboard = output_name("dashboard", edition, True)
+        web_report = f"{base}/ediciones/{edition}/{dashboard}"
 
     out_dir.parent.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(dir=out_dir.parent, prefix=".tmp-render-"))

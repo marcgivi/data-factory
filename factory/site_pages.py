@@ -60,7 +60,8 @@ def _row(report_id: str, edition, prefix: str) -> _Row:
     )
 
 
-def _configs(root: Path) -> list[ReportConfig]:
+def site_configs(root: Path) -> list[ReportConfig]:
+    """Every report's config, by title; raises ValueError if one does not load."""
     return sorted(
         (load_report_config(path) for path in (root / "reports").glob("*/config.yaml")),
         key=lambda cfg: cfg.title_es,
@@ -73,8 +74,8 @@ def write_site_pages(root: Path) -> list[Path]:
 
     root = Path(root).resolve()
     site = root / "site"
-    published = {cfg.report_id: read_editions(root, cfg.report_id) for cfg in _configs(root)}
-    reports = [cfg for cfg in _configs(root) if published[cfg.report_id]]
+    published = {cfg.report_id: read_editions(root, cfg.report_id) for cfg in site_configs(root)}
+    reports = [cfg for cfg in site_configs(root) if published[cfg.report_id]]
     if not reports:
         return []
     version = ensure_assets(root)

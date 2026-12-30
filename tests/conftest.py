@@ -26,6 +26,6 @@ def site_root(tmp_path_factory):
     from factory.editions import prepare_edition
 
     root = copy_root(tmp_path_factory.mktemp("siteroot"))
-    prepare_edition(REPORT, "202610", date(2026, 12, 8), root)
+    prepare_edition(REPORT, "202610", date(2026, 12, 8), root, without_commentary=True)
     prepare_edition(REPORT, "202611", date(2027, 1, 8), root)
     return root

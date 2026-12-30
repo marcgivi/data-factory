@@ -67,6 +67,11 @@ def main(argv: list[str] | None = None) -> int:
         default=os.environ.get("FACTORY_SITE_URL"),
         help="public address of the site (default: $FACTORY_SITE_URL, then site.yaml)",
     )
+    edition.add_argument(
+        "--sin-comentario",
+        action="store_true",
+        help="publish even if the month's commentary is not approved (it shows as pending)",
+    )
     commands.add_parser("pages", help="rebuild the home page and the editions pages only")
     args = parser.parse_args(argv)
 
@@ -81,7 +86,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "render":
         return run_render(args.report, args.edition, args.published, args.out, root, args.site_url)
     if args.command == "edition":
-        return run_edition(args.report, args.edition, args.published, root, args.site_url)
+        return run_edition(
+            args.report,
+            args.edition,
+            args.published,
+            root,
+            args.site_url,
+            without_commentary=args.sin_comentario,
+        )
     return run_data(args.report, root, datetime.now(UTC))
 
 
@@ -115,7 +127,13 @@ def run_render(
 
 
 def run_edition(
-    report_id: str, edition: str, published: str, root: Path, site_url: str | None = None
+    report_id: str,
+    edition: str,
+    published: str,
+    root: Path,
+    site_url: str | None = None,
+    *,
+    without_commentary: bool = False,
 ) -> int:
     """Exit 0 when the edition is on the site, 3 when a fixed sentence no longer matches the data,
     1 otherwise (not ready, already published, bad arguments, render errors)."""
@@ -124,7 +142,9 @@ def run_edition(
         return EXIT_BLOCKED
     try:
         when = date.fromisoformat(published)
-        folder = prepare_edition(report_id, edition, when, root, site_url)
+        folder = prepare_edition(
+            report_id, edition, when, root, site_url, without_commentary=without_commentary
+        )
     except PremiseBroken as exc:
         print(f"Texto fijo a revisar: {exc}", file=sys.stderr)
         return EXIT_PREMISE_BROKEN
