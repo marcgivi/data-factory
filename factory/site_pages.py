@@ -15,7 +15,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from factory.config import load_report_config
 from factory.fmt import date_long, month_name
 from factory.models import ReportConfig
-from factory.render import _disclaimer_html, output_name
+from factory.render import _disclaimer_html, edition_dir, output_name
 
 TEMPLATES = Path("reports") / "_shared" / "templates" / "site"
 DISCLAIMER = Path("reports") / "_shared" / "disclaimer.md"
@@ -48,7 +48,7 @@ def _row(report_id: str, edition, prefix: str) -> _Row:
     e = edition.edition
     return _Row(
         report_id=report_id,
-        folder=f"{prefix}ediciones/{e}/",
+        folder=f"{prefix}{edition_dir(e)}/",
         label=edition.label,
         month=month_name(f"{e[:4]}-{e[4:]}"),
         published=date_long(date.fromisoformat(edition.published)),

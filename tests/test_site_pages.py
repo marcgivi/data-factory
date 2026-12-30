@@ -138,13 +138,20 @@ def test_internal_links_resolve(site_root):
 def test_pages_fit_phone(site_root):
     home = site_root / "site" / "index.html"
     editions = site_root / "site" / REPORT / "index.html"
-    heights = """[...document.querySelectorAll('.bt')].map(b =>
-        [...b.querySelectorAll('a')].map(a => Math.round(a.getBoundingClientRect().height)))"""
+    sizes = """[...document.querySelectorAll('.bt')].map(b => [...b.querySelectorAll('a')].map(a =>
+        [Math.round(a.getBoundingClientRect().height), Math.round(a.getBoundingClientRect().width),
+         a.scrollWidth <= a.clientWidth]))"""
     for width in (360, 390):
         for page in (home, editions):
-            metrics = page_metrics(page, width, script=heights)
+            metrics = page_metrics(page, width, script=sizes)
             assert metrics["scroll_width"] <= width, (page.name, width)
-            assert all(len(set(row)) == 1 for row in metrics["extra"])
+            for row in metrics["extra"]:
+                assert len({h for h, _, _ in row}) == 1, (page.name, width, row)
+                assert max(w for _, w, _ in row) - min(w for _, w, _ in row) <= 1, (
+                    page.name,
+                    width,
+                )
+                assert all(fits for _, _, fits in row), (page.name, width, row)
     shown = "[...document.querySelectorAll('.row img')].map(i => getComputedStyle(i).display)"
     assert set(page_metrics(editions, 390, script=shown)["extra"]) == {"none"}
     desktop = """(() => { const a = [...document.querySelectorAll('.rep .bt a')];
@@ -205,3 +212,11 @@ def test_old_edition_selector_lists_newer_editions(site_root):
         assert values == ["202611", "202610"]
     finally:
         server.shutdown()
+
+
+def test_every_source_has_a_name():
+    """Step 1 of the home names the sources: a new connector needs its reader-facing name."""
+    from factory.site_pages import SOURCE_NAMES, site_configs
+
+    used = {spec.source for cfg in site_configs(ROOT) for spec in cfg.series}
+    assert used <= set(SOURCE_NAMES), used - set(SOURCE_NAMES)

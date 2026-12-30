@@ -57,7 +57,9 @@ uv run factory pages
 
 `factory edition` is what GitHub Actions runs when Marc approves the month's commentary; run it by
 hand only to try things in a copy. A published edition is never rewritten: the command refuses an
-edition that already exists. The site lives in `site/` and is committed:
+edition that already exists, and one whose commentary is not approved. `--sin-comentario` publishes
+it anyway, with the commentary shown as pending: Marc does not expect to use it, so Claude asks him to
+confirm twice before running it. The site lives in `site/` and is committed:
 
 ```
 site/

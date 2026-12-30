@@ -197,6 +197,15 @@ def build(report_id: str, edition: str, published: date, root: Path) -> tuple[Pa
     return page, facts
 
 
+# Where an edition lives on the site, relative to site/<report>/ (spec 2026-12-30).
+EDITIONS_DIR = "ediciones"
+
+
+def edition_dir(edition: str) -> str:
+    """'ediciones/202611': the edition's folder relative to site/<report>/."""
+    return f"{EDITIONS_DIR}/{edition}"
+
+
 OUTPUTS = {
     "dashboard": "dashboard.html",
     "metodologia": "metodologia.html",
@@ -276,12 +285,12 @@ def render_report(
         base = f"{site_url.rstrip('/')}/{report_id}"
         methodology = output_name("metodologia", edition, True)
         pdf_links = {
-            "methodology": f"{base}/ediciones/{edition}/{methodology}",
+            "methodology": f"{base}/{edition_dir(edition)}/{methodology}",
             "editions": f"{base}/",
         }
         # The one-pager points to its own edition, which never changes (review, 30 Dec 2026).
         dashboard = output_name("dashboard", edition, True)
-        web_report = f"{base}/ediciones/{edition}/{dashboard}"
+        web_report = f"{base}/{edition_dir(edition)}/{dashboard}"
 
     out_dir.parent.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(dir=out_dir.parent, prefix=".tmp-render-"))

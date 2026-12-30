@@ -19,7 +19,7 @@ import plotly.offline
 
 from factory.commentary import load_commentary
 from factory.fmt import month_name
-from factory.render import ASSETS, check_required, output_name, render_report
+from factory.render import ASSETS, check_required, edition_dir, output_name, render_report
 from factory.site_pages import site_configs, write_site_pages
 
 REDIRECT = """<!DOCTYPE html>
@@ -87,7 +87,9 @@ def write_latest_redirect(root: Path, report_id: str, edition: str) -> Path:
     dashboard = output_name("dashboard", edition, True)
     path = site_dir(root) / report_id / "ultima" / "index.html"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(REDIRECT.format(target=f"../ediciones/{edition}/{dashboard}"), encoding="utf-8")
+    path.write_text(
+        REDIRECT.format(target=f"../{edition_dir(edition)}/{dashboard}"), encoding="utf-8"
+    )
     return path
 
 
@@ -114,7 +116,7 @@ def prepare_edition(
     edition folder is removed and editions.json, the latest redirect and the pages are restored.
     """
     root = Path(root).resolve()
-    folder = site_dir(root) / report_id / "ediciones" / edition
+    folder = site_dir(root) / report_id / edition_dir(edition)
     if folder.exists():
         raise FileExistsError(f"La edición {edition} de {report_id} ya existe: no se reescribe")
     if published < _first_day_after(edition):

@@ -24,7 +24,7 @@ h2{font:700 30px/1.15 BC,Arial Narrow,sans-serif;margin:40px 0 14px}
 .rep .ed{font-size:15px;color:var(--mut);margin-bottom:16px}
 .rep .ed b{color:var(--ink)}
 .rep .tx{display:flex;flex-direction:column}
-.bt{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:auto}
+.bt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:auto}
 .bt a{display:flex;align-items:center;justify-content:center;white-space:nowrap;height:42px;font-weight:600;font-size:16px;text-decoration:none;border:2px solid var(--blue);color:var(--blue);border-radius:8px;padding:7px 14px}
 .bt a.main{background:var(--blue);color:#fff}
 .bt a.long{font-size:15px;padding:0 6px}
@@ -39,7 +39,7 @@ footer a{color:var(--blue)}
  .rep{grid-template-columns:1fr;padding:18px}
  .rep img{width:100%;max-width:320px;margin:0 auto}
  .rep .tx{display:block}
- .bt{margin-top:16px;grid-template-columns:1fr 1fr}
+ .bt{margin-top:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
  .bt a{flex:1 1 40%;height:42px;padding:0 8px;font-size:15.5px}
  .bt a.long{font-size:14px;letter-spacing:-.1px}
 }
@@ -54,4 +54,6 @@ footer a{color:var(--blue)}
 .row .tx{display:flex;flex-direction:column}
 .row .bt{grid-template-columns:repeat(4,minmax(0,150px))}
 .row .bt a{height:38px;font-size:15px}
-@media (max-width:600px){.row{grid-template-columns:1fr;gap:0}.row img,.row .ph{display:none}.row .bt{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.row{grid-template-columns:1fr;gap:0}.row img,.row .ph{display:none}.row .bt{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Narrow phones (360 px): «Ediciones anteriores» must fit its half without widening it. */
+@media (max-width:380px){.bt a.long{font-size:13px;padding:0 4px;letter-spacing:-.2px}}
