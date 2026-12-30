@@ -18,6 +18,7 @@ import pandas as pd
 
 from factory.config import load_report_config
 from factory.connectors import get_connector
+from factory.editions import prepare_edition
 from factory.http import SourceUnavailable
 from factory.models import CheckResult, ReportConfig
 from factory.page import PremiseBroken
@@ -32,6 +33,7 @@ from factory.quality import (
     write_quality_report,
 )
 from factory.render import render_report
+from factory.site_pages import write_site_pages
 from factory.store import StagingUpdate, save_raw, upsert_staging
 from factory.transform import run_sql_models
 from factory.vintages import append_vintages, revisions_of_month
@@ -54,14 +56,32 @@ def main(argv: list[str] | None = None) -> int:
         default=os.environ.get("FACTORY_SITE_URL"),
         help="public address of the site, for the links in the PDFs (default: $FACTORY_SITE_URL)",
     )
+    edition = commands.add_parser(
+        "edition", help="prepare one edition on the site: render, archive, editions page, home"
+    )
+    edition.add_argument("--report", required=True, help="folder name under reports/")
+    edition.add_argument("--edition", required=True, help="AAAAMM, e.g. 202611")
+    edition.add_argument("--published", required=True, help="publication date YYYY-MM-DD")
+    edition.add_argument(
+        "--site-url",
+        default=os.environ.get("FACTORY_SITE_URL"),
+        help="public address of the site (default: $FACTORY_SITE_URL, then site.yaml)",
+    )
+    commands.add_parser("pages", help="rebuild the home page and the editions pages only")
     args = parser.parse_args(argv)
 
     root = Path.cwd()
+    if args.command == "pages":
+        for path in write_site_pages(root):
+            print(path.relative_to(root))
+        return EXIT_OK
     if not (root / "reports" / args.report / "config.yaml").exists():
         print(f"Unknown report: {args.report}", file=sys.stderr)
         return EXIT_BLOCKED
     if args.command == "render":
         return run_render(args.report, args.edition, args.published, args.out, root, args.site_url)
+    if args.command == "edition":
+        return run_edition(args.report, args.edition, args.published, root, args.site_url)
     return run_data(args.report, root, datetime.now(UTC))
 
 
@@ -90,6 +110,30 @@ def run_render(
     for name, path in paths.items():
         print(f"{name}: {path}")
     for warning in json.loads(paths["avisos"].read_text(encoding="utf-8")):
+        print(f"Aviso: {warning}", file=sys.stderr)
+    return EXIT_OK
+
+
+def run_edition(
+    report_id: str, edition: str, published: str, root: Path, site_url: str | None = None
+) -> int:
+    """Exit 0 when the edition is on the site, 3 when a fixed sentence no longer matches the data,
+    1 otherwise (not ready, already published, bad arguments, render errors)."""
+    if not re.fullmatch(r"\d{4}(0[1-9]|1[0-2])", edition):
+        print(f"Edition must be AAAAMM, got {edition!r}", file=sys.stderr)
+        return EXIT_BLOCKED
+    try:
+        when = date.fromisoformat(published)
+        folder = prepare_edition(report_id, edition, when, root, site_url)
+    except PremiseBroken as exc:
+        print(f"Texto fijo a revisar: {exc}", file=sys.stderr)
+        return EXIT_PREMISE_BROKEN
+    except (ValueError, KeyError, FileNotFoundError, FileExistsError, RuntimeError) as exc:
+        print(f"{type(exc).__name__}: {exc}", file=sys.stderr)
+        return EXIT_BLOCKED
+    print(folder.relative_to(root.resolve()))
+    avisos = folder / f"avisos-{edition}.json"
+    for warning in json.loads(avisos.read_text(encoding="utf-8")):
         print(f"Aviso: {warning}", file=sys.stderr)
     return EXIT_OK
 
