@@ -76,3 +76,8 @@ def number_word(n: int) -> str:
         return _UNITS[n]
     tens, unit = divmod(n, 10)
     return _TENS[tens * 10] + (f" y {_UNITS[unit]}" if unit else "")
+
+
+def date_long(d) -> str:
+    """date(2027, 1, 8) -> '8 de enero de 2027'."""
+    return f"{d.day} de {MONTHS[d.month - 1]} de {d.year}"
