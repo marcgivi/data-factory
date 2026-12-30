@@ -267,6 +267,7 @@ def render_report(
         "methodology": names["metodologia"],
         "editions": "../../" if suffix else "../index.html",
         "pdf": names["informe"],
+        "dashboard": names["dashboard"],
     }
     pdf_links = None
     web_report = None

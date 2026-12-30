@@ -11,6 +11,7 @@
 # - Eurostat specs expand to one series per geo: {series_id}_{geo}, lowercased.
 report_id: tipos-inflacion-europa
 title_es: Tipos de interés e inflación en la zona euro
+description_es: "El Euribor, los tipos del BCE y la inflación de la zona euro, de España y de cada país que usa el euro, mes a mes desde {inicio}."
 start: 1999-01
 series:
 - series_id: ecb_euribor_12m

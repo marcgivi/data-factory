@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block body %}
-<div class="top"><div><h1>Metodología</h1><div class="sub">{{ page.title }} · {{ page.edition_label | lower }} · <a href="dashboard.html">volver al informe</a></div></div></div>
+<div class="top"><div><h1>Metodología</h1><div class="sub">{{ page.title }} · {{ page.edition_label | lower }} · <a href="{{ links.dashboard }}">volver al informe</a></div></div></div>
 <section class="c doc">
 {{ methodology | safe }}
 {% include "_cycles.html" %}

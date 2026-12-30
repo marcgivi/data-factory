@@ -1,0 +1,33 @@
+{# Home page of the Factory (mock-up approved by Marc on 30 Dec 2026). #}
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fábrica de informes · Marc Gili Vicioso</title>
+<style>{{ css | safe }}</style></head>
+<body><div class="w">
+<h1>Fábrica de informes</h1>
+<p class="sub">Análisis mensuales de la economía europea y española con datos de fuentes oficiales</p>
+<div class="by">Un proyecto de Marc Gili Vicioso · <a href="https://github.com/marcgivi/data-factory" style="color:var(--blue)">código en GitHub</a></div>
+<p class="intro">Cada informe se actualiza todos los meses con los últimos datos de fuentes oficiales, y se publica como un panel interactivo, un PDF descargable y un resumen de una página. Todo el proceso, de la descarga de los datos a la publicación, está automatizado y es público.</p>
+
+<h2>Cómo se hace</h2>
+<div class="steps">
+<div class="st"><b><span>1</span>Datos oficiales</b><p>Se descargan directamente de fuentes oficiales ({{ sources }}) y se guarda todo el histórico.</p></div>
+<div class="st"><b><span>2</span>Controles de calidad</b><p>Cada descarga se revisa: datos completos, valores razonables y coherencia entre fuentes. Si algo falla, no se publica.</p></div>
+<div class="st"><b><span>3</span>Cifras calculadas</b><p>Ninguna cifra está escrita a mano: todas las calcula el código a partir de los datos.</p></div>
+<div class="st"><b><span>4</span>Comentario revisado</b><p>El comentario de cada mes lo redacta una IA (Claude) y lo revisa y aprueba el autor antes de publicarlo.</p></div>
+</div>
+
+<h2>Análisis</h2>
+{% for r in reports %}
+<div class="rep">
+<img src="{{ r.folder }}{{ r.image }}" alt="Resumen de la edición de {{ r.month }}">
+<div class="tx">
+<h3>{{ r.title }}</h3>
+{% if r.description %}<p class="d">{{ r.description }}</p>{% endif %}
+<div class="ed">Última edición: <b>{{ r.month }}</b></div>
+<div class="bt"><a class="main" href="{{ r.folder }}{{ r.dashboard }}">Ver el informe</a><a href="{{ r.folder }}{{ r.pdf }}">PDF</a><a href="{{ r.folder }}{{ r.methodology }}">Metodología</a><a class="long" href="{{ r.report_id }}/">Ediciones anteriores</a></div>
+</div></div>
+{% endfor %}
+
+<footer>{{ disclaimer | safe }}</footer>
+</div></body></html>
