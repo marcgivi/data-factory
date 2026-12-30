@@ -294,6 +294,9 @@ request for Marc; Claude rewrites the text so it fits the numbers.
 - The site address is `https://marcgivi.github.io/data-factory/` (GitHub Pages enabled 27 Dec 2026,
   source GitHub Actions). It lives in `site.yaml` at the repo root; `--site-url` overrides it. The
   PDFs link to `<site>/<report>/metodologia.html` and `<site>/<report>/index.html`.
+  *Superseded on 30 Dec 2026* by `2026-12-30-editions-and-home-design.md`: the PDFs link to the
+  edition's own methodology (`<site>/<report>/ediciones/AAAAMM/metodologia-AAAAMM.html`) and to
+  `<site>/<report>/`.
 - Sources of the commentary are always links (their `url` is required and shown).
 - The dashboard has a "Descargar en PDF" link to the edition's PDF.
 - The first page of the PDF report shows the edition month at the right of the title

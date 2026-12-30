@@ -22,6 +22,7 @@ Notable changes to this project. Format based on [Keep a Changelog](https://keep
 - Monthly commentary file with a JSON Schema, derived facts for the commentary, and the November 2026 text.
 - Fixed texts whose claims are checked against the data, and a permanent audit test of every figure on the page.
 - Architecture decision record 0002 (HTML templates and headless Chromium instead of Quarto) and the report style guide.
+- Monthly editions archived on the site exactly as published (`factory edition`), with a page of editions per report, a fixed address for the latest edition and the home page of the Factory (`factory pages`).
 
 ### Changed
 
