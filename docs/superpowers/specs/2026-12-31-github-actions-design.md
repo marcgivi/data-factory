@@ -74,8 +74,9 @@ of January 2027, before the December data arrive (around 20 January).
 
 ## New command: `factory status --report <id>`
 
-- Finds the **pending edition**: the latest month whose required series are complete and that is
-  later than the latest published edition. Writes `data/runs/pending_edition.json`
+- Finds the **pending edition**: with published editions, the month right after the latest
+  published one, once its required series are complete (no month is ever skipped); with none
+  published, the latest complete month. Writes `data/runs/pending_edition.json`
   (`[{"report", "edition", "commentary": true|false}]`, one entry per report with a pending
   edition; `[]` when none).
 - Renders that edition into a temporary folder as a check (nothing is kept): exit 3 when a fixed
