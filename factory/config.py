@@ -32,6 +32,10 @@ def load_report_config(path: Path) -> ReportConfig:
 
     series = [SeriesSpec(**item) for item in raw["series"]]
     problems = _check_series(series)
+    if re.search(r"\d", raw.get("description_es", "").replace("{inicio}", "")):
+        problems.append(
+            "description_es: no figures typed by hand; use {inicio} for the first year of the data"
+        )
     if problems:
         raise ValueError("; ".join(problems))
 
@@ -42,6 +46,7 @@ def load_report_config(path: Path) -> ReportConfig:
         series=series,
         reconcile=[(a, b) for a, b in raw["reconcile"]],
         tolerance_pp=raw["tolerance_pp"],
+        description_es=raw.get("description_es"),
     )
 
 

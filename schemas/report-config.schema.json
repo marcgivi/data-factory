@@ -16,6 +16,11 @@
       "type": "string",
       "minLength": 1
     },
+    "description_es": {
+      "description": "One sentence about the report for the home page, in Spanish. No digits: write {inicio} where the first year of the data goes.",
+      "type": "string",
+      "minLength": 1
+    },
     "start": {
       "description": "First month to request, as YYYY-MM. A series that begins later simply starts where its data starts.",
       "type": "string",

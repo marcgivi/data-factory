@@ -93,8 +93,9 @@ def test_pdf_links_are_public(built):
     for name in ("informe", "onepager"):
         uris = link_uris(built[name])
         assert uris and all(u.startswith("https://") for u in uris), uris
-        assert "https://example.org/fabrica/tipos-inflacion-europa/metodologia.html" in uris
-        assert "https://example.org/fabrica/tipos-inflacion-europa/index.html" in uris
+        base = "https://example.org/fabrica/tipos-inflacion-europa"
+        assert f"{base}/ediciones/202611/metodologia-202611.html" in uris
+        assert f"{base}/" in uris
 
 
 @browser
@@ -191,7 +192,8 @@ def test_site_url_from_site_yaml(tmp_path):
     """Spec §11.4: without --site-url the address comes from site.yaml."""
     paths = render_report(REPORT, "202611", tmp_path / "o", date(2027, 1, 8), root=ROOT)
     uris = link_uris(paths["informe"])
-    assert "https://marcgivi.github.io/data-factory/tipos-inflacion-europa/metodologia.html" in uris
+    base = "https://marcgivi.github.io/data-factory/tipos-inflacion-europa"
+    assert f"{base}/ediciones/202611/metodologia-202611.html" in uris
 
 
 @browser
@@ -259,3 +261,29 @@ def test_edition_label_at_the_right_edge(built):
             built[name].with_suffix(".html"), A4_PRINTABLE_WIDTH, script=script
         )["extra"]
         assert gap <= 2 and on_title_line, (name, gap)
+
+
+@browser
+def test_onepager_web_link_is_the_edition(tmp_path):
+    """Review M1 (re-graded): an old one-pager points to its own edition, not to the list."""
+    import shutil
+
+    root = tmp_path / "root"
+    for d in ("reports", "schemas"):
+        shutil.copytree(ROOT / d, root / d)
+    for d in ("curated", "staging", "runs"):
+        shutil.copytree(ROOT / "data" / d, root / "data" / d)
+    path = root / "reports" / REPORT / "commentary" / "202611.yaml"
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    data["month_blocks"][0]["text"] += " La inflación sigue su curso en la zona euro." * 60
+    path.write_text(yaml.safe_dump(data, allow_unicode=True), encoding="utf-8")
+    paths = render_report(
+        REPORT,
+        "202611",
+        tmp_path / "o",
+        date(2027, 1, 8),
+        root=root,
+        site_url="https://example.org/fabrica",
+    )
+    base = "https://example.org/fabrica/tipos-inflacion-europa"
+    assert f"{base}/ediciones/202611/dashboard-202611.html" in link_uris(paths["onepager"])

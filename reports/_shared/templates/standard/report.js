@@ -248,12 +248,22 @@
     DATA.blocks.filter((b) => b.kind === "compare").forEach((b) => draw[b.id]());
   }));
   const edition = document.getElementById("edition");
+  // An archived edition is never rewritten, so its built-in list stops at its own month. Served from
+  // the site, the report's editions.json adds the newer ones (on file:// the fetch fails: keep it).
+  if (edition && window.location.protocol.startsWith("http")) {
+    fetch("../../editions.json").then((r) => (r.ok ? r.json() : [])).then((list) => {
+      const have = new Set([...edition.options].map((o) => o.value));
+      list.filter((e) => !have.has(e.edition)).forEach((e) => {
+        const option = new Option(e.label, e.edition);
+        const after = [...edition.options].find((o) => o.value < e.edition);
+        edition.add(option, after || null);
+      });
+    }).catch(() => {});
+  }
   if (edition) edition.addEventListener("change", () => {
-    // Archived editions live in editions/AAAAMM/ next to latest/ (see factory/editions.py).
+    // Each edition lives in ediciones/AAAAMM/, next to the others (factory/editions.py).
     const id = edition.value;
-    const here = window.location.pathname;
-    const target = /\/editions\/\d{6}\//.test(here) ? `../${id}/dashboard-${id}.html` : `../editions/${id}/dashboard-${id}.html`;
-    if (id !== DATA.edition) window.location.href = target;
+    if (id !== DATA.edition) window.location.href = `../${id}/dashboard-${id}.html`;
   });
   let wasPhone = phone();
   Object.values(draw).forEach((f) => f());

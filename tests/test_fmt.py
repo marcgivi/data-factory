@@ -68,3 +68,12 @@ def test_page_is_serialisable():
     assert asdict(page)["kpis"][0]["value"] == "3,314 %"
     assert Series("a", "#000", ["2026-11"], [None]).visible is True
     assert issubclass(PremiseBroken, Exception)
+
+
+def test_date_long():
+    from datetime import date
+
+    from factory.fmt import date_long
+
+    assert date_long(date(2027, 1, 8)) == "8 de enero de 2027"
+    assert date_long(date(2027, 3, 1)) == "1 de marzo de 2027"

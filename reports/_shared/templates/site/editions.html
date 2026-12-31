@@ -1,0 +1,18 @@
+{# Editions page of one report (mock-up approved by Marc on 30 Dec 2026). #}
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} · ediciones</title>
+<style>{{ css | safe }}</style></head>
+<body><div class="w">
+<div class="by" style="margin:0 0 14px"><a href="../" style="color:var(--blue)">← Fábrica de informes</a></div>
+<h1 style="font-size:46px">{{ title }}</h1>
+<p class="sub">Ediciones publicadas</p>
+<p class="intro" style="font-size:17px;margin-top:18px;max-width:none">Cada edición se guarda tal como se publicó, con los datos disponibles en ese momento. La más reciente está arriba.</p>
+<div class="lst">
+{% for e in editions %}
+<div class="row"><img src="{{ e.folder }}{{ e.image }}" alt="Resumen de la edición de {{ e.month }}"><div class="tx"><h3>{{ e.label }}{% if loop.first %} <span class="tag">Última</span>{% endif %}</h3><div class="ed">Publicada el {{ e.published }} · datos hasta {{ e.month }}</div>
+<div class="bt"><a class="main" href="{{ e.folder }}{{ e.dashboard }}">Ver el informe</a><a href="{{ e.folder }}{{ e.pdf }}">PDF</a><a href="{{ e.folder }}{{ e.onepager }}">Resumen</a><a href="{{ e.folder }}{{ e.methodology }}">Metodología</a></div></div></div>
+{% endfor %}
+</div>
+<footer>{{ disclaimer | safe }}</footer>
+</div></body></html>

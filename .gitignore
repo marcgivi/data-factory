@@ -22,3 +22,5 @@ _freeze/
 
 # Render output before an edition is archived (factory render default)
 site/*/build/
+# Half-written renders (a killed run): never commit them with the site
+site/**/.tmp-*

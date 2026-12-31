@@ -47,6 +47,29 @@ uv run factory data --report tipos-inflacion-europa
 
 # Build one edition: dashboard, PDF report, one-pager and Methodology page in site/<report>/build/
 uv run factory render --report tipos-inflacion-europa --edition 202611
+
+# Publish-ready edition on the site: archive folder, editions page, latest-edition address, home page
+uv run factory edition --report tipos-inflacion-europa --edition 202611 --published 2027-01-08
+
+# Rebuild only the home page and the editions pages
+uv run factory pages
+```
+
+`factory edition` is what GitHub Actions runs when Marc approves the month's commentary; run it by
+hand only to try things in a copy. A published edition is never rewritten: the command refuses an
+edition that already exists, and one whose commentary is not approved. `--sin-comentario` publishes
+it anyway, with the commentary shown as pending: Marc does not expect to use it, so Claude asks him to
+confirm twice before running it. The site lives in `site/` and is committed:
+
+```
+site/
+├── index.html                       home page
+├── assets/<version>/                fonts and plotly.js, once per plotly version
+└── <report>/
+    ├── index.html                   editions page
+    ├── editions.json                published editions, newest first
+    ├── ultima/                      always opens the latest edition (address to share)
+    └── ediciones/AAAAMM/            one edition: dashboard, methodology, PDFs, phone image, facts
 ```
 
 The PDFs are printed with a headless Chromium: `uv run playwright install chromium` once, or set

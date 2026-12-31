@@ -308,3 +308,64 @@ def test_negative_correlation_warns():
     warnings = report.correlation_warnings({"inf_dfr": -0.12, "inf_eur": 0.3, "eur_dfr": 0.93})
     assert len(warnings) == 1 and "inflación y tipo de depósito" in warnings[0]
     assert report.correlation_warnings({"inf_dfr": 0.29, "inf_eur": 0.31, "eur_dfr": 0.93}) == []
+
+
+# ---- edition layout (spec 2026-12-30) -------------------------------------------------------
+
+EDITION_FILES = {
+    "dashboard-202611.html",
+    "metodologia-202611.html",
+    "informe-202611.pdf",
+    "onepager-202611.pdf",
+    "imagen-movil-202611.png",
+    "facts-202611.json",
+    "avisos-202611.json",
+}
+
+
+@pytest.fixture(scope="module")
+def edition_built(tmp_path_factory):
+    out = tmp_path_factory.mktemp("ed") / "ediciones" / "202611"
+    paths = render_report(REPORT, "202611", out, PUBLISHED, root=ROOT, suffix=True)
+    return out, paths
+
+
+def test_edition_names(edition_built):
+    out, paths = edition_built
+    assert {p.name for p in out.iterdir() if p.is_file()} == EDITION_FILES
+    assert paths["dashboard"].name == "dashboard-202611.html"
+    html = paths["dashboard"].read_text(encoding="utf-8")
+    assert 'href="metodologia-202611.html"' in html
+    assert 'href="informe-202611.pdf"' in html
+    assert 'href="../../"' in html
+    assert not list(out.parent.glob(".tmp-render-*"))
+
+
+def test_assets_href(tmp_path):
+    import shutil as sh
+
+    site = tmp_path / "site"
+    shared = site / "assets" / "test"
+    sh.copytree(ROOT / "reports" / "_shared" / "assets", shared)
+    import plotly.offline
+
+    (shared / "plotly.min.js").write_text(plotly.offline.get_plotlyjs(), encoding="utf-8")
+    out = site / "r" / "ediciones" / "202611"
+    paths = render_report(
+        REPORT,
+        "202611",
+        out,
+        PUBLISHED,
+        root=ROOT,
+        suffix=True,
+        assets_href="../../../assets/test",
+    )
+    assert not (out / "assets").exists()
+    html = paths["dashboard"].read_text(encoding="utf-8")
+    assert 'src="../../../assets/test/plotly.min.js"' in html
+    assert "url(../../../assets/test/barlow" in html
+    assert 'src="assets/' not in html and "url(assets/" not in html
+    header = paths["imagen_movil"].read_bytes()[:24]
+    import struct
+
+    assert struct.unpack(">II", header[16:24]) == (1080, 1350)

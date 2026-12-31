@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block head %}<script src="assets/plotly.min.js"></script>{% endblock %}
+{% block head %}<script src="{{ assets }}/plotly.min.js"></script>{% endblock %}
 {% block body_class %}onepager print{% endblock %}
 {% block body %}
 <div class="top"><div><h1>{{ page.title }}<span class="pe">{{ page.edition_label | replace(" de ", " ") }}</span></h1><div class="sub">{{ page.subtitle }}</div></div></div>
@@ -15,7 +15,7 @@
 {% if not month.columns %}<p>El comentario de esta edición está pendiente de aprobación.</p>
 {% elif mode == "short" %}{% if page.short_text %}<p class="short">{{ page.short_text | safe }}</p>{% endif %}
 {% else %}<div class="n3">{% for h, p in (month.columns[:2] if mode != "full" else month.columns) %}<div><h4>{{ h }}</h4><p>{{ p | safe }}</p></div>{% endfor %}</div>{% endif %}
-{% if mode != "full" %}<p class="more">Comentario completo en el informe web{% if web_report %}: <a href="{{ web_report }}">{{ web_report.split("//")[1] }}</a>{% endif %}.</p>{% endif %}
+{% if mode != "full" %}<p class="more">Comentario completo en el informe web{% if web_report %}: <a href="{{ web_report }}">{{ web_report.split("//")[1].rsplit("/", 1)[0] }}/</a>{% endif %}.</p>{% endif %}
 </div>
 </section>
 {% endblock %}

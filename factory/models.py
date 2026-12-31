@@ -53,6 +53,8 @@ class ReportConfig:
     series: list[SeriesSpec]
     reconcile: list[tuple[str, str]]
     tolerance_pp: float
+    # One sentence for the home page; {inicio} is filled with the first year of the data.
+    description_es: str | None = None
 
 
 @dataclass
