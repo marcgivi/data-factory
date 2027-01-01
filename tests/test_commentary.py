@@ -17,7 +17,7 @@ def test_loads_november():
         c.kpi_notes["dfr"]
         == "{{fuente:tipo_deposito_nuevo}} desde el {{fuente:dia_efecto}} de diciembre"
     )
-    assert {f.key: f.text for f in c.figures}["tipo_deposito_nuevo"] == "2,75 %"
+    assert {f.key: f.text for f in c.figures}["tipo_deposito_nuevo"] == "2,75%"
     assert len(c.sources) == 1 and "17 de diciembre de 2026" in c.sources[0].name
     assert c.sources[0].url.startswith("https://")
 
@@ -46,4 +46,4 @@ def test_unknown_kpi_note_rejected(tmp_path):
 
 def test_to_html_bold_and_escape():
     assert to_html("**a** <b>") == "<b>a</b> &lt;b&gt;"
-    assert to_html("del 3,7 %") == "del 3,7\u00a0%"
+    assert to_html("del 3,7%") == "del 3,7%"

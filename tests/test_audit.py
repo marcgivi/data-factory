@@ -29,7 +29,7 @@ CONSTANTS = {
     "25": "mortgage example: years",
     "1": "mortgage example: Euribor + 1 punto; 'cerca de 1' in the correlation note",
     "0": "'cerca de 0' in the correlation note",
-    "2": "the ECB inflation target (2 %)",
+    "2": "the ECB inflation target (2%)",
     "12": "'12 meses' in the Euribor name",
 }
 # Figures of the November 2026 commentary that come from its cited sources, not from the data.
@@ -149,37 +149,38 @@ def test_november_commentary_figure_by_figure(rendered):
 
     nov, oct_ = "2026-11", "2026-10"
     expected = [
-        ("bajó al **{} %**", ea(nov), 1),
-        ("desde el {} %", ea(oct_), 1),
-        ("hace un año estaba en el {} %", ea("2025-11"), 1),
-        ("un {} % más cara que hace un año: aporta", comp.loc[(nov, "EA"), "energy"], 1),
+        ("bajó al **{}%**", ea(nov), 1),
+        ("desde el {}%", ea(oct_), 1),
+        ("hace un año estaba en el {}%", ea("2025-11"), 1),
+        ("un {}% más cara que hace un año: aporta", comp.loc[(nov, "EA"), "energy"], 1),
         ("aporta {} de esos", ctr.loc[nov, "energy"], 1),
         ("de esos {} puntos", ea(nov), 1),
-        ("alcohol ni tabaco, la inflación es del {} %", ea(nov, "core"), 1),
-        ("El Euribor subió al **{} %**", tipos.loc[nov, "euribor_12m"], 3),
+        ("alcohol ni tabaco, la inflación (subyacente) es del {}%", ea(nov, "core"), 1),
+        ("El Euribor subió al **{}%**", tipos.loc[nov, "euribor_12m"], 3),
         ("la cuota es de {} €", facts["mortgage_payment_now"], 0),
         ("era de {} €", facts["mortgage_payment_year_ago"], 0),
         ("unos {} € más", facts["mortgage_difference_rounded"], 0),
-        ("tipo de depósito en el {} %", tipos.loc[nov, "dfr"], 2),
-        ("encabezan la zona euro ({} %)", paises.loc[(nov, "BG"), "headline"], 1),
-        ("los servicios ({} %", comp.loc[(nov, "BG"), "services"], 1),
-        ("también un {} % más cara", comp.loc[(nov, "BG"), "energy"], 1),
-        ("la energía sube un {} %, pero", comp.loc[(nov, "IT"), "energy"], 1),
-        ("subyacente es solo del {} %", paises.loc[(nov, "IT"), "core"], 1),
-        ("Baja al **{} %**", es_(nov), 1),
+        ("tipo de depósito en el {}%", tipos.loc[nov, "dfr"], 2),
+        ("encabezan la zona euro ({}%)", paises.loc[(nov, "BG"), "headline"], 1),
+        ("los servicios ({}%", comp.loc[(nov, "BG"), "services"], 1),
+        ("también un {}% más cara", comp.loc[(nov, "BG"), "energy"], 1),
+        ("la tercera inflación más alta ({}%)", paises.loc[(nov, "IT"), "headline"], 1),
+        ("la energía sube un {}%, pero", comp.loc[(nov, "IT"), "energy"], 1),
+        ("subyacente es solo del {}%", paises.loc[(nov, "IT"), "core"], 1),
+        ("Baja al **{}%**", es_(nov), 1),
         ("**, {} puntos menos", es_(oct_) - es_(nov), 1),
         ("lleva {} meses seguidos", facts["es_above_ea_streak"], 0),
-        ("zona euro ({} % frente", comp.loc[(nov, "ES"), "energy"], 1),
-        ("frente al {} %), sino", comp.loc[(nov, "EA"), "energy"], 1),
-        ("alimentos ({} % frente", comp.loc[(nov, "ES"), "food"], 1),
-        ("frente al {} %) y del resto", comp.loc[(nov, "EA"), "food"], 1),
-        ("la subyacente es del {} %, frente", paises.loc[(nov, "ES"), "core"], 1),
-        ("frente al {} %.", paises.loc[(nov, "EA"), "core"], 1),
-        ("inflación más baja ({} %)", paises.loc[(nov, "SK"), "headline"], 1),
-        ("cuestan un {} % menos", -comp.loc[(nov, "SK"), "food"], 1),
-        ("**Malta** ({} %)", paises.loc[(nov, "MT"), "headline"], 1),
-        ("**Alemania** ({} %)", paises.loc[(nov, "DE"), "headline"], 1),
-        ("la energía sube un {} %, menos de la mitad", comp.loc[(nov, "DE"), "energy"], 1),
+        ("zona euro ({}% frente", comp.loc[(nov, "ES"), "energy"], 1),
+        ("frente al {}%), sino", comp.loc[(nov, "EA"), "energy"], 1),
+        ("alimentos ({}% frente", comp.loc[(nov, "ES"), "food"], 1),
+        ("frente al {}%) y del resto", comp.loc[(nov, "EA"), "food"], 1),
+        ("la subyacente es del {}%, frente", paises.loc[(nov, "ES"), "core"], 1),
+        ("frente al {}%.", paises.loc[(nov, "EA"), "core"], 1),
+        ("inflación más baja ({}%)", paises.loc[(nov, "SK"), "headline"], 1),
+        ("cuestan un {}% menos", -comp.loc[(nov, "SK"), "food"], 1),
+        ("**Malta** ({}%)", paises.loc[(nov, "MT"), "headline"], 1),
+        ("**Alemania** ({}%)", paises.loc[(nov, "DE"), "headline"], 1),
+        ("la energía sube un {}%, menos de la mitad", comp.loc[(nov, "DE"), "energy"], 1),
     ]
     # The commentary holds markers (spec §11.1): check the text as it is filled in.
     from factory.commentary import fill, load_commentary
@@ -194,7 +195,7 @@ def test_november_commentary_figure_by_figure(rendered):
     for pattern, value, decimals in expected:
         piece = pattern.format(es(value, decimals))
         assert piece in text, (pattern, value)
-    assert "sube un " + es(comp.loc[(nov, "LT"), "energy"]) + " %" in text
+    assert "sube un " + es(comp.loc[(nov, "LT"), "energy"]) + "%" in text
     assert facts["highest_geos"] == ["BG", "LT"] and facts["max_services_geos"] == ["BG"]
     assert facts["countries_fell_more_than_es"] == ["EL", "LU"]
     assert facts["countries_fell_like_es"] == ["CY"]

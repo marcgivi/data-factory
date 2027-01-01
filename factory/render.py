@@ -471,7 +471,7 @@ def markdown_to_html(text: str) -> str:
         line = str(escape(line))
         line = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", line)
         line = re.sub(r"\[([^\]]+)\]\((https://[^)\s]+)\)", r'<a href="\2">\1</a>', line)
-        return re.sub(r"(\d) %", "\\1\u00a0%", line)
+        return re.sub(r"(\d)[ \u00a0]%", r"\1%", line)
 
     html, in_list = [], False
     for raw in text.splitlines():

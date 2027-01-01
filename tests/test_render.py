@@ -94,15 +94,15 @@ def test_embedded_data_matches_marts(built):
 def test_kpis(built):
     text = visible_text(built[1])
     for piece in (
-        "3,314 %",
+        "3,314%",
         "▲ 0,075 puntos frente a octubre",
-        "2,50 %",
+        "2,50%",
         "sin cambios frente a octubre",
-        "3,7 %",
+        "3,7%",
         "▼ 0,3 puntos frente a octubre",
-        "4,1 %",
+        "4,1%",
         "▼ 0,8 puntos frente a octubre",
-        "2,75 % desde el 23 de diciembre",
+        "2,75% desde el 23 de diciembre",
     ):
         assert piece in text, piece
 
@@ -149,7 +149,7 @@ def test_ine_missing(tmp_path):
 
 def test_ine_present(built):
     text = visible_text(built[1])
-    assert "El IPC del INE, con otra metodología, fue en España del 4,0 % en noviembre" in text
+    assert "El IPC del INE, con otra metodología, fue en España del 4,0% en noviembre" in text
 
 
 def test_commentary_missing(tmp_path):
@@ -159,7 +159,7 @@ def test_commentary_missing(tmp_path):
     paths = render_report(REPORT, "202611", tmp_path / "out", PUBLISHED, root=root)
     text = visible_text(paths["dashboard"].read_text(encoding="utf-8"))
     assert "Comentario pendiente" in text
-    assert "2,75 % desde el 23 de diciembre" not in text
+    assert "2,75% desde el 23 de diciembre" not in text
 
 
 def test_cli_render(tmp_path, monkeypatch):
@@ -175,14 +175,14 @@ APPROVED_TOGETHER = [
         "Por qué la relación es baja",
         "El BCE sube los tipos para frenar la inflación, pero mira a medio plazo y el efecto tarda "
         "en llegar. Eso ayuda a entender que los dos datos se muevan poco a la vez (0,29). Y no es "
-        "automático: entre 2001 y 2004 la inflación superó el 2 % en 33 de los 48 meses y el BCE "
-        "bajó el tipo de depósito del 3,75 al 1,00 %.",
+        "automático: entre 2001 y 2004 la inflación superó el 2% en 33 de los 48 meses y el BCE "
+        "bajó el tipo de depósito del 3,75 al 1,00%.",
     ),
     (
         "2022 fue la excepción",
         "En los otros cuatro ciclos, el BCE decidió la primera subida con la inflación entre el 1,2 "
-        "y el 3,2 %. En 2022 esperó hasta el <b>8,6 %</b>, tras un año entero por encima del 2 %. En "
-        "2026 decidió el 11 de junio, con la inflación de mayo en el 3,2 %: la cifra más alta de "
+        "y el 3,2%. En 2022 esperó hasta el <b>8,6%</b>, tras un año entero por encima del 2%. En "
+        "2026 decidió el 11 de junio, con la inflación de mayo en el 3,2%: la cifra más alta de "
         "todos los ciclos después de 2022.",
     ),
     (

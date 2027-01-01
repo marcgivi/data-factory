@@ -52,7 +52,7 @@ h1{font:700 58px/1.02 BC,Arial,sans-serif;margin:0;letter-spacing:-.3px}
   const L = JSON.parse(document.getElementById("page-data").textContent);
   const es = (v, d) => {
     const r = Number(Math.round(Number(`${Math.abs(v)}e${d}`)) + `e-${d}`);
-    return (r !== 0 && v < 0 ? "\u2212" : "") + r.toFixed(d).replace(".", ",") + " %";
+    return (r !== 0 && v < 0 ? "\u2212" : "") + r.toFixed(d).replace(".", ",") + "%";
   };
   const el = document.getElementById("c");
   const traces = L.lines.map((s) => ({ x: s.x, y: s.y, type: "scatter", mode: "lines",
@@ -71,7 +71,7 @@ h1{font:700 58px/1.02 BC,Arial,sans-serif;margin:0;letter-spacing:-.3px}
     font: { family: "Barlow", size: 26, color: "#5f656b" },
     xaxis: { showgrid: false, tickformat: "%Y", dtick: "M24", tick0: L.tick0,
       range: [`${L.from}-01`, `${L.to}-15`], linecolor: "#c3c8cd" },
-    yaxis: { gridcolor: "#e1e4e7", ticksuffix: " %", dtick: 2, range: [lo, hi], zeroline: true,
+    yaxis: { gridcolor: "#e1e4e7", ticksuffix: "%", dtick: 2, range: [lo, hi], zeroline: true,
       zerolinecolor: "#a9afb5" },
     shapes: L.target === null ? [] : [{ type: "line", xref: "paper", x0: 0, x1: 1, y0: L.target,
       y1: L.target, line: { dash: "dash", color: "#8a9096", width: 3 } }],

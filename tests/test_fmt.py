@@ -25,8 +25,8 @@ def test_es(value, decimals, text):
 
 
 def test_pct():
-    assert pct(3.7) == "3,7\u00a0%"
-    assert pct(2.5, 2) == "2,50\u00a0%"
+    assert pct(3.7) == "3,7%"
+    assert pct(2.5, 2) == "2,50%"
 
 
 @pytest.mark.parametrize(
@@ -58,14 +58,14 @@ def test_page_is_serialisable():
         edition="202611",
         edition_label="Noviembre de 2026",
         editions=[("202611", "Noviembre de 2026")],
-        kpis=[Kpi("Euribor", "3,314 %", "▲ 0,075 puntos", "media", "#14171a")],
+        kpis=[Kpi("Euribor", "3,314%", "▲ 0,075 puntos", "media", "#14171a")],
         sections=[],
         sources="BCE",
         cutoff_label="Datos hasta noviembre de 2026",
         published=date(2027, 1, 8),
         disclaimer_html="<b>Aviso.</b>",
     )
-    assert asdict(page)["kpis"][0]["value"] == "3,314 %"
+    assert asdict(page)["kpis"][0]["value"] == "3,314%"
     assert Series("a", "#000", ["2026-11"], [None]).visible is True
     assert issubclass(PremiseBroken, Exception)
 

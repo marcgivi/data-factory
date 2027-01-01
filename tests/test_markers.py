@@ -35,7 +35,7 @@ def plain(text):
 def test_digit_outside_marker_is_rejected():
     check_no_free_digits("La inflación bajó al {{dato:inflacion.EA}}.", "month_blocks.0.text")
     with pytest.raises(ValueError, match="month_blocks.0.text"):
-        check_no_free_digits("La inflación bajó al 3,7 %.", "month_blocks.0.text")
+        check_no_free_digits("La inflación bajó al 3,7%.", "month_blocks.0.text")
 
 
 def test_loading_rejects_typed_figures(tmp_path):
@@ -60,23 +60,23 @@ def test_unknown_key_names_it(resolve):
 @pytest.mark.parametrize(
     ("marker", "expected"),
     [
-        ("{{dato:inflacion.EA}}", "3,7 %"),
-        ("{{dato:inflacion.EA|anterior}}", "4,0 %"),
-        ("{{dato:inflacion.EA|hace_un_año}}", "2,1 %"),
+        ("{{dato:inflacion.EA}}", "3,7%"),
+        ("{{dato:inflacion.EA|anterior}}", "4,0%"),
+        ("{{dato:inflacion.EA|hace_un_año}}", "2,1%"),
         ("{{dato:inflacion.EA|numero}}", "3,7"),
         ("{{dato:inflacion.ES|cambio}}", "0,8 puntos"),
         ("{{dato:meses_subiendo|palabra}}", "cuatro"),
-        ("{{dato:alimentos.SK|abs}}", "1,9 %"),
+        ("{{dato:alimentos.SK|abs}}", "1,9%"),
         ("{{dato:contribucion.energia}}", "1,6"),
-        ("{{dato:euribor_12m}}", "3,314 %"),
-        ("{{dato:tipo_deposito}}", "2,50 %"),
+        ("{{dato:euribor_12m}}", "3,314%"),
+        ("{{dato:tipo_deposito}}", "2,50%"),
         ("{{dato:mes.hace_un_año}}", "noviembre de 2025"),
         ("{{dato:mes.edicion|mayuscula}}", "Noviembre de 2026"),
         ("{{dato:euribor_maximo_desde}}", "julio de 2024"),
         ("{{dato:cuota_ahora}}", "818 €"),
         ("{{dato:hipoteca.importe}}", "150.000 €"),
         ("{{dato:racha_espana}}", "19"),
-        ("{{fuente:tipo_deposito_nuevo}}", "2,75 %"),
+        ("{{fuente:tipo_deposito_nuevo}}", "2,75%"),
     ],
 )
 def test_markers(resolve, marker, expected):

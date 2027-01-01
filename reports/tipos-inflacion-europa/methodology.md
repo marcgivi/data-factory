@@ -19,9 +19,9 @@
 
 ## Objetivo de inflación del BCE
 
-- De 1999 a 2003: una inflación interanual inferior al 2 %.
-- De mayo de 2003 a julio de 2021: inferior, pero próxima, al 2 %.
-- Desde julio de 2021: una inflación del 2 % a medio plazo, simétrico. Es la línea discontinua del primer gráfico.
+- De 1999 a 2003: una inflación interanual inferior al 2%.
+- De mayo de 2003 a julio de 2021: inferior, pero próxima, al 2%.
+- Desde julio de 2021: una inflación del 2% a medio plazo, simétrico. Es la línea discontinua del primer gráfico.
 
 ## Fuentes
 
