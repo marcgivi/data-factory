@@ -128,3 +128,22 @@ def test_publish_notice_says_when_saved_but_not_deployed():
     notice = next(s for s in job["steps"] if "factory.notices" in s.get("run", ""))
     text = str(notice)
     assert "steps.push.outcome" in text and "--note" in text and "deploy.yml" in text
+
+
+def test_data_loop_survives_a_failed_notice():
+    """A notice that GitHub fails to open is logged and the loop goes on (Marc, 1 Jan 2027)."""
+    text = (WF / "data.yml").read_text(encoding="utf-8")
+    calls = [line for line in text.splitlines() if "factory.notices" in line]
+    assert len(calls) == 4
+    assert all("|| echo" in line for line in calls)
+
+
+def test_publish_notice_on_timeout_and_deploy_retried():
+    """A publication cut by the time limit raises a notice; the deployment is tried twice."""
+    job = next(iter(load("publish.yml")["jobs"].values()))
+    notice = next(s for s in job["steps"] if "factory.notices" in s.get("run", ""))
+    assert "cancelled()" in notice["if"] and "failure()" in notice["if"]
+    deploys = [s for s in job["steps"] if "deploy-pages" in s.get("uses", "")]
+    assert len(deploys) == 2
+    assert deploys[0]["continue-on-error"] is True
+    assert deploys[1]["if"] == "steps.deploy.outcome == 'failure'"

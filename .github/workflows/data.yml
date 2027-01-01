@@ -44,8 +44,8 @@ jobs:
             set -e
             case "$code" in
               0) ;;
-              2) uv run --frozen python -m factory.notices --kind fuente-no-disponible --report "$report" --log data.log --run-url "$RUN_URL"; failed=1 ;;
-              *) uv run --frozen python -m factory.notices --kind datos-bloqueados --report "$report" --log data.log --run-url "$RUN_URL"; failed=1 ;;
+              2) uv run --frozen python -m factory.notices --kind fuente-no-disponible --report "$report" --log data.log --run-url "$RUN_URL" || echo "Aviso no enviado" >&2; failed=1 ;;
+              *) uv run --frozen python -m factory.notices --kind datos-bloqueados --report "$report" --log data.log --run-url "$RUN_URL" || echo "Aviso no enviado" >&2; failed=1 ;;
             esac
             set +e
             uv run --frozen factory status --report "$report" 2>&1 | tee status.log
@@ -53,8 +53,8 @@ jobs:
             set -e
             case "$code" in
               0) ;;
-              3) uv run --frozen python -m factory.notices --kind texto-fijo --report "$report" --log status.log --run-url "$RUN_URL"; failed=1 ;;
-              *) uv run --frozen python -m factory.notices --kind render-fallido --report "$report" --log status.log --run-url "$RUN_URL"; failed=1 ;;
+              3) uv run --frozen python -m factory.notices --kind texto-fijo --report "$report" --log status.log --run-url "$RUN_URL" || echo "Aviso no enviado" >&2; failed=1 ;;
+              *) uv run --frozen python -m factory.notices --kind render-fallido --report "$report" --log status.log --run-url "$RUN_URL" || echo "Aviso no enviado" >&2; failed=1 ;;
             esac
           done
           exit "$failed"

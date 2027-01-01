@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 20
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy_retry.outputs.page_url }}
     env:
       GH_TOKEN: ${{ github.token }}
       REPORT: ${{ inputs.report }}
@@ -55,10 +55,19 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
+      # GitHub Pages sometimes fails for a moment: one more try a minute later
       - id: deploy
         uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - name: Esperar antes de reintentar
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 60
+      - id: deploy_retry
+        if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+      # also when the run is cut by its time limit (cancelled), not only on errors
       - name: Aviso
-        if: failure()
+        if: failure() || cancelled()
         env:
           SAVED: ${{ steps.push.outcome == 'success' }}
         run: |

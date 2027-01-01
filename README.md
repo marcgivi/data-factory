@@ -98,7 +98,12 @@ The Factory runs by itself with three GitHub Actions workflows (`.github/workflo
   `aviso-fabrica` (GitHub emails it). The same notice again adds a comment to the open issue instead
   of opening another. A failed publication opens one too.
 - **Publication.** The monthly commentary is approved by Marc in the Claude app; after his
-  «aprobado», Claude merges the commentary and starts `publish.yml` for that edition.
+  «aprobado», Claude merges the commentary, starts `publish.yml` for that edition and follows the
+  run to the end. The website deployment is tried twice. If the run fails or is cut by its time
+  limit, a notice says whether the edition was already saved to `main`: if not, Claude starts
+  `publish.yml` again; if it was, only `deploy.yml`.
+- **Notices that cannot be sent** (a GitHub error) are written to the run log and the run goes on
+  with the other reports.
 - **Next edition.** `factory status` writes `data/runs/pending_edition.json`: the month after the
   latest published edition once its data are complete (a month is never skipped), or the latest
   complete month before the first publication.
