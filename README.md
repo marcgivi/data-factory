@@ -53,6 +53,9 @@ uv run factory edition --report tipos-inflacion-europa --edition 202611 --publis
 
 # Rebuild only the home page and the editions pages
 uv run factory pages
+
+# Next edition to publish (data/runs/pending_edition.json) and a check that it renders
+uv run factory status --report tipos-inflacion-europa
 ```
 
 `factory edition` is what GitHub Actions runs when Marc approves the month's commentary; run it by
@@ -69,12 +72,38 @@ site/
     ├── index.html                   editions page
     ├── editions.json                published editions, newest first
     ├── ultima/                      always opens the latest edition (address to share)
-    └── ediciones/AAAAMM/            one edition: dashboard, methodology, PDFs, phone image, facts
+    └── ediciones/AAAAMM/            one edition: dashboard, methodology, PDFs, phone and link
+                                     images, facts
 ```
+
+Every edition carries link-preview tags (Open Graph), so a link shared on LinkedIn or WhatsApp shows
+its 1200 × 627 link image, the title and the month's short text.
 
 The PDFs are printed with a headless Chromium: `uv run playwright install chromium` once, or set
 `FACTORY_CHROME` to the path of an installed Chrome (one in the usual place is found on its own).
 How reports look and what every report must include: [docs/report-style-guide.md](docs/report-style-guide.md).
+
+## Running on GitHub
+
+The Factory runs by itself with three GitHub Actions workflows (`.github/workflows/`):
+
+| Workflow | When | What it does |
+| --- | --- | --- |
+| `data.yml` | Days 20 and 27 of every month, 06:17 UTC, or by hand | For every report: `factory data`, then `factory status`. Saves `data/` to `main` (at least `data/runs/last_run.json`) |
+| `publish.yml` | By hand only (inputs: report and edition) | `factory edition` with today's date in Madrid, saves `site/` to `main` and deploys the website. If any step fails, nothing is saved or deployed |
+| `deploy.yml` | A change to `site/` pushed to `main`, or by hand | Deploys `site/` to GitHub Pages (for changes made by hand, e.g. `factory pages`) |
+
+- **Notices.** A data run that is blocked, a source that does not answer, a fixed sentence that is no
+  longer true or an edition that does not render opens a GitHub issue with the label
+  `aviso-fabrica` (GitHub emails it). The same notice again adds a comment to the open issue instead
+  of opening another. A failed publication opens one too.
+- **Publication.** The monthly commentary is approved by Marc in the Claude app; after his
+  «aprobado», Claude merges the commentary and starts `publish.yml` for that edition.
+- **Next edition.** `factory status` writes `data/runs/pending_edition.json`: the month after the
+  latest published edition once its data are complete (a month is never skipped), or the latest
+  complete month before the first publication.
+- Commits made by the workflows are signed «Fábrica (GitHub Actions)»; they retry with a rebase when
+  `main` moved during the run.
 
 ## License
 

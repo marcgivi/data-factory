@@ -23,6 +23,9 @@ Notable changes to this project. Format based on [Keep a Changelog](https://keep
 - Fixed texts whose claims are checked against the data, and a permanent audit test of every figure on the page.
 - Architecture decision record 0002 (HTML templates and headless Chromium instead of Quarto) and the report style guide.
 - Monthly editions archived on the site exactly as published (`factory edition`), with a page of editions per report, a fixed address for the latest edition and the home page of the Factory (`factory pages`).
+- GitHub Actions: data runs on days 20 and 27, publication on request after the commentary is approved, and deployment to GitHub Pages; notices as GitHub issues (label `aviso-fabrica`).
+- `factory status`: the next edition to publish (never skipping a month) and a check that it renders.
+- Link image (1200 × 627) and Open Graph tags on every edition, the latest-edition address, the editions page and the home page.
 
 ### Changed
 
