@@ -28,6 +28,7 @@ factory = "factory.cli:main"
 
 [dependency-groups]
 dev = [
+    "actionlint-py>=1.7.12.25",
     "pytest",
     "responses",
     "ruff",

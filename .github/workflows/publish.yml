@@ -1,0 +1,63 @@
+name: Publicar edición
+
+# Publication of one edition, started by Claude after Marc's «aprobado» (spec 2026-12-31).
+# Nothing reaches main or the website unless every step before it succeeded.
+on:
+  workflow_dispatch:
+    inputs:
+      report:
+        description: "Informe (carpeta en reports/)"
+        required: true
+        type: string
+      edition:
+        description: "Edición AAAAMM, p. ej. 202611"
+        required: true
+        type: string
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPORT: ${{ inputs.report }}
+      EDITION: ${{ inputs.edition }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --frozen
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('uv.lock') }}
+      - run: uv run --frozen playwright install --with-deps chromium
+      - name: Preparar la edición
+        run: |
+          set -o pipefail
+          uv run --frozen factory edition --report "$REPORT" --edition "$EDITION" --published "$(TZ=Europe/Madrid date +%F)" 2>&1 | tee publish.log
+      - name: Guardar site/ en main
+        run: >-
+          bash scripts/push.sh "site: publish $REPORT $EDITION" site/ data/runs/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
+      - name: Aviso
+        if: failure()
+        run: |
+          touch publish.log
+          uv run --frozen python -m factory.notices --kind publicacion-fallida --report "$REPORT" --log publish.log --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
