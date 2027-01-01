@@ -3,6 +3,7 @@
 The report module (reports/<id>/report.py) builds a Page; the shared "standard" templates draw it.
 """
 
+import html
 import json
 import re
 import shutil
@@ -19,7 +20,8 @@ from markupsafe import escape
 
 from factory.commentary import load_commentary
 from factory.config import load_report_config
-from factory.fmt import month_abbr, pct
+from factory.fmt import month_abbr, month_name, pct
+from factory.models import ReportConfig
 from factory.page import BarChart, Cards, CountryCompare, LineChart, Page, TextColumns
 from factory.pdf import html_to_pdf, html_to_png, pdf_pages
 from factory.reports import load_marts, load_report_module
@@ -214,6 +216,7 @@ OUTPUTS = {
     "facts": "facts.json",
     "avisos": "avisos.json",
     "imagen_movil": "imagen-movil.png",
+    "imagen_enlace": "imagen-enlace.png",
 }
 
 
@@ -224,6 +227,64 @@ def output_name(key: str, edition: str, suffix: bool) -> str:
         return name
     stem, dot, ext = name.rpartition(".")
     return f"{stem}-{edition}{dot}{ext}"
+
+
+LINK_SIZE = (1200, 627)  # link preview image, 1.91:1 (spec 2026-12-31)
+
+
+def report_description(cfg: ReportConfig) -> str:
+    """The home-page sentence of a report, with {inicio} filled from the first month of data."""
+    return (cfg.description_es or "").replace("{inicio}", cfg.start[:4])
+
+
+def resolve_site_url(root: Path, site_url: str | None = None) -> str | None:
+    """The public address of the site: the one given, else site.yaml's, else None."""
+    if site_url is None and (Path(root) / "site.yaml").exists():
+        site_url = yaml.safe_load((Path(root) / "site.yaml").read_text(encoding="utf-8")).get("url")
+    return site_url.rstrip("/") if site_url else None
+
+
+def og_tags(title: str, description: str, image_url: str, page_url: str) -> str:
+    """Open Graph and Twitter tags for link previews (LinkedIn, WhatsApp…); "" without a site."""
+    if not page_url or not image_url:
+        return ""
+    tags = [
+        ("property", "og:title", title),
+        ("property", "og:description", description),
+        ("property", "og:image", image_url),
+        ("property", "og:image:width", str(LINK_SIZE[0])),
+        ("property", "og:image:height", str(LINK_SIZE[1])),
+        ("property", "og:image:alt", f"{title}: las cifras clave del mes"),
+        ("property", "og:url", page_url),
+        ("property", "og:type", "article"),
+        ("name", "twitter:card", "summary_large_image"),
+    ]
+    return "".join(
+        f'<meta {attr}="{key}" content="{html.escape(value, quote=True)}">\n'
+        for attr, key, value in tags
+    )
+
+
+def plain_text(text: str) -> str:
+    """Commentary HTML as plain text (for link previews)."""
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", "", text)).split())
+
+
+def link_context(page: Page, site_url: str | None) -> dict:
+    """What the link image shows: the four KPIs with their change, sources and site address."""
+    edition = f"{page.edition[:4]}-{page.edition[4:]}"
+    year_before, month_before = divmod(int(page.edition[:4]) * 12 + int(page.edition[4:]) - 2, 12)
+    previous = f"{year_before}-{month_before + 1:02d}"
+    names = [s.strip() for s in page.sources_short.split(",") if s.strip()]
+    sources = " y ".join([", ".join(names[:-1]), names[-1]]) if len(names) > 1 else "".join(names)
+    return {
+        "badge": f"{month_abbr(edition).capitalize()} {page.edition[:4]}",
+        # "▲ 0,075 puntos frente a octubre" -> "▲ 0,075 puntos" (approved mock-up, 31 Dec 2026)
+        "deltas": [re.sub(r" frente a \w+$", "", k.delta) for k in page.kpis],
+        "note": f"Variación respecto a {month_name(previous)}",
+        "sources": sources,
+        "site_host": site_url.split("//", 1)[-1].rstrip("/") if site_url else "",
+    }
 
 
 def render_report(
@@ -270,8 +331,7 @@ def render_report(
         "facts": module.fact_lines(facts),
         "quality": _quality(root, report_id),
     }
-    if site_url is None and (root / "site.yaml").exists():
-        site_url = yaml.safe_load((root / "site.yaml").read_text(encoding="utf-8")).get("url")
+    site_url = resolve_site_url(root, site_url)
     web_links = {
         "methodology": names["metodologia"],
         "editions": "../../" if suffix else "../index.html",
@@ -280,6 +340,7 @@ def render_report(
     }
     pdf_links = None
     web_report = None
+    og = ""
     if site_url:
         # Where the edition lives once published: the PDFs always point there (spec 2026-12-30).
         base = f"{site_url.rstrip('/')}/{report_id}"
@@ -291,6 +352,14 @@ def render_report(
         # The one-pager points to its own edition, which never changes (review, 30 Dec 2026).
         dashboard = output_name("dashboard", edition, True)
         web_report = f"{base}/{edition_dir(edition)}/{dashboard}"
+        image = output_name("imagen_enlace", edition, True)
+        cfg = load_report_config(report_dir / "config.yaml")
+        og = og_tags(
+            f"{page.title} · {page.edition_label}",
+            plain_text(page.short_text) or report_description(cfg),
+            f"{base}/{edition_dir(edition)}/{image}",
+            web_report,
+        )
 
     out_dir.parent.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(dir=out_dir.parent, prefix=".tmp-render-"))
@@ -299,7 +368,8 @@ def render_report(
             _copy_assets(root, tmp)
         for key, template in (("dashboard", "dashboard.html"), ("metodologia", "metodologia.html")):
             (tmp / names[key]).write_text(
-                env.get_template(template).render(**common, links=web_links), encoding="utf-8"
+                env.get_template(template).render(**common, links=web_links, og=og),
+                encoding="utf-8",
             )
         informe = tmp / "informe.html"
         informe.write_text(
@@ -335,6 +405,14 @@ def render_report(
             encoding="utf-8",
         )
         html_to_png(phone, tmp / names["imagen_movil"], *PHONE_SIZE)
+        link = tmp / "imagen-enlace.html"
+        link.write_text(
+            env.get_template("imagen-enlace.html").render(
+                page=page, assets=assets, **link_context(page, site_url)
+            ),
+            encoding="utf-8",
+        )
+        html_to_png(link, tmp / names["imagen_enlace"], *LINK_SIZE)
         (tmp / names["avisos"]).write_text(
             json.dumps(page.warnings, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
@@ -343,7 +421,12 @@ def render_report(
             encoding="utf-8",
         )
         if suffix:
-            for print_only in ("informe.html", "onepager.html", "imagen-movil.html"):
+            for print_only in (
+                "informe.html",
+                "onepager.html",
+                "imagen-movil.html",
+                "imagen-enlace.html",
+            ):
                 (tmp / print_only).unlink()
         out_dir.mkdir(parents=True, exist_ok=True)
         for item in tmp.iterdir():
