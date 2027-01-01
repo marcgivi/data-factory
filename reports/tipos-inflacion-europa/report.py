@@ -297,7 +297,7 @@ def build_page(
         "",
         labels=[r.name if r.position is None else f"{r.position}. {r.name}" for r in rows],
         values=[r.value for r in rows],
-        texts=[es(r.value) for r in rows],
+        texts=[pct(r.value) for r in rows],
         colors=[RED if r.geo == "ES" else BLUE if r.geo == "EA" else GREY for r in rows],
         split=11,
     )

@@ -140,7 +140,7 @@
     layout.xaxis.range = [state[id].months[state[id].from], `${state[id].months[state[id].to]}-20`];
     if (!narrow) {
       endLabels(ends, lo, hi, height).forEach((e) => layout.annotations.push({
-        x: e.x, y: e.ly, text: `${e.s.label || e.s.name}  <b>${es(e.y, e.s.decimals)}</b>`, showarrow: false,
+        x: e.x, y: e.ly, text: `${e.s.label || e.s.name}  <b>${es(e.y, e.s.decimals)}%</b>`, showarrow: false,
         xanchor: "left", xshift: 9, font: { size: 13, color: INK } }));
     }
     const chips = document.querySelector(`[data-chips="${id}"]`);
