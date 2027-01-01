@@ -124,3 +124,33 @@ def test_preview_incomplete_month(tmp_path, monkeypatch, capsys):
     assert run(root, monkeypatch, edition="202612") == 1
     assert "estat_hicp" in capsys.readouterr().err
     assert not folder(root, "202612").exists()
+
+
+def png_size(path):
+    import struct
+
+    return struct.unpack(">II", path.read_bytes()[16:24])
+
+
+def test_preview_images(previewed):
+    from factory.pdf import pdf_pages
+
+    out = folder(previewed)
+    assert png_size(out / "dashboard-ordenador.png")[0] == 1440
+    assert png_size(out / "dashboard-ordenador.png")[1] > 1000
+    assert png_size(out / "dashboard-movil.png")[0] == 390
+    assert png_size(out / "imagen-movil.png") == (1080, 1350)
+    assert png_size(out / "imagen-enlace.png") == (1200, 627)
+    assert (out / "onepager.png").exists()
+    pages = sorted(out.glob("informe-*.png"))
+    assert len(pages) == pdf_pages(out / "informe.pdf") >= 1
+
+
+def test_preview_clears_old_files(tmp_path, monkeypatch):
+    root = copy_root(tmp_path / "root")
+    out = folder(root)
+    out.mkdir(parents=True)
+    (out / "informe-9.png").write_bytes(b"old")
+    (out / "viejo.txt").write_text("old")
+    assert run(root, monkeypatch) == 0
+    assert not (out / "informe-9.png").exists() and not (out / "viejo.txt").exists()

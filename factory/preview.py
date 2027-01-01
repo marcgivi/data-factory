@@ -16,9 +16,11 @@ from datetime import date
 from pathlib import Path
 
 from factory.page import Page
+from factory.pdf import pdf_to_pngs, screenshot_full_page
 from factory.render import build, page_data, render_report
 
 PREVIEW_DIR = Path("build") / "preview"
+SCREENS = {"dashboard-ordenador.png": 1440, "dashboard-movil.png": 390}  # computer, phone
 
 
 def preview_dir(root: Path, report_id: str, edition: str) -> Path:
@@ -92,6 +94,12 @@ def make_preview(root: Path, report_id: str, edition: str, published: date) -> P
     try:
         target = tmp / "preview"
         render_report(report_id, edition, target, published, root)
+        for name, width in SCREENS.items():
+            screenshot_full_page(target / "dashboard.html", target / name, width)
+        pdf_to_pngs(target / "informe.pdf", "informe", target)
+        (pdf_to_pngs(target / "onepager.pdf", "onepager", target)[0]).rename(
+            target / "onepager.png"
+        )
         (target / "comentario.md").write_text(commentary_markdown(page), encoding="utf-8")
         (target / "huella.json").write_text(
             json.dumps(fingerprint(page), ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
