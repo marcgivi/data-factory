@@ -24,6 +24,8 @@ Notable changes to this project. Format based on [Keep a Changelog](https://keep
 - Architecture decision record 0002 (HTML templates and headless Chromium instead of Quarto) and the report style guide.
 - Monthly editions archived on the site exactly as published (`factory edition`), with a page of editions per report, a fixed address for the latest edition and the home page of the Factory (`factory pages`).
 - GitHub Actions: data runs on days 20 and 27, publication on request after the commentary is approved, and deployment to GitHub Pages; notices as GitHub issues (label `aviso-fabrica`).
+- `factory preview`: an edition shown exactly as it will be published (filled commentary, the web report on a computer and on a phone, PDF pages, one-pager, phone and link images) with a fingerprint; `--compare` exits 4 when what Marc saw has changed.
+- Instructions for the monthly commentary chat in the Claude app (`docs/comentario-mensual.md`) and for its reviewer (`docs/comentario-revisor.md`).
 - `factory status`: the next edition to publish (never skipping a month) and a check that it renders.
 - Link image (1200 × 627) and Open Graph tags on every edition, the latest-edition address, the editions page and the home page.
 
