@@ -155,7 +155,7 @@ def test_november_commentary_figure_by_figure(rendered):
         ("un {} % más cara que hace un año: aporta", comp.loc[(nov, "EA"), "energy"], 1),
         ("aporta {} de esos", ctr.loc[nov, "energy"], 1),
         ("de esos {} puntos", ea(nov), 1),
-        ("alcohol ni tabaco, la inflación es del {} %", ea(nov, "core"), 1),
+        ("alcohol ni tabaco, la inflación (subyacente) es del {} %", ea(nov, "core"), 1),
         ("El Euribor subió al **{} %**", tipos.loc[nov, "euribor_12m"], 3),
         ("la cuota es de {} €", facts["mortgage_payment_now"], 0),
         ("era de {} €", facts["mortgage_payment_year_ago"], 0),

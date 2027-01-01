@@ -16,7 +16,7 @@ month_blocks:
       meses de subidas, pero hace un año estaba en el {{dato:inflacion.EA|hace_un_año}}. Lo que más
       empuja es la energía, un {{dato:energia.EA}} más cara que hace un año: aporta
       {{dato:contribucion.energia}} de esos {{dato:inflacion.EA|numero}} puntos. Sin energía,
-      alimentos, alcohol ni tabaco, la inflación es del {{dato:subyacente.EA}}.
+      alimentos, alcohol ni tabaco, la inflación (subyacente) es del {{dato:subyacente.EA}}.
   - title: Qué supone para una hipoteca
     text: >-
       El Euribor subió al **{{dato:euribor_12m}}**, el nivel más alto desde
@@ -34,7 +34,7 @@ month_blocks:
       {{fuente:proyeccion_año_2}}.
 countries_headline: "{{dato:mes.edicion|mayuscula}}: la energía sube en casi toda la zona euro, pero no igual"
 country_blocks:
-  - title: Los que más suben
+  - title: Inflación más alta
     text: >-
       **{{dato:inflacion_mas_alta}}** encabezan la zona euro ({{dato:inflacion.BG}}). En Lituania
       destaca la energía, que sube un {{dato:energia.LT}}; en Bulgaria, los servicios
@@ -50,7 +50,7 @@ country_blocks:
       {{dato:energia.EA}}), sino de los alimentos ({{dato:alimentos.ES}} frente al
       {{dato:alimentos.EA}}) y del resto de precios: la subyacente es del {{dato:subyacente.ES}},
       frente al {{dato:subyacente.EA}}.
-  - title: Los que menos suben
+  - title: Inflación más baja
     text: >-
       **{{dato:inflacion_mas_baja}}** tiene la inflación más baja ({{dato:inflacion.SK}}): los
       alimentos, el alcohol y el tabaco cuestan un {{dato:alimentos.SK|abs}} menos que hace un año.

@@ -7,7 +7,7 @@ month_blocks:
       La inflación de la zona euro bajó al **3,7 %**, desde el 4,0 %. Es la primera bajada tras
       cuatro meses de subidas, pero hace un año estaba en el 2,1 %. Lo que más empuja es la energía,
       un 17,9 % más cara que hace un año: aporta 1,6 de esos 3,7 puntos. Sin energía, alimentos,
-      alcohol ni tabaco, la inflación es del 2,4 %.
+      alcohol ni tabaco, la inflación (subyacente) es del 2,4 %.
   - title: Qué supone para una hipoteca
     text: >-
       El Euribor subió al **3,314 %**, el nivel más alto desde julio de 2024. En una hipoteca de
@@ -21,7 +21,7 @@ month_blocks:
       media del 3,1 % en 2026 y en 2027.
 countries_headline: "Noviembre de 2026: la energía sube en casi toda la zona euro, pero no igual"
 country_blocks:
-  - title: Los que más suben
+  - title: Inflación más alta
     text: >-
       **Bulgaria y Lituania** encabezan la zona euro (6,0 %). En Lituania destaca la energía, que
       sube un 29,4 %; en Bulgaria, los servicios (8,9 %, la mayor subida de los servicios en la zona
@@ -34,7 +34,7 @@ country_blocks:
       la energía, que sube menos que en la zona euro (16,6 % frente al 17,9 %), sino de los
       alimentos (2,3 % frente al 1,6 %) y del resto de precios: la subyacente es del 3,0 %, frente
       al 2,4 %.
-  - title: Los que menos suben
+  - title: Inflación más baja
     text: >-
       **Eslovaquia** tiene la inflación más baja (2,2 %): los alimentos, el alcohol y el tabaco
       cuestan un 1,9 % menos que hace un año. Le sigue **Malta** (2,4 %), donde la energía cuesta lo
