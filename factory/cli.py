@@ -13,6 +13,7 @@ import sys
 import tempfile
 from datetime import UTC, date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 
@@ -22,6 +23,7 @@ from factory.editions import prepare_edition
 from factory.http import SourceUnavailable
 from factory.models import CheckResult, ReportConfig
 from factory.page import PremiseBroken
+from factory.preview import compare, make_preview
 from factory.quality import (
     check_completeness,
     check_contributions,
@@ -40,6 +42,7 @@ from factory.transform import run_sql_models
 from factory.vintages import append_vintages, revisions_of_month
 
 EXIT_OK, EXIT_BLOCKED, EXIT_SOURCE_UNAVAILABLE, EXIT_PREMISE_BROKEN = 0, 1, 2, 3
+EXIT_CHANGED = 4  # factory preview --compare: what Marc was shown is no longer what would publish
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -74,6 +77,14 @@ def main(argv: list[str] | None = None) -> int:
         help="publish even if the month's commentary is not approved (it shows as pending)",
     )
     commands.add_parser("pages", help="rebuild the home page and the editions pages only")
+    preview = commands.add_parser(
+        "preview", help="show an edition as it will be published (build/preview/), for approval"
+    )
+    preview.add_argument("--report", required=True, help="folder name under reports/")
+    preview.add_argument("--edition", required=True, help="AAAAMM")
+    preview.add_argument(
+        "--compare", help="huella.json of what was shown: exit 4 when it has changed since"
+    )
     status = commands.add_parser(
         "status", help="note the next edition to publish and check that it renders"
     )
@@ -90,6 +101,8 @@ def main(argv: list[str] | None = None) -> int:
         return EXIT_BLOCKED
     if args.command == "render":
         return run_render(args.report, args.edition, args.published, args.out, root, args.site_url)
+    if args.command == "preview":
+        return run_preview(args.report, args.edition, root, args.compare)
     if args.command == "status":
         return run_status(args.report, root)
     if args.command == "edition":
@@ -130,6 +143,35 @@ def run_render(
         print(f"{name}: {path}")
     for warning in json.loads(paths["avisos"].read_text(encoding="utf-8")):
         print(f"Aviso: {warning}", file=sys.stderr)
+    return EXIT_OK
+
+
+def run_preview(report_id: str, edition: str, root: Path, compare_file: str | None) -> int:
+    """Exit 0 when the preview is ready (and, with --compare, nothing changed), 4 when what was
+    shown has changed, 3 when a fixed sentence no longer matches the data, 1 otherwise."""
+    if not re.fullmatch(r"\d{4}(0[1-9]|1[0-2])", edition):
+        print(f"Edition must be AAAAMM, got {edition!r}", file=sys.stderr)
+        return EXIT_BLOCKED
+    try:
+        # read before rendering: the file may be the huella.json the new preview replaces
+        shown = json.loads(Path(compare_file).read_text(encoding="utf-8")) if compare_file else None
+        today = datetime.now(ZoneInfo("Europe/Madrid")).date()
+        out = make_preview(root, report_id, edition, today)
+    except PremiseBroken as exc:
+        print(f"Texto fijo a revisar: {exc}", file=sys.stderr)
+        return EXIT_PREMISE_BROKEN
+    except (ValueError, KeyError, FileNotFoundError, RuntimeError) as exc:
+        print(f"{type(exc).__name__}: {exc}", file=sys.stderr)
+        return EXIT_BLOCKED
+    print(out.relative_to(root.resolve()))
+    for warning in json.loads((out / "avisos.json").read_text(encoding="utf-8")):
+        print(f"Aviso: {warning}")
+    if shown is not None:
+        changed = compare(shown, json.loads((out / "huella.json").read_text(encoding="utf-8")))
+        if changed:
+            print(f"Ha cambiado: {', '.join(changed)}", file=sys.stderr)
+            return EXIT_CHANGED
+        print("Sin cambios respecto a lo que se enseñó")
     return EXIT_OK
 
 

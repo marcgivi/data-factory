@@ -410,6 +410,7 @@ def build_page(
         disclaimer_html=disclaimer,
     )
     page.warnings += correlation_warnings(corr)
+    page.commentary = commentary
     if commentary:
         page.external_figures = [(f.key, f.text, f.url) for f in commentary.figures]
     if commentary and commentary.short_text:

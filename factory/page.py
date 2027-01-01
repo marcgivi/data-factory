@@ -6,6 +6,8 @@ A report module builds a Page from its data; the shared templates render it.
 from dataclasses import dataclass, field
 from datetime import date
 
+from factory.commentary import Commentary
+
 
 class PremiseBroken(Exception):
     """A fixed sentence or a reference table no longer matches the data: do not publish."""
@@ -110,3 +112,6 @@ class Page:
     sources_short: str = ""
     # Figures of the commentary that are not in our data: (marker key, text, official url).
     external_figures: list[tuple[str, str, str]] = field(default_factory=list)
+    # The commentary with every marker filled in (set by each report's build_page): shown to Marc
+    # by `factory preview` before he approves it (spec 2027-01-01).
+    commentary: Commentary | None = None
