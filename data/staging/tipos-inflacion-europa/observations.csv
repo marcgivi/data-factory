@@ -334,6 +334,7 @@ ecb_dfr,2026-08,2.25,pct,M,ecb,2026-12-22
 ecb_dfr,2026-09,2.5,pct,M,ecb,2026-12-22
 ecb_dfr,2026-10,2.5,pct,M,ecb,2026-12-22
 ecb_dfr,2026-11,2.5,pct,M,ecb,2026-12-22
+ecb_dfr,2026-12,2.75,pct,M,ecb,2027-01-01
 ecb_euribor_12m,1999-01,3.0617,pct,M,ecb,2026-12-22
 ecb_euribor_12m,1999-02,3.02965,pct,M,ecb,2026-12-22
 ecb_euribor_12m,1999-03,3.0461739,pct,M,ecb,2026-12-22
@@ -669,6 +670,7 @@ ecb_euribor_12m,2026-08,2.9536667,pct,M,ecb,2026-12-22
 ecb_euribor_12m,2026-09,3.247,pct,M,ecb,2026-12-22
 ecb_euribor_12m,2026-10,3.2385909,pct,M,ecb,2026-12-22
 ecb_euribor_12m,2026-11,3.3139048,pct,M,ecb,2026-12-22
+ecb_euribor_12m,2026-12,3.3348182,pct,M,ecb,2027-01-01
 ecb_euribor_3m,1999-01,3.1321,pct,M,ecb,2026-12-22
 ecb_euribor_3m,1999-02,3.0934,pct,M,ecb,2026-12-22
 ecb_euribor_3m,1999-03,3.0466957,pct,M,ecb,2026-12-22
@@ -1004,6 +1006,7 @@ ecb_euribor_3m,2026-08,2.5131429,pct,M,ecb,2026-12-22
 ecb_euribor_3m,2026-09,2.6350455,pct,M,ecb,2026-12-22
 ecb_euribor_3m,2026-10,2.6346818,pct,M,ecb,2026-12-22
 ecb_euribor_3m,2026-11,2.7874762,pct,M,ecb,2026-12-22
+ecb_euribor_3m,2026-12,2.8771818,pct,M,ecb,2027-01-01
 ecb_hicp_ea_core,1999-01,0.8,pct_yoy,M,ecb,2026-12-22
 ecb_hicp_ea_core,1999-02,0.7,pct_yoy,M,ecb,2026-12-22
 ecb_hicp_ea_core,1999-03,0.8,pct_yoy,M,ecb,2026-12-22
@@ -2644,6 +2647,7 @@ ecb_mlf,2026-08,2.65,pct,M,ecb,2026-12-22
 ecb_mlf,2026-09,2.9,pct,M,ecb,2026-12-22
 ecb_mlf,2026-10,2.9,pct,M,ecb,2026-12-22
 ecb_mlf,2026-11,2.9,pct,M,ecb,2026-12-22
+ecb_mlf,2026-12,3.15,pct,M,ecb,2027-01-01
 ecb_mro,1999-01,3.0,pct,M,ecb,2026-12-22
 ecb_mro,1999-02,3.0,pct,M,ecb,2026-12-22
 ecb_mro,1999-03,3.0,pct,M,ecb,2026-12-22
@@ -2979,6 +2983,7 @@ ecb_mro,2026-08,2.4,pct,M,ecb,2026-12-22
 ecb_mro,2026-09,2.65,pct,M,ecb,2026-12-22
 ecb_mro,2026-10,2.65,pct,M,ecb,2026-12-22
 ecb_mro,2026-11,2.65,pct,M,ecb,2026-12-22
+ecb_mro,2026-12,2.9,pct,M,ecb,2027-01-01
 estat_contrib_energy_ea,2002-01,-0.17,pp,M,eurostat,2026-12-26
 estat_contrib_energy_ea,2002-02,-0.26,pp,M,eurostat,2026-12-26
 estat_contrib_energy_ea,2002-03,-0.15,pp,M,eurostat,2026-12-26
@@ -45183,6 +45188,7 @@ ine_ipc_core_es,2026-08,2.9,pct_yoy,M,ine,2026-12-26
 ine_ipc_core_es,2026-09,3.1,pct_yoy,M,ine,2026-12-26
 ine_ipc_core_es,2026-10,3.1,pct_yoy,M,ine,2026-12-26
 ine_ipc_core_es,2026-11,2.6,pct_yoy,M,ine,2026-12-26
+ine_ipc_core_es,2026-12,2.6,pct_yoy,M,ine,2027-01-01
 ine_ipc_es,1999-01,1.5,pct_yoy,M,ine,2026-12-26
 ine_ipc_es,1999-02,1.8,pct_yoy,M,ine,2026-12-26
 ine_ipc_es,1999-03,2.2,pct_yoy,M,ine,2026-12-26
@@ -45518,3 +45524,4 @@ ine_ipc_es,2026-08,4.3,pct_yoy,M,ine,2026-12-26
 ine_ipc_es,2026-09,4.9,pct_yoy,M,ine,2026-12-26
 ine_ipc_es,2026-10,4.9,pct_yoy,M,ine,2026-12-26
 ine_ipc_es,2026-11,4.0,pct_yoy,M,ine,2026-12-26
+ine_ipc_es,2026-12,3.5,pct_yoy,M,ine,2027-01-01

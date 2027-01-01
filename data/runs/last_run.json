@@ -1,9 +1,22 @@
 {
-  "run_at": "2026-12-26T19:50:14+00:00",
+  "run_at": "2027-01-01T13:47:58+00:00",
   "status": "warnings",
-  "new_rows": 23594,
+  "new_rows": 7,
   "revisions": 0,
   "warnings": [
+    "completeness · ecb_hicp_ea_headline · Falta 2026-12 en 1 de 1: ecb_hicp_ea_headline",
+    "completeness · ecb_hicp_ea_core · Falta 2026-12 en 1 de 1: ecb_hicp_ea_core",
+    "completeness · ecb_hicp_es_headline · Falta 2026-12 en 1 de 1: ecb_hicp_es_headline",
+    "completeness · ecb_hicp_es_core · Falta 2026-12 en 1 de 1: ecb_hicp_es_core",
+    "completeness · estat_hicp_headline · Falta 2026-12 en 29 de 29: estat_hicp_headline_at, estat_hicp_headline_be, estat_hicp_headline_bg, estat_hicp_headline_cy, estat_hicp_headline_cz y 24 más",
+    "completeness · estat_hicp_core · Falta 2026-12 en 29 de 29: estat_hicp_core_at, estat_hicp_core_be, estat_hicp_core_bg, estat_hicp_core_cy, estat_hicp_core_cz y 24 más",
+    "completeness · estat_hicp_energy · Falta 2026-12 en 22 de 22: estat_hicp_energy_at, estat_hicp_energy_be, estat_hicp_energy_bg, estat_hicp_energy_cy, estat_hicp_energy_de y 17 más",
+    "completeness · estat_hicp_food · Falta 2026-12 en 22 de 22: estat_hicp_food_at, estat_hicp_food_be, estat_hicp_food_bg, estat_hicp_food_cy, estat_hicp_food_de y 17 más",
+    "completeness · estat_hicp_services · Falta 2026-12 en 22 de 22: estat_hicp_services_at, estat_hicp_services_be, estat_hicp_services_bg, estat_hicp_services_cy, estat_hicp_services_de y 17 más",
+    "completeness · estat_contrib_energy · Falta 2026-12 en 1 de 1: estat_contrib_energy_ea",
+    "completeness · estat_contrib_food · Falta 2026-12 en 1 de 1: estat_contrib_food_ea",
+    "completeness · estat_contrib_services · Falta 2026-12 en 1 de 1: estat_contrib_services_ea",
+    "completeness · estat_contrib_goods · Falta 2026-12 en 1 de 1: estat_contrib_goods_ea",
     "jump · estat_hicp_headline_bg · 2026-04: cambio de 3,2 puntos en un mes"
   ],
   "failures": []
