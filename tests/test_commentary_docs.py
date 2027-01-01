@@ -26,3 +26,20 @@ def test_commentary_docs_cover_the_rules():
     reviewer = (DOCS / "comentario-revisor.md").read_text(encoding="utf-8")
     for needed in ("comentario.md", "facts", "fuente", "enlace"):
         assert needed in reviewer, needed
+
+
+def test_commentary_docs_cover_the_review_fixes():
+    """Review of 1 Jan 2027: draft saved when shown, fingerprint kept in the chat, approval only for
+    a pending edition, check again right before publishing, one retry."""
+    run = (DOCS / "comentario-mensual.md").read_text(encoding="utf-8")
+    for needed in (
+        "Huella enseñada",
+        "borrador",
+        "site/<informe>/ediciones/AAAAMM",
+        "ya está publicada",
+        "cualquier otro código",
+        "justo antes de lanzar",
+        "data.yml",
+        "una sola vez",
+    ):
+        assert needed.lower() in run.lower(), needed

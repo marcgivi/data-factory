@@ -154,3 +154,23 @@ def test_preview_clears_old_files(tmp_path, monkeypatch):
     (out / "viejo.txt").write_text("old")
     assert run(root, monkeypatch) == 0
     assert not (out / "informe-9.png").exists() and not (out / "viejo.txt").exists()
+
+
+def test_compare_detects_dashboard_text_change(tmp_path, monkeypatch, capsys):
+    """Review I1: a figure in the dashboard text that is not a chart (INE note) is fingerprinted."""
+
+    def change(root):
+        path = root / "data" / "curated" / REPORT / "mart_ine.csv"
+        lines = path.read_text(encoding="utf-8").splitlines()
+        head = lines[0].split(",")
+        lines = [
+            ",".join(v if i == 0 else "9.9" for i, v in enumerate(line.split(",")))
+            if line.startswith("2026-11,")
+            else line
+            for line in lines
+        ]
+        assert head[0] == "date"
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    code, err = _change_and_compare(copy_root(tmp_path / "root"), monkeypatch, capsys, change)
+    assert code == 4 and "datos" in err and "comentario" not in err

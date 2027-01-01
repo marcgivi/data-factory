@@ -12,12 +12,13 @@ import hashlib
 import json
 import shutil
 import tempfile
+from dataclasses import asdict
 from datetime import date
 from pathlib import Path
 
 from factory.page import Page
 from factory.pdf import pdf_to_pngs, screenshot_full_page
-from factory.render import build, page_data, render_report
+from factory.render import build, render_report
 
 PREVIEW_DIR = Path("build") / "preview"
 SCREENS = {"dashboard-ordenador.png": 1440, "dashboard-movil.png": 390}  # computer, phone
@@ -57,27 +58,38 @@ def _sha(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def fingerprint(page: Page) -> dict:
-    """What Marc is shown: the filled commentary and the data the charts draw."""
-    data = json.dumps(page_data(page), ensure_ascii=False, sort_keys=True, default=str)
+# Page fields that change with the publication date or the list of editions, not with what the
+# edition says: left out of the fingerprint so a check on another day does not report a change.
+NOT_FINGERPRINTED = ("published", "editions")
+
+
+def fingerprint(page: Page, commentary_source: str) -> dict:
+    """What Marc is shown.
+
+    commentary: the commentary file as written (so an edit is named as such);
+    data: everything the edition shows (KPIs, every text with its figures, notes, charts, the
+    filled commentary), except the publication date — so any figure that changes is caught
+    (review of 1 Jan 2027: the INE note of the dashboard was not covered by the charts alone).
+    """
+    visible = {k: v for k, v in asdict(page).items() if k not in NOT_FINGERPRINTED}
     return {
         "report": page.report_id,
         "edition": page.edition,
-        "commentary": _sha(commentary_markdown(page)),
-        "data": _sha(data),
+        "commentary": _sha(commentary_source),
+        "data": _sha(json.dumps(visible, ensure_ascii=False, sort_keys=True, default=str)),
     }
 
 
 def compare(old: dict, new: dict) -> list[str]:
-    """What changed between two fingerprints: "comentario" and/or "datos"."""
-    changed = []
+    """What changed between two fingerprints: ["comentario"] when the commentary file was edited
+    (what is shown changes with it), ["datos"] when only what the data show changed."""
     if (old.get("report"), old.get("edition")) != (new["report"], new["edition"]):
         return ["comentario", "datos"]
     if old.get("commentary") != new["commentary"]:
-        changed.append("comentario")
+        return ["comentario"]
     if old.get("data") != new["data"]:
-        changed.append("datos")
-    return changed
+        return ["datos"]
+    return []
 
 
 def make_preview(root: Path, report_id: str, edition: str, published: date) -> Path:
@@ -89,6 +101,8 @@ def make_preview(root: Path, report_id: str, edition: str, published: date) -> P
     root = Path(root).resolve()
     out = preview_dir(root, report_id, edition)
     page, _ = build(report_id, edition, published, root)
+    yaml_path = root / "reports" / report_id / "commentary" / f"{edition}.yaml"
+    source = yaml_path.read_text(encoding="utf-8") if yaml_path.exists() else ""
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(dir=out.parent, prefix=f".tmp-{edition}-"))
     try:
@@ -102,7 +116,8 @@ def make_preview(root: Path, report_id: str, edition: str, published: date) -> P
         )
         (target / "comentario.md").write_text(commentary_markdown(page), encoding="utf-8")
         (target / "huella.json").write_text(
-            json.dumps(fingerprint(page), ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            json.dumps(fingerprint(page, source), ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
         )
         if out.exists():
             shutil.rmtree(out)

@@ -86,7 +86,10 @@ Review: second Claude plus official links (picked by Marc) versus also a figure-
    than what the edition and its sources cover. Prompt: `docs/comentario-revisor.md`. Claude fixes
    what is clearly wrong and lists anything else for Marc.
 5. **Show Marc.** One message: notices, the filled text, the `fuente` figures with links, the
-   review findings and the data warnings; then the images as files.
+   review findings and the data warnings; then the images as files. Each time, the fingerprint of
+   what was shown is written in the chat («Huella enseñada»), and a commentary that differs from
+   `main` is pushed as a draft: branch `comentario/<report>-AAAAMM` with an open, unmerged pull
+   request (review of 1 Jan 2027), so both survive a reset of the run's environment.
 6. **Changes.** Marc's changes are applied, the preview and the review of the changed parts run
    again, and Marc sees the result.
 7. **«aprobado».** Only Marc's own word in the chat counts, and it approves only what he saw.
@@ -94,11 +97,17 @@ Review: second Claude plus official links (picked by Marc) versus also a figure-
      edition's data differ from what Marc was shown (a newer data run, a change made in another
      run's chat), nothing is published: Claude shows the current version, says what changed, and
      asks for «aprobado» again (Marc, 1 Jan 2027: «mejor reforzar la seguridad»).
-   - If the commentary changed or is new: branch `comentario/<report>-AAAAMM`, pull request, wait
-     for the check «test», merge (REST API, as in this project).
+   - First, if the edition is already published (approved in another run's chat), Claude says so
+     and stops.
+   - The comparison uses the last «Huella enseñada» of the chat; any result other than «no change»
+     (or no fingerprint found) means showing again, never publishing.
+   - If there is a draft: wait for the check «test» of its pull request and merge it (REST API, as
+     in this project).
+   - Right before starting the publication, compare again and wait until no data run is running
+     or queued.
    - Then start `publish.yml` (report, edition) and follow it to the end. If it fails or is cut by
      its time limit: if the edition was not saved to `main`, start `publish.yml` again; if it was,
-     start only `deploy.yml` (the notice says which).
+     start only `deploy.yml` (checked on `main`); one retry, then Marc is told.
    - End with the `/ultima/` link and the home page link.
 8. **Rules.** `--sin-comentario` is never used unless Marc asks for it, and then only after a
    double confirmation. Nothing is published without «aprobado».
