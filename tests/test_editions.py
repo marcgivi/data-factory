@@ -118,7 +118,7 @@ def test_failure_after_render_rolls_back(site_root, tmp_path, monkeypatch):
         )
     }
 
-    def boom(_root):
+    def boom(_root, *_args):
         raise RuntimeError("pages failed")
 
     monkeypatch.setattr(editions, "write_site_pages", boom)
