@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tipos de interés e inflación en la zona euro · noviembre de 2026</title>
+<style>/* Standard report template. Colours and fonts: docs/report-style-guide.md. */
+@font-face{font-family:Barlow;font-weight:400;src:url(../../../assets/plotly-7.2.0-dbcb26fc/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:500;src:url(../../../assets/plotly-7.2.0-dbcb26fc/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600 700;src:url(../../../assets/plotly-7.2.0-dbcb26fc/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:BC;font-weight:500;src:url(../../../assets/plotly-7.2.0-dbcb26fc/barlow-condensed-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:BC;font-weight:700;src:url(../../../assets/plotly-7.2.0-dbcb26fc/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+:root{--ink:#14171a;--mut:#5f656b;--card:#f6f7f8;--line:#e1e4e7;--blue:#0f5c86}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 Barlow,Arial,sans-serif}
+.w{max-width:1200px;margin:0 auto;padding:30px 28px}
+h1{font:700 46px/1.05 BC,Arial Narrow,sans-serif;margin:0}
+h2{font:700 25px/1.15 BC,Arial Narrow,sans-serif;margin:0}
+h3{font:700 19px BC,Arial Narrow,sans-serif;margin:0 0 4px}
+.sub{font:500 20px BC,Arial Narrow,sans-serif;color:var(--mut);margin:4px 0 14px}
+.top,.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.ed{text-align:right}
+.dl{display:inline-block;margin-bottom:8px;font-size:14px;font-weight:600;color:var(--blue)}
+.pe{display:none}
+.mk{font-size:.82em;color:var(--mut);background:#eceef0;border-radius:4px;padding:0 4px}
+body.onepager .short{font-size:16px;line-height:1.45;margin:4px 0 0}
+body.onepager .more{font-size:13px;color:var(--mut);margin:8px 0 0}
+body.print .top>div:first-child{flex:1}
+body.print .top h1{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+body.print .pe{display:inline;font-size:.62em;color:var(--blue);white-space:nowrap}
+.ed label{display:block;color:var(--mut);font-size:13px;margin-bottom:3px}
+.ed select{border:2px solid var(--ink);border-radius:6px;padding:7px 12px;font:700 21px BC,sans-serif;background:#fff;color:var(--ink)}
+.g{display:grid;gap:14px;margin-top:14px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.c{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.c>p,.mut{color:var(--mut);font-size:14.5px;margin:2px 0 8px}
+section.c{margin-top:14px}
+.k b{display:block;font:700 40px/1.1 BC,sans-serif}
+.k small{color:var(--mut);font-size:14px;display:block}
+.k .kd{font-size:12.5px;margin-top:1px}
+.k i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.q{display:inline-flex;border:1px solid var(--line);border-radius:7px;padding:3px;background:#eceef0;font-size:13.5px;color:var(--mut)}
+.q button{all:unset;cursor:pointer;white-space:nowrap;padding:3px 10px;border-radius:5px}
+.q button.on{background:#fff;color:var(--ink);font-weight:600}
+.s{display:flex;align-items:center;flex-wrap:wrap;gap:9px;font-size:13.5px;color:var(--mut);margin:8px 0 4px}
+.s b{color:var(--ink);font-weight:600;white-space:nowrap}
+.s input[type=range]{width:150px;accent-color:var(--ink)}
+.s label.chk{white-space:nowrap;cursor:pointer}
+.rg{display:none}
+select.sel2{border:1px solid #d5dade;background:#fff;border-radius:6px;padding:3px 8px;color:var(--ink);font:600 18px Barlow,sans-serif;vertical-align:2px}
+select.add2{color:var(--mut);border-style:dashed}
+.chart{width:100%;min-width:0;overflow:hidden}
+section.c,.split>div{min-width:0}
+.chips{display:none}
+.n{background:#fff;border-left:4px solid var(--blue);border-radius:4px;padding:12px 16px;margin-top:10px}
+.n .tt{font-size:23px;margin-bottom:8px}
+.n3{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.n3 h4{font:700 17px BC,sans-serif;margin:0 0 3px;color:var(--blue)}
+.n3 p{color:var(--ink);font-size:14.5px;line-height:1.5;margin:0}
+.n small{color:var(--mut);font-size:12.5px;display:block;margin-top:9px}
+.k2{background:#fff;border:1px solid var(--line);border-radius:6px;padding:12px 16px}
+.k2 h4{font:700 18px BC,sans-serif;margin:0 0 4px}
+.k2 b{font:700 34px/1.1 BC,sans-serif;display:block}
+.k2 span{font-size:13px;color:var(--mut)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:6px}
+footer{color:var(--mut);font-size:12.5px;line-height:1.45;margin-top:18px;border-top:1px solid var(--line);padding-top:10px}
+footer a{color:var(--mut)}
+/* Phones (spec §7.5) */
+@media (max-width:600px){
+  body{font-size:15px}.w{padding:16px 12px}
+  .top{flex-direction:column;gap:10px}.ed{text-align:left;width:100%}.ed select{width:100%;font-size:19px}
+  h1{font-size:30px}.sub{font-size:16px}h2{font-size:22px}
+  .g4{grid-template-columns:1fr 1fr;gap:8px}.g3{grid-template-columns:1fr;gap:8px}
+  .c{padding:12px}.k{padding:10px 11px}.k b{font-size:30px}.k small{font-size:12.5px}.k .kd{font-size:11.5px}
+  .c>p{font-size:13.5px}
+  .q{font-size:13px}.q button{padding:3px 7px}
+  .s .from,.s .to{display:none}
+  .rg{display:block;position:relative;height:22px;margin:10px 8px 0}
+  .rg input[type=range]{position:absolute;left:0;right:0;width:100%;margin:0;pointer-events:none;background:none;-webkit-appearance:none;appearance:none}
+  .rg input[type=range]::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--ink)}
+  .rg input[type=range]::-moz-range-thumb{pointer-events:auto;width:18px;height:18px;border-radius:50%;background:var(--ink);border:0}
+  .rg::before{content:"";position:absolute;left:0;right:0;top:9px;height:5px;background:var(--ink);border-radius:3px}
+  .rgl{display:flex;justify-content:space-between;font-size:13px;margin:4px 0 0}
+  .chips{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:13px;color:var(--mut);margin:8px 0 0}
+  .chips i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+  .chips b{color:var(--ink)}
+  .n{padding:10px 12px}.n .tt{font-size:20px}.n3{grid-template-columns:1fr;gap:12px}
+  .hd{flex-direction:column;gap:8px}
+  .k2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:9px 12px}.k2 h4{width:100%;margin:0;font-size:16px}.k2 b{font-size:28px}
+  .split{display:block}
+}
+@media not (max-width:600px){.rgl{display:none}}
+.doc h2{margin:18px 0 6px}.doc h2:first-child{margin-top:0}.doc ul{margin:0 0 8px;padding-left:20px}.doc li{margin:3px 0}
+.doc table{border-collapse:collapse;font-size:14px;margin:6px 0 10px;width:100%}.doc th,.doc td{text-align:left;border-bottom:1px solid var(--line);padding:5px 8px}
+.doc a,.sub a{color:var(--blue)}
+/* Narrow Android phones (360 px): the period presets must still fit on one line. */
+@media (max-width:380px){.q{font-size:12.5px}.q button{padding:3px 5px}}
+@media (max-width:600px){.doc table{font-size:12.5px}.doc th,.doc td{padding:4px}.doc td a{overflow-wrap:anywhere;word-break:break-all}}
+/* Paper (PDF report and one-pager): no controls, laid out at the printable width of A4. */
+.print-only{display:none}
+body.print .print-only{display:inline}
+body.print .s,body.print .rg,body.print .rgl,body.print .ed,body.print .q,body.print select,body.print .chips{display:none!important}
+body.print .w{padding:0;max-width:none}
+body.print h1{font-size:34px}
+body.print section.c{break-inside:auto;padding:12px 14px}
+body.print .chart,body.print .n,body.print .g,body.print .hd{break-inside:avoid}
+body.print .k{padding:9px 10px}body.print .k b{font-size:30px}body.print .k small{font-size:12px}body.print .k .kd{font-size:11px}
+body.print .sub{font-size:16px}body.print h2{font-size:22px}body.print footer{font-size:10.5px}
+body.print section.methodology{break-before:page;break-inside:auto}
+body.print .n3 p{font-size:13.5px}
+body.onepager h1{font-size:28px}body.onepager .sub{font-size:16px;margin-bottom:6px}
+body.onepager .g{gap:8px;margin-top:8px}body.onepager .k{padding:8px 10px}body.onepager .k b{font-size:28px}
+body.onepager .k small{font-size:12px}body.onepager .k .kd{font-size:11px}
+body.onepager section.c{margin-top:8px;padding:10px 12px}body.onepager h2{font-size:20px}
+body.onepager .n{padding:8px 10px;margin-top:6px}body.onepager .n .tt{font-size:18px;margin-bottom:4px}
+body.onepager .n3{gap:14px}body.onepager .n3 h4{font-size:15px}body.onepager .n3 p{font-size:11.5px;line-height:1.4}
+body.onepager footer{font-size:9.5px;line-height:1.35;margin-top:8px;padding-top:6px}
+body.print section.keep{break-inside:avoid}
+</style>
+</head>
+<body class="">
+<div class="w">
+<div class="top"><div><h1>Metodología</h1><div class="sub">Tipos de interés e inflación en la zona euro · noviembre de 2026 · <a href="dashboard-202611.html">volver al informe</a></div></div></div>
+<section class="c doc">
+<h2>Definiciones</h2>
+<ul>
+<li><b>Inflación armonizada (IPCA).</b> Variación interanual del índice de precios de consumo armonizado, que elabora Eurostat con el mismo método en todos los países. Es la que se usa en todo el informe para poder comparar países.</li>
+<li><b>Zona euro.</b> Composición cambiante: en cada mes, los países que usaban el euro ese mes (Bulgaria desde enero de 2026). La media de la zona la publica Eurostat; no se calcula aquí.</li>
+<li><b>Inflación subyacente (IPCA).</b> Inflación sin energía, alimentos, alcohol y tabaco.</li>
+<li><b>Componentes.</b> Energía, alimentos (incluidos alcohol y tabaco) y servicios, de Eurostat. Las <b>contribuciones</b> son los puntos que aporta cada parte a la inflación de la zona euro; las cuatro (energía, alimentos, servicios y bienes industriales) suman la inflación general, salvo redondeo.</li>
+<li><b>IPC del INE.</b> Índice nacional de España, con otro método. Su subyacente excluye los alimentos no elaborados y los productos energéticos. Series del INE: IPC290750 (general) e IPC292510 (subyacente), variación anual. Solo se muestra en una nota, para explicar la diferencia con el IPCA.</li>
+<li><b>Tipos oficiales del BCE.</b> Facilidad de depósito, operaciones principales de financiación y facilidad marginal de crédito: el valor vigente el último día de cada mes.</li>
+<li><b>Euribor.</b> Media mensual del Euribor a 12 meses (y a 3 meses), que difunde el BCE; lo administra EMMI.</li>
+<li><b>Meses completos.</b> Solo se usan meses cerrados. Cada serie empieza cuando empiezan sus datos y los huecos no se rellenan.</li>
+</ul>
+<h2>Cálculos</h2>
+<ul>
+<li><b>Correlación.</b> Coeficiente de Pearson entre dos series en el mismo mes, desde enero de 1999 hasta el mes de la edición. Etiquetas: por debajo de 0,40, «baja»; de 0,40 a 0,69, «moderada»; de 0,70 a 0,89, «alta»; 0,90 o más, «muy alta». Que dos series vayan juntas no demuestra que una cause la otra.</li>
+<li><b>Ciclos de subidas del BCE.</b> Un ciclo son subidas del tipo de depósito sin ninguna bajada entre medias; se toma la primera de cada ciclo. No se cuentan los ajustes técnicos de enero de 1999 y octubre de 2008. La inflación de cada ciclo es el último dato publicado el día de la decisión, con los valores actuales de la serie (en 1999 aún no existía el dato adelantado). Las decisiones, con sus notas de prensa, están en la tabla de abajo.</li>
+<li><b>Ranking de países.</b> Los países que usan el euro, de mayor a menor inflación; a igual inflación, por orden alfabético. La zona euro aparece en su lugar, sin número.</li>
+<li><b>Hipoteca de ejemplo.</b> Préstamo de 150.000 € a 25 años (300 cuotas mensuales), sistema francés, con un tipo igual al Euribor a 12 meses (con 3 decimales, como lo publica el Banco de España) más 1 punto; interés mensual = tipo anual / 12. Se compara la cuota con el Euribor del mes y con el de doce meses antes, sobre el capital y el plazo completos. Es orientativo y no es asesoramiento financiero.</li>
+<li><b>Redondeo.</b> Inflación con 1 decimal, tipos del BCE con 2 y Euribor con 3. Las diferencias se calculan con los valores sin redondear y se redondean al final; los medios se redondean hacia arriba (0,05 → 0,1).</li>
+</ul>
+<h2>Objetivo de inflación del BCE</h2>
+<ul>
+<li>De 1999 a 2003: una inflación interanual inferior al 2%.</li>
+<li>De mayo de 2003 a julio de 2021: inferior, pero próxima, al 2%.</li>
+<li>Desde julio de 2021: una inflación del 2% a medio plazo, simétrico. Es la línea discontinua del primer gráfico.</li>
+</ul>
+<h2>Fuentes</h2>
+<ul>
+<li><a href="https://data.ecb.europa.eu/">BCE, portal de datos (ECB Data Portal)</a>: Euribor, tipos oficiales e inflación armonizada de la zona euro y España.</li>
+<li><a href="https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_minr/default/table">Eurostat, inflación armonizada mensual (prc_hicp_minr)</a>: inflación por país, subyacente y componentes.</li>
+<li><a href="https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_ctr/default/table">Eurostat, contribuciones a la inflación de la zona euro (prc_hicp_ctr)</a>.</li>
+<li><a href="https://www.ine.es/dyngs/INEbase/es/operacion.htm?c=Estadistica_C&amp;cid=1254736176802&amp;menu=resultados&amp;idp=1254735976607">INE, índice de precios de consumo</a>: IPC de España.</li>
+<li>Notas de prensa del BCE citadas en cada comentario mensual.</li>
+</ul>
+<h3>Primera subida de cada ciclo</h3>
+<table class="cycles"><tr><th>Decisión</th><th>Inflación publicada</th><th>Mes del dato</th><th>Nota del BCE</th></tr>
+<tr><td>4 de noviembre de 1999</td><td>1,2%</td><td>septiembre de 1999</td><td><a href="https://www.ecb.europa.eu/press/pr/date/1999/html/pr991104.en.html">pr991104.en.html</a></td></tr><tr><td>1 de diciembre de 2005</td><td>2,3%</td><td>noviembre de 2005</td><td><a href="https://www.ecb.europa.eu/press/pr/date/2005/html/pr051201.en.html">pr051201.en.html</a></td></tr><tr><td>7 de abril de 2011</td><td>2,7%</td><td>marzo de 2011</td><td><a href="https://www.ecb.europa.eu/press/pr/date/2011/html/pr110407.en.html">pr110407.en.html</a></td></tr><tr><td>21 de julio de 2022</td><td>8,6%</td><td>junio de 2022</td><td><a href="https://www.ecb.europa.eu/press/pr/date/2022/html/ecb.mp220721~53e5bdd317.en.html">ecb.mp220721~53e5bdd317.en.html</a></td></tr><tr><td>11 de junio de 2026</td><td>3,2%</td><td>mayo de 2026</td><td><a href="https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp260611~4d41bd5e83.en.html">ecb.mp260611~4d41bd5e83.en.html</a></td></tr></table><h2>Cifras derivadas de esta edición</h2>
+<p>Calculadas con el código del informe a partir de los datos. El comentario mensual no lleva cifras escritas a mano: cada cifra es un marcador que el código rellena (<code class="mk">dato:</code> para estas cifras y para los valores de cada serie, como <code class="mk">dato:inflacion.ES</code>; <code class="mk">fuente:</code> para las cifras de fuentes externas).</p>
+<ul><li>Meses seguidos de subida de la inflación antes de este mes: 4 <code class="mk">dato:meses_subiendo</code></li><li>Último mes con un Euribor a 12 meses igual o mayor: julio de 2024 <code class="mk">dato:euribor_maximo_desde</code></li><li>Cuota de la hipoteca de ejemplo con el Euribor del mes (€): 817,99 <code class="mk">dato:cuota_ahora</code></li><li>Cuota con el Euribor de doce meses antes (€): 728,36 <code class="mk">dato:cuota_hace_un_año</code></li><li>Diferencia de cuota, redondeada a 10 € (€): 90 <code class="mk">dato:diferencia_cuota</code></li><li>Meses seguidos con España por encima de la zona euro: 19 <code class="mk">dato:racha_espana</code></li><li>Países del euro en los que bajó la inflación: 16 <code class="mk">dato:paises_bajan</code></li><li>Países del euro en los que subió: 4 <code class="mk">dato:paises_suben</code></li><li>Países del euro en los que no cambió: 1 <code class="mk">dato:paises_sin_cambio</code></li><li>Países en los que bajó más que en España: Grecia, Luxemburgo <code class="mk">dato:bajan_mas_que_espana</code></li><li>Países en los que bajó lo mismo que en España: Chipre <code class="mk">dato:bajan_igual_que_espana</code></li><li>Países con la mayor subida de los servicios: Bulgaria <code class="mk">dato:mayor_subida_servicios</code></li><li>Países con la mayor subida de la energía: Bélgica <code class="mk">dato:mayor_subida_energia</code></li><li>Países con la inflación más baja: Eslovaquia <code class="mk">dato:inflacion_mas_baja</code></li><li>Países con la inflación más alta: Bulgaria, Lituania <code class="mk">dato:inflacion_mas_alta</code></li><li>Correlación inflación y tipo de depósito: 0,2927</li><li>Correlación inflación y Euribor: 0,3118</li><li>Correlación Euribor y tipo de depósito: 0,9333</li><li>Meses de 2001 a 2004 con la inflación por encima del 2%: 33</li><li>Países que usan el euro: 21 <code class="mk">dato:paises_euro</code></li></ul>
+<h3>Cifras de fuentes externas</h3>
+<p>Cifras del comentario que no salen de los datos del informe, cada una con su fuente oficial.</p>
+<ul><li>17 de diciembre <code class="mk">fuente:fecha_decision</code> · <a href="https://www.bde.es/f/webbe/GAP/Secciones/SalaPrensa/ComunicadosBCE/DecisionesPoliticaMonetaria/26/mp261217en.pdf">fuente</a></li><li>tercera <code class="mk">fuente:subida_ordinal</code> · <a href="https://www.bde.es/f/webbe/GAP/Secciones/SalaPrensa/ComunicadosBCE/DecisionesPoliticaMonetaria/26/mp261217en.pdf">fuente</a></li><li>2,75% <code class="mk">fuente:tipo_deposito_nuevo</code> · <a href="https://www.bde.es/f/webbe/GAP/Secciones/SalaPrensa/ComunicadosBCE/DecisionesPoliticaMonetaria/26/mp261217en.pdf">fuente</a></li><li>23 <code class="mk">fuente:dia_efecto</code> · <a href="https://www.bde.es/f/webbe/GAP/Secciones/SalaPrensa/ComunicadosBCE/DecisionesPoliticaMonetaria/26/mp261217en.pdf">fuente</a></li><li>3,1% <code class="mk">fuente:proyeccion_inflacion</code> · <a href="https://www.bde.es/f/webbe/GAP/Secciones/SalaPrensa/ComunicadosBCE/DecisionesPoliticaMonetaria/26/mp261217en.pdf">fuente</a></li><li>2026 <code class="mk">fuente:proyeccion_año_1</code> · <a href="https://www.bde.es/f/webbe/GAP/Secciones/SalaPrensa/ComunicadosBCE/DecisionesPoliticaMonetaria/26/mp261217en.pdf">fuente</a></li><li>2027 <code class="mk">fuente:proyeccion_año_2</code> · <a href="https://www.bde.es/f/webbe/GAP/Secciones/SalaPrensa/ComunicadosBCE/DecisionesPoliticaMonetaria/26/mp261217en.pdf">fuente</a></li></ul><h2>Controles de calidad</h2>
+<p>Controles superados, avisos y errores del último control: 🟢 34 · 🟡 14 · 🔴 0 · última descarga de datos: 2027-01-01</p>
+<ul><li>1. Técnico · completeness · ecb_hicp_ea_headline · Falta 2026-12 en 1 de 1: ecb_hicp_ea_headline</li><li>1. Técnico · completeness · ecb_hicp_ea_core · Falta 2026-12 en 1 de 1: ecb_hicp_ea_core</li><li>1. Técnico · completeness · ecb_hicp_es_headline · Falta 2026-12 en 1 de 1: ecb_hicp_es_headline</li><li>1. Técnico · completeness · ecb_hicp_es_core · Falta 2026-12 en 1 de 1: ecb_hicp_es_core</li><li>1. Técnico · completeness · estat_hicp_headline · Falta 2026-12 en 29 de 29: estat_hicp_headline_at, estat_hicp_headline_be, estat_hicp_headline_bg, estat_hicp_headline_cy, estat_hicp_headline_cz y 24 más</li><li>1. Técnico · completeness · estat_hicp_core · Falta 2026-12 en 29 de 29: estat_hicp_core_at, estat_hicp_core_be, estat_hicp_core_bg, estat_hicp_core_cy, estat_hicp_core_cz y 24 más</li><li>1. Técnico · completeness · estat_hicp_energy · Falta 2026-12 en 22 de 22: estat_hicp_energy_at, estat_hicp_energy_be, estat_hicp_energy_bg, estat_hicp_energy_cy, estat_hicp_energy_de y 17 más</li><li>1. Técnico · completeness · estat_hicp_food · Falta 2026-12 en 22 de 22: estat_hicp_food_at, estat_hicp_food_be, estat_hicp_food_bg, estat_hicp_food_cy, estat_hicp_food_de y 17 más</li><li>1. Técnico · completeness · estat_hicp_services · Falta 2026-12 en 22 de 22: estat_hicp_services_at, estat_hicp_services_be, estat_hicp_services_bg, estat_hicp_services_cy, estat_hicp_services_de y 17 más</li><li>1. Técnico · completeness · estat_contrib_energy · Falta 2026-12 en 1 de 1: estat_contrib_energy_ea</li><li>1. Técnico · completeness · estat_contrib_food · Falta 2026-12 en 1 de 1: estat_contrib_food_ea</li><li>1. Técnico · completeness · estat_contrib_services · Falta 2026-12 en 1 de 1: estat_contrib_services_ea</li><li>1. Técnico · completeness · estat_contrib_goods · Falta 2026-12 en 1 de 1: estat_contrib_goods_ea</li><li>2. Plausibilidad · jump · estat_hicp_headline_bg · 2026-04: cambio de 3,2 puntos en un mes</li></ul></section>
+<footer>
+<b>Fuentes:</b> BCE: tipos oficiales; Euribor (administrado por EMMI y difundido por el BCE); inflación de la zona euro y España (IPCA, elaborado por Eurostat). Eurostat: inflación por país, componentes y contribuciones. INE: IPC de España. BCE, decisiones de política monetaria del 17 de diciembre de 2026 y proyecciones del Eurosistema. Datos hasta noviembre de 2026.
+<a href="metodologia-202611.html">Metodología</a> · <a href="../../">Ediciones anteriores</a><br><br><b>Aviso.</b> Este es un análisis personal e independiente, elaborado con datos públicos de fuentes oficiales. No es un informe oficial, no representa la opinión de ninguna empresa o institución, incluida la empresa en la que trabaja el autor, y no constituye asesoramiento financiero ni de inversión. Se ha revisado con cuidado, pero puede contener errores, y el autor no se responsabiliza del uso que se haga de esta información.<br><br>© 2027 Marc Gili Vicioso. Todos los derechos reservados. No se permite reproducir, distribuir ni utilizar este informe, sus textos o sus gráficos, total o parcialmente, sin autorización expresa y por escrito del autor. Se permiten citas breves mencionando la fuente y enlazando a esta página. Los datos de origen son públicos y pertenecen a sus respectivas fuentes.
+</footer>
+</div>
+</body>
+</html>

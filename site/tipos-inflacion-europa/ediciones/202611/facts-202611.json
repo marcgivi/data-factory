@@ -1,0 +1,71 @@
+{
+  "edition": "202611",
+  "inflation_rising_months_before": 4,
+  "euribor_highest_since": "2024-07",
+  "mortgage_payment_now": 817.99,
+  "mortgage_payment_year_ago": 728.36,
+  "mortgage_difference_rounded": 90,
+  "es_above_ea_streak": 19,
+  "countries_fell": 16,
+  "countries_rose": 4,
+  "countries_unchanged": 1,
+  "countries_fell_more_than_es": [
+    "EL",
+    "LU"
+  ],
+  "countries_fell_like_es": [
+    "CY"
+  ],
+  "max_services_geos": [
+    "BG"
+  ],
+  "max_energy_geos": [
+    "BE"
+  ],
+  "lowest_geos": [
+    "SK"
+  ],
+  "highest_geos": [
+    "BG",
+    "LT"
+  ],
+  "corr_inf_dfr": 0.2927,
+  "corr_inf_eur": 0.3118,
+  "corr_eur_dfr": 0.9333,
+  "cycle_values": [
+    1.2,
+    2.3,
+    2.7,
+    8.6,
+    3.2
+  ],
+  "months_above_2_2001_2004": 33,
+  "months_2001_2004": 48,
+  "dfr_2000_12": 3.75,
+  "dfr_2004_12": 1.0,
+  "euro_countries": 21,
+  "geo_names": {
+    "BG": "Bulgaria",
+    "LT": "Lituania",
+    "IT": "Italia",
+    "BE": "Bélgica",
+    "CY": "Chipre",
+    "EL": "Grecia",
+    "EE": "Estonia",
+    "ES": "España",
+    "IE": "Irlanda",
+    "HR": "Croacia",
+    "SI": "Eslovenia",
+    "LU": "Luxemburgo",
+    "EA": "Zona euro",
+    "LV": "Letonia",
+    "PT": "Portugal",
+    "FI": "Finlandia",
+    "FR": "Francia",
+    "AT": "Austria",
+    "NL": "Países Bajos",
+    "DE": "Alemania",
+    "MT": "Malta",
+    "SK": "Eslovaquia"
+  }
+}

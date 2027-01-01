@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tipos de interés e inflación en la zona euro · ediciones</title>
+<meta property="og:title" content="Tipos de interés e inflación en la zona euro · ediciones">
+<meta property="og:description" content="El Euribor, los tipos del BCE y la inflación de la zona euro, de España y de cada país que usa el euro, mes a mes desde 1999.">
+<meta property="og:image" content="https://marcgivi.github.io/data-factory/tipos-inflacion-europa/ediciones/202611/imagen-enlace-202611.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="Tipos de interés e inflación en la zona euro · ediciones: las cifras clave del mes">
+<meta property="og:url" content="https://marcgivi.github.io/data-factory/tipos-inflacion-europa/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+<style>/* Home and editions pages (mock-ups approved 30 Dec 2026). ASSETS is replaced by the fonts folder. */
+@font-face{font-family:Barlow;font-weight:400;src:url(../assets/plotly-7.2.0-dbcb26fc/barlow-latin-400-normal.woff2)}
+@font-face{font-family:Barlow;font-weight:500;src:url(../assets/plotly-7.2.0-dbcb26fc/barlow-latin-500-normal.woff2)}
+@font-face{font-family:Barlow;font-weight:600 700;src:url(../assets/plotly-7.2.0-dbcb26fc/barlow-latin-600-normal.woff2)}
+@font-face{font-family:BC;font-weight:700;src:url(../assets/plotly-7.2.0-dbcb26fc/barlow-condensed-latin-700-normal.woff2)}
+:root{--ink:#14171a;--mut:#5f656b;--card:#f6f7f8;--line:#e1e4e7;--blue:#0f5c86}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Barlow,Arial,sans-serif}
+.w{max-width:1040px;margin:0 auto;padding:44px 24px 36px}
+h1{font:700 52px/1.05 BC,Arial Narrow,sans-serif;margin:0}
+h2{font:700 30px/1.15 BC,Arial Narrow,sans-serif;margin:40px 0 14px}
+.sub{font:500 22px/1.3 Barlow,sans-serif;color:var(--mut);margin:10px 0 0}
+.by{font-size:15px;color:var(--mut);margin-top:8px}
+.intro{font-size:19px;max-width:820px;margin:26px 0 0}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.st b{display:block;font:700 21px/1.2 BC,sans-serif;margin-bottom:6px}
+.st b span{display:inline-block;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;text-align:center;line-height:28px;font-size:17px;margin-right:8px}
+.st p{margin:0;font-size:15.5px;color:#30353a}
+.rep{display:grid;grid-template-columns:200px 1fr;align-items:stretch;gap:26px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:10px;padding:22px 24px}
+.rep img{width:200px;border-radius:6px;border:1px solid var(--line);display:block}
+.rep h3{font:700 30px/1.1 BC,sans-serif;margin:0}
+.rep .d{margin:8px 0 10px;color:#30353a}
+.rep .ed{font-size:15px;color:var(--mut);margin-bottom:16px}
+.rep .ed b{color:var(--ink)}
+.rep .tx{display:flex;flex-direction:column}
+.bt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:auto}
+.bt a{display:flex;align-items:center;justify-content:center;white-space:nowrap;height:42px;font-weight:600;font-size:16px;text-decoration:none;border:2px solid var(--blue);color:var(--blue);border-radius:8px;padding:7px 14px}
+.bt a.main{background:var(--blue);color:#fff}
+.bt a.long{font-size:15px;padding:0 6px}
+.more{color:var(--mut);font-size:15.5px;margin-top:14px}
+footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;font-size:13px;color:var(--mut)}
+footer a{color:var(--blue)}
+@media (max-width:600px){
+ .w{padding:28px 16px}
+ h1{font-size:40px}.sub{font-size:18px}.intro{font-size:17px}
+ h2{font-size:26px;margin-top:32px}
+ .steps{grid-template-columns:1fr}
+ .rep{grid-template-columns:1fr;padding:18px}
+ .rep img{width:100%;max-width:320px;margin:0 auto}
+ .rep .tx{display:block}
+ .bt{margin-top:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bt a{flex:1 1 40%;height:42px;padding:0 8px;font-size:15.5px}
+ .bt a.long{font-size:14px;letter-spacing:-.1px}
+}
+/* Editions page */
+.lst{display:grid;gap:14px;margin-top:26px}
+.row{display:grid;grid-template-columns:96px 1fr;gap:20px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.row img{width:96px;border-radius:4px;border:1px solid var(--line)}
+.row .ph{width:96px;height:120px;border-radius:4px;border:1px dashed #c3c8cd;color:var(--mut);display:flex;align-items:center;justify-content:center;font-size:14px}
+.row h3{font:700 26px/1.1 BC,sans-serif;margin:0}
+.tag{font:600 13px Barlow,sans-serif;background:var(--blue);color:#fff;border-radius:6px;padding:2px 8px;vertical-align:middle;margin-left:8px}
+.row .ed{font-size:15px;color:var(--mut);margin:6px 0 12px}
+.row .tx{display:flex;flex-direction:column}
+.row .bt{grid-template-columns:repeat(4,minmax(0,150px))}
+.row .bt a{height:38px;font-size:15px}
+@media (max-width:600px){.row{grid-template-columns:1fr;gap:0}.row img,.row .ph{display:none}.row .bt{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Narrow phones (360 px): «Ediciones anteriores» must fit its half without widening it. */
+@media (max-width:380px){.bt a.long{font-size:13px;padding:0 4px;letter-spacing:-.2px}}
+</style></head>
+<body><div class="w">
+<div class="by" style="margin:0 0 14px"><a href="../" style="color:var(--blue)">← Fábrica de informes</a></div>
+<h1 style="font-size:46px">Tipos de interés e inflación en la zona euro</h1>
+<p class="sub">Ediciones publicadas</p>
+<p class="intro" style="font-size:17px;margin-top:18px;max-width:none">Cada edición se guarda tal como se publicó, con los datos disponibles en ese momento. La más reciente está arriba.</p>
+<div class="lst">
+<div class="row"><img src="ediciones/202611/imagen-movil-202611.png" alt="Resumen de la edición de noviembre de 2026"><div class="tx"><h3>Noviembre de 2026 <span class="tag">Última</span></h3><div class="ed">Publicada el 1 de enero de 2027 · datos hasta noviembre de 2026</div>
+<div class="bt"><a class="main" href="ediciones/202611/dashboard-202611.html">Ver el informe</a><a href="ediciones/202611/informe-202611.pdf">PDF</a><a href="ediciones/202611/onepager-202611.pdf">Resumen</a><a href="ediciones/202611/metodologia-202611.html">Metodología</a></div></div></div>
+</div>
+<footer><b>Aviso.</b> Este es un análisis personal e independiente, elaborado con datos públicos de fuentes oficiales. No es un informe oficial, no representa la opinión de ninguna empresa o institución, incluida la empresa en la que trabaja el autor, y no constituye asesoramiento financiero ni de inversión. Se ha revisado con cuidado, pero puede contener errores, y el autor no se responsabiliza del uso que se haga de esta información.<br><br>© 2027 Marc Gili Vicioso. Todos los derechos reservados. No se permite reproducir, distribuir ni utilizar este informe, sus textos o sus gráficos, total o parcialmente, sin autorización expresa y por escrito del autor. Se permiten citas breves mencionando la fuente y enlazando a esta página. Los datos de origen son públicos y pertenecen a sus respectivas fuentes.</footer>
+</div></body></html>
