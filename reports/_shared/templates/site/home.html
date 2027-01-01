@@ -1,11 +1,11 @@
 {# Home page of the Factory (mock-up approved by Marc on 30 Dec 2026). #}
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fábrica de informes · Marc Gili Vicioso</title>
-<style>{{ css | safe }}</style></head>
+<title>{{ title }}</title>
+{{ og | safe }}<style>{{ css | safe }}</style></head>
 <body><div class="w">
 <h1>Fábrica de informes</h1>
-<p class="sub">Análisis mensuales de la economía europea y española con datos de fuentes oficiales</p>
+<p class="sub">{{ subtitle }}</p>
 <div class="by">Un proyecto de Marc Gili Vicioso · <a href="https://github.com/marcgivi/data-factory" style="color:var(--blue)">código en GitHub</a></div>
 <p class="intro">Cada informe se actualiza todos los meses con los últimos datos de fuentes oficiales, y se publica como un panel interactivo, un PDF descargable y un resumen de una página. Todo el proceso, de la descarga de los datos a la publicación, está automatizado y es público.</p>
 

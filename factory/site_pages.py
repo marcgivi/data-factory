@@ -15,7 +15,14 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from factory.config import load_report_config
 from factory.fmt import date_long, month_name
 from factory.models import ReportConfig
-from factory.render import _disclaimer_html, edition_dir, output_name
+from factory.render import (
+    _disclaimer_html,
+    edition_dir,
+    og_tags,
+    output_name,
+    report_description,
+    resolve_site_url,
+)
 
 TEMPLATES = Path("reports") / "_shared" / "templates" / "site"
 DISCLAIMER = Path("reports") / "_shared" / "disclaimer.md"
@@ -39,9 +46,10 @@ class _Row:
     image: str
 
 
-def report_description(cfg: ReportConfig) -> str:
-    """The home-page sentence of a report, with {inicio} filled from the first month of data."""
-    return (cfg.description_es or "").replace("{inicio}", cfg.start[:4])
+HOME_TITLE = "Fábrica de informes · Marc Gili Vicioso"
+HOME_SUBTITLE = (
+    "Análisis mensuales de la economía europea y española con datos de fuentes oficiales"
+)
 
 
 def _row(report_id: str, edition, prefix: str) -> _Row:
@@ -68,11 +76,17 @@ def site_configs(root: Path) -> list[ReportConfig]:
     )
 
 
-def write_site_pages(root: Path) -> list[Path]:
+def _link_image(site_url: str, report_id: str, edition: str) -> str:
+    image = output_name("imagen_enlace", edition, True)
+    return f"{site_url}/{report_id}/{edition_dir(edition)}/{image}"
+
+
+def write_site_pages(root: Path, site_url: str | None = None) -> list[Path]:
     """Write site/index.html and site/<report>/index.html for every report with editions."""
     from factory.editions import ensure_assets, read_editions  # editions imports this module
 
     root = Path(root).resolve()
+    site_url = resolve_site_url(root, site_url)
     site = root / "site"
     published = {cfg.report_id: read_editions(root, cfg.report_id) for cfg in site_configs(root)}
     reports = [cfg for cfg in site_configs(root) if published[cfg.report_id]]
@@ -106,13 +120,36 @@ def write_site_pages(root: Path) -> list[Path]:
                 editions=[_row(cfg.report_id, e, "") for e in editions],
                 css=css.replace("ASSETS/", f"../assets/{version}/"),
                 disclaimer=disclaimer,
+                og=og_tags(
+                    f"{cfg.title_es} · ediciones",
+                    report_description(cfg),
+                    _link_image(site_url, cfg.report_id, editions[0].edition),
+                    f"{site_url}/{cfg.report_id}/",
+                )
+                if site_url
+                else "",
             ),
             encoding="utf-8",
         )
         written.append(page)
+    # the home page shows the link image of the most recently published edition
+    newest_id, newest = max(
+        ((cfg.report_id, published[cfg.report_id][0]) for cfg in reports),
+        key=lambda item: (item[1].published, item[1].edition),
+    )
     home = site / "index.html"
     home.write_text(
         env.get_template("home.html").render(
+            title=HOME_TITLE,
+            subtitle=HOME_SUBTITLE,
+            og=og_tags(
+                HOME_TITLE,
+                HOME_SUBTITLE,
+                _link_image(site_url, newest_id, newest.edition),
+                f"{site_url}/",
+            )
+            if site_url
+            else "",
             reports=cards,
             sources=sources,
             css=css.replace("ASSETS/", f"assets/{version}/"),

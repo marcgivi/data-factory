@@ -34,6 +34,7 @@ from factory.quality import (
 )
 from factory.render import render_report
 from factory.site_pages import write_site_pages
+from factory.status import pending_edition, render_check, write_pending
 from factory.store import StagingUpdate, save_raw, upsert_staging
 from factory.transform import run_sql_models
 from factory.vintages import append_vintages, revisions_of_month
@@ -73,6 +74,10 @@ def main(argv: list[str] | None = None) -> int:
         help="publish even if the month's commentary is not approved (it shows as pending)",
     )
     commands.add_parser("pages", help="rebuild the home page and the editions pages only")
+    status = commands.add_parser(
+        "status", help="note the next edition to publish and check that it renders"
+    )
+    status.add_argument("--report", required=True, help="folder name under reports/")
     args = parser.parse_args(argv)
 
     root = Path.cwd()
@@ -85,6 +90,8 @@ def main(argv: list[str] | None = None) -> int:
         return EXIT_BLOCKED
     if args.command == "render":
         return run_render(args.report, args.edition, args.published, args.out, root, args.site_url)
+    if args.command == "status":
+        return run_status(args.report, root)
     if args.command == "edition":
         return run_edition(
             args.report,
@@ -126,6 +133,26 @@ def run_render(
     return EXIT_OK
 
 
+def run_status(report_id: str, root: Path) -> int:
+    """Exit 0 when nothing is pending or the pending edition renders, 3 when a fixed sentence no
+    longer matches the data, 1 on any other error."""
+    try:
+        edition = pending_edition(root, report_id)
+        write_pending(root, report_id, edition)
+        if edition is None:
+            print("Sin edición pendiente")
+            return EXIT_OK
+        print(f"Edición pendiente: {edition}")
+        render_check(root, report_id, edition)
+    except PremiseBroken as exc:
+        print(f"Texto fijo a revisar: {exc}", file=sys.stderr)
+        return EXIT_PREMISE_BROKEN
+    except (ValueError, KeyError, FileNotFoundError, RuntimeError) as exc:
+        print(f"{type(exc).__name__}: {exc}", file=sys.stderr)
+        return EXIT_BLOCKED
+    return EXIT_OK
+
+
 def run_edition(
     report_id: str,
     edition: str,
@@ -152,6 +179,8 @@ def run_edition(
         print(f"{type(exc).__name__}: {exc}", file=sys.stderr)
         return EXIT_BLOCKED
     print(folder.relative_to(root.resolve()))
+    # the published month is no longer pending (review, 1 Jan 2027); publish.yml saves data/runs/
+    write_pending(root, report_id, pending_edition(root, report_id))
     avisos = folder / f"avisos-{edition}.json"
     for warning in json.loads(avisos.read_text(encoding="utf-8")):
         print(f"Aviso: {warning}", file=sys.stderr)

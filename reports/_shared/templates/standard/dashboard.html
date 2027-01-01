@@ -14,7 +14,7 @@
 {% else %}<p>El comentario de esta edición está pendiente de aprobación.</p>{% endif %}
 {% if t.note %}<small>{{ t.note | safe }}</small>{% endif %}</div>
 {% endmacro %}
-{% block head %}<script src="{{ assets }}/plotly.min.js"></script>{% endblock %}
+{% block head %}{{ og | safe }}<script src="{{ assets }}/plotly.min.js"></script>{% endblock %}
 {% block body %}
 <div class="top">
   <div><h1>{{ page.title }}<span class="pe">{{ page.edition_label | replace(" de ", " ") }}</span></h1><div class="sub">{{ page.subtitle }}</div></div>

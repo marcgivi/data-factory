@@ -15,6 +15,7 @@ FILES = {
     "informe-202611.pdf",
     "onepager-202611.pdf",
     "imagen-movil-202611.png",
+    "imagen-enlace-202611.png",
     "facts-202611.json",
     "avisos-202611.json",
 }
@@ -117,7 +118,7 @@ def test_failure_after_render_rolls_back(site_root, tmp_path, monkeypatch):
         )
     }
 
-    def boom(_root):
+    def boom(_root, *_args):
         raise RuntimeError("pages failed")
 
     monkeypatch.setattr(editions, "write_site_pages", boom)

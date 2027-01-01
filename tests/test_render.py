@@ -318,6 +318,7 @@ EDITION_FILES = {
     "informe-202611.pdf",
     "onepager-202611.pdf",
     "imagen-movil-202611.png",
+    "imagen-enlace-202611.png",
     "facts-202611.json",
     "avisos-202611.json",
 }

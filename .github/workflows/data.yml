@@ -1,0 +1,64 @@
+name: Datos
+
+# Data runs on days 20 and 27 (06:17 UTC) and on request (spec 2026-12-31-github-actions-design.md):
+# download and check the data of every report, note the next edition and check that it renders,
+# open or update an issue when something needs Marc, and save data/ to main.
+on:
+  schedule:
+    - cron: "17 6 20,27 * *"
+  workflow_dispatch:
+
+concurrency:
+  group: data
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --frozen
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('uv.lock') }}
+      - run: uv run --frozen playwright install --with-deps chromium
+      - name: Datos y comprobación de cada informe
+        run: |
+          failed=0
+          for config in reports/*/config.yaml; do
+            report="$(basename "$(dirname "$config")")"
+            [ "$report" = "_shared" ] && continue
+            set +e
+            uv run --frozen factory data --report "$report" 2>&1 | tee data.log
+            code=${PIPESTATUS[0]}
+            set -e
+            case "$code" in
+              0) ;;
+              2) uv run --frozen python -m factory.notices --kind fuente-no-disponible --report "$report" --log data.log --run-url "$RUN_URL" || echo "Aviso no enviado" >&2; failed=1 ;;
+              *) uv run --frozen python -m factory.notices --kind datos-bloqueados --report "$report" --log data.log --run-url "$RUN_URL" || echo "Aviso no enviado" >&2; failed=1 ;;
+            esac
+            set +e
+            uv run --frozen factory status --report "$report" 2>&1 | tee status.log
+            code=${PIPESTATUS[0]}
+            set -e
+            case "$code" in
+              0) ;;
+              3) uv run --frozen python -m factory.notices --kind texto-fijo --report "$report" --log status.log --run-url "$RUN_URL" || echo "Aviso no enviado" >&2; failed=1 ;;
+              *) uv run --frozen python -m factory.notices --kind render-fallido --report "$report" --log status.log --run-url "$RUN_URL" || echo "Aviso no enviado" >&2; failed=1 ;;
+            esac
+          done
+          exit "$failed"
+      - name: Guardar data/ en main
+        if: always()
+        run: >-
+          bash scripts/push.sh "data: run $(TZ=Europe/Madrid date +%F)" data/

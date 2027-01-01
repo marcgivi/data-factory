@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
 from dataclasses import asdict, dataclass
 from datetime import date
@@ -19,13 +20,21 @@ import plotly.offline
 
 from factory.commentary import load_commentary
 from factory.fmt import month_name
-from factory.render import ASSETS, check_required, edition_dir, output_name, render_report
+from factory.render import (
+    ASSETS,
+    check_required,
+    edition_dir,
+    output_name,
+    render_report,
+    resolve_site_url,
+)
 from factory.site_pages import site_configs, write_site_pages
 
 REDIRECT = """<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta http-equiv="refresh" content="0; url={target}">
-<title>Última edición</title></head>
+<title>Última edición</title>
+{og}</head>
 <body><p><a href="{target}">Ir a la última edición</a></p></body></html>
 """
 
@@ -82,13 +91,32 @@ def write_editions(root: Path, report_id: str, editions: list[Edition]) -> Path:
     return path
 
 
-def write_latest_redirect(root: Path, report_id: str, edition: str) -> Path:
-    """site/<report>/ultima/ opens the latest edition: the fixed address to share."""
+def write_latest_redirect(
+    root: Path, report_id: str, edition: str, site_url: str | None = None
+) -> Path:
+    """site/<report>/ultima/ opens the latest edition: the fixed address to share.
+
+    It carries the edition's link-preview tags, with its own address (spec 2026-12-31).
+    """
     dashboard = output_name("dashboard", edition, True)
-    path = site_dir(root) / report_id / "ultima" / "index.html"
+    report_site = site_dir(root) / report_id
+    path = report_site / "ultima" / "index.html"
     path.parent.mkdir(parents=True, exist_ok=True)
+    og = ""
+    site_url = resolve_site_url(root, site_url)
+    source = report_site / edition_dir(edition) / dashboard
+    if site_url and source.exists():
+        tags = re.findall(
+            r'<meta (?:property="og:|name="twitter:)[^>]*>\n', source.read_text("utf-8")
+        )
+        og = "".join(
+            f'<meta property="og:url" content="{site_url}/{report_id}/ultima/">\n'
+            if 'property="og:url"' in tag
+            else tag
+            for tag in tags
+        )
     path.write_text(
-        REDIRECT.format(target=f"../{edition_dir(edition)}/{dashboard}"), encoding="utf-8"
+        REDIRECT.format(target=f"../{edition_dir(edition)}/{dashboard}", og=og), encoding="utf-8"
     )
     return path
 
@@ -160,8 +188,8 @@ def prepare_edition(
     before = {path: path.read_bytes() if path.exists() else None for path in touched}
     try:
         write_editions(root, report_id, editions)
-        write_latest_redirect(root, report_id, max(e.edition for e in editions))
-        write_site_pages(root)
+        write_latest_redirect(root, report_id, max(e.edition for e in editions), site_url)
+        write_site_pages(root, site_url)
     except BaseException:
         shutil.rmtree(folder, ignore_errors=True)
         for path, content in before.items():

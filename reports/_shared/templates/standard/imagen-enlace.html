@@ -1,0 +1,39 @@
+{# Link preview image, 1200 x 627 (LinkedIn crops to 1.91:1). Approved mock-up: 1 Jan 2027. #}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>{{ page.title }} · {{ badge }}</title>
+<style>
+@font-face{font-family:Barlow;font-weight:400;src:url({{ assets }}/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600 700;src:url({{ assets }}/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:BC;font-weight:700;src:url({{ assets }}/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+*{box-sizing:border-box}
+body{margin:0;width:1200px;height:627px;background:#fff;color:#14171a;font-family:Barlow,Arial,sans-serif;overflow:hidden;position:relative;border-top:14px solid #0f5c86}
+.w{padding:40px 56px 0}
+.h{display:flex;justify-content:space-between;align-items:flex-start;gap:28px}
+h1{font:700 54px/1.02 BC,Arial,sans-serif;margin:0;white-space:nowrap}
+.m{flex:none;background:#0f5c86;color:#fff;font:700 44px/1 BC,Arial,sans-serif;padding:14px 24px;border-radius:12px;margin-top:4px}
+.g{display:grid;grid-template-columns:repeat({{ page.kpis | length }},minmax(0,1fr));gap:16px;margin-top:58px}
+.n{font-size:22px;color:#5f656b;margin-top:16px}
+.k{background:#f3f4f6;border-radius:16px;padding:18px 20px 16px}
+.kl{font-size:24px;color:#3d4247;font-weight:600;display:flex;align-items:center;gap:10px;line-height:1.15;min-height:56px}
+.kl i{width:18px;height:18px;border-radius:50%;flex:none}
+.kv{font:700 80px/1 BC,Arial,sans-serif;margin:14px 0 10px}
+.kd{font-size:23px;color:#3d4247;white-space:nowrap}
+.f{position:absolute;left:56px;right:56px;bottom:28px;display:flex;justify-content:space-between;font-size:24px;color:#5f656b}
+.f b{color:#0f5c86}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="h"><h1>{{ page.title }}</h1><div class="m">{{ badge }}</div></div>
+<div class="g">
+{% for k in page.kpis %}<div class="k"><div class="kl"><i style="background:{{ k.color }}"></i>{{ k.label }}</div><div class="kv">{{ k.value }}</div><div class="kd">{{ deltas[loop.index0] }}</div></div>
+{% endfor %}
+</div>
+<div class="n">{{ note }}</div>
+</div>
+<div class="f"><span>Datos de fuentes oficiales: {{ sources }}</span><b>{{ site_host }}</b></div>
+</body>
+</html>
