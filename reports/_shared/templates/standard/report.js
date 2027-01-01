@@ -163,7 +163,7 @@
       s.visible || on.has(s.name) || (catchAll && !block.toggles.includes(s.name)));
     const cls = document.body.classList;
     const height = cls.contains("onepager") ? 290 : cls.contains("print") ? 290 : 330;
-    drawLines(id, shown, { height, right: 178, target: block.target, targetLabel: block.target_label });
+    drawLines(id, shown, { height, right: 192, target: block.target, targetLabel: block.target_label });
   }
 
   function compare(id) {
