@@ -15,8 +15,10 @@ November review already happens in that chat, not in this one.
 
 ## Goals
 
-- Every month the chat shows Marc the pending edition: the commentary with the figures filled in,
-  and images of the PDF pages, the one-pager, the phone image and the link image.
+- Every month the chat shows Marc the pending edition as it will be published: the commentary with
+  the figures filled in; screenshots of the web dashboard, with its commentary, as seen on a
+  computer and on a phone; and images of the PDF pages, the one-pager, the phone image (to post) and
+  the link image (LinkedIn's link preview).
 - Before Marc sees it, a second Claude that did not write the commentary reads it, with the figures
   in place, against the data and the official sources, and what does not fit is fixed or listed.
 - Marc asks for changes in the chat; after his «aprobado», the commentary is saved in GitHub (a
@@ -73,8 +75,10 @@ Review: second Claude plus official links (picked by Marc) versus also a figure-
 3. **Preview.** A new command `factory preview --report R --edition AAAAMM` renders the edition
    into `build/preview/<report>/AAAAMM/` (never into `site/`) and adds what the chat needs:
    `comentario.md` (every commentary text with the figures filled in, in page order, and the list of
-   `fuente` figures with their links), one PNG per page of the PDF report, and the PNGs of the
-   one-pager, the phone image and the link image. The one-pager must fit without its fallback
+   `fuente` figures with their links); full-page screenshots of the web dashboard as seen on a
+   computer (1440 px wide) and on a phone (390 px wide), with the commentary blocks in place; one
+   PNG per page of the PDF report; and the PNGs of the one-pager, the phone image and the link
+   image. The one-pager must fit without its fallback
    (spec §11.3); if not, Claude shortens the text and renders again.
 4. **Review.** A fresh subagent (most capable model), with no part in writing the text, reads
    `comentario.md` against the edition's facts file and the data, opens every `fuente` link and
@@ -117,7 +121,7 @@ Agreed with Marc on 1 Jan 2027, with this example (the December 2026 edition):
 ### Code in this branch
 
 - `factory preview` (CLI + `factory/preview.py`) with tests: files produced, filled text with no
-  marker left, one PNG per PDF page, nothing written to `site/`. It also writes a fingerprint of
+  marker left, the two dashboard screenshots, one PNG per PDF page, nothing written to `site/`. It also writes a fingerprint of
   what is shown (the commentary file and the edition's data), and can compare a new preview with an
   earlier fingerprint, so step 7 can tell whether what Marc approved is still what would be
   published.
