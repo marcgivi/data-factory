@@ -85,7 +85,11 @@ Review: second Claude plus official links (picked by Marc) versus also a figure-
    review findings and the data warnings; then the images as files.
 6. **Changes.** Marc's changes are applied, the preview and the review of the changed parts run
    again, and Marc sees the result.
-7. **«aprobado».** Only Marc's own word in the chat counts.
+7. **«aprobado».** Only Marc's own word in the chat counts, and it approves only what he saw.
+   - First Claude updates from `main` and renders the preview again. If the commentary text or the
+     edition's data differ from what Marc was shown (a newer data run, a change made in another
+     run's chat), nothing is published: Claude shows the current version, says what changed, and
+     asks for «aprobado» again (Marc, 1 Jan 2027: «mejor reforzar la seguridad»).
    - If the commentary changed or is new: branch `comentario/<report>-AAAAMM`, pull request, wait
      for the check «test», merge (REST API, as in this project).
    - Then start `publish.yml` (report, edition) and follow it to the end. If it fails or is cut by
@@ -93,14 +97,30 @@ Review: second Claude plus official links (picked by Marc) versus also a figure-
      start only `deploy.yml` (the notice says which).
    - End with the `/ultima/` link and the home page link.
 8. **Rules.** `--sin-comentario` is never used unless Marc asks for it, and then only after a
-   double confirmation. Nothing is published without «aprobado». If Marc does not answer, the run
-   leaves its state written in the chat (and the pull request open, if any); the next run (day 28,
-   or the next month) starts from it.
+   double confirmation. Nothing is published without «aprobado».
+
+### If Marc does not answer
+
+Agreed with Marc on 1 Jan 2027, with this example (the December 2026 edition):
+
+- **21 Jan.** The chat of the month opens (push notification) and shows December. Marc does not
+  answer: nothing is published, the website keeps November, and the chat waits. If Marc answers
+  there days later, it continues from where it stopped (the chat keeps what it did).
+- **28 Jan.** A new chat opens and acts as the reminder: December is still pending, so it is shown
+  again with the data of the 27th (which may have changed), starting from the commentary of the
+  earlier run (its open pull request). From then on Marc answers in the newest chat.
+- **Still no answer.** No month is ever skipped: on 21 Feb December is shown again, marked as
+  late; January is prepared only after December is published.
+- No extra reminders between days 21 and 28.
+- Answering in an older chat is safe: «aprobado» approves only what was shown (step 7).
 
 ### Code in this branch
 
 - `factory preview` (CLI + `factory/preview.py`) with tests: files produced, filled text with no
-  marker left, one PNG per PDF page, nothing written to `site/`.
+  marker left, one PNG per PDF page, nothing written to `site/`. It also writes a fingerprint of
+  what is shown (the commentary file and the edition's data), and can compare a new preview with an
+  earlier fingerprint, so step 7 can tell whether what Marc approved is still what would be
+  published.
 - `docs/comentario-mensual.md` (the steps above, in Spanish, as instructions for Claude) and
   `docs/comentario-revisor.md` (the reviewer's prompt).
 - README (section «Monthly commentary») and CHANGELOG.
