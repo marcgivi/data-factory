@@ -83,6 +83,26 @@ The PDFs are printed with a headless Chromium: `uv run playwright install chromi
 `FACTORY_CHROME` to the path of an installed Chrome (one in the usual place is found on its own).
 How reports look and what every report must include: [docs/report-style-guide.md](docs/report-style-guide.md).
 
+## Monthly commentary
+
+Marc reviews and approves each edition's commentary in a recurring chat in the Claude app,
+«Comentario mensual de la Fábrica» (a scheduled task on days 21 and 28). Each run follows
+[`docs/comentario-mensual.md`](docs/comentario-mensual.md): it writes or updates the commentary of
+the pending edition, has a second Claude review it ([`docs/comentario-revisor.md`](docs/comentario-revisor.md)),
+shows Marc the edition exactly as it will be published and, after his «aprobado», merges the
+commentary and starts `publish.yml`.
+
+```bash
+# The edition as it will be published, in build/preview/<report>/AAAAMM/: comentario.md (figures
+# filled in), the web report on a computer and on a phone, every PDF page, the one-pager, the phone
+# and link images, and huella.json (fingerprint of what is shown)
+uv run factory preview --report tipos-inflacion-europa --edition 202611
+
+# Before publishing: has anything changed since Marc saw it? Exit 0 no, exit 4 yes (commentary
+# and/or data): «aprobado» approves only what was shown
+uv run factory preview --report tipos-inflacion-europa --edition 202611 --compare shown.json
+```
+
 ## Running on GitHub
 
 The Factory runs by itself with three GitHub Actions workflows (`.github/workflows/`):

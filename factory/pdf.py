@@ -93,6 +93,36 @@ def html_to_png(html_path: Path, png_path: Path, width: int, height: int) -> Pat
     return png_path
 
 
+def screenshot_full_page(html_path: Path, png_path: Path, width: int) -> Path:
+    """The whole page, as seen on a screen width CSS pixels wide (after the charts are drawn)."""
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as p:
+        browser, page = _open(p, width)
+        try:
+            _load(page, html_path)
+            page.screenshot(path=str(png_path), full_page=True)
+        finally:
+            browser.close()
+    return png_path
+
+
+def pdf_to_pngs(pdf_path: Path, stem: str, out_dir: Path, scale: float = 2.0) -> list[Path]:
+    """One PNG per page of a PDF: <stem>-1.png, <stem>-2.png…"""
+    import pypdfium2 as pdfium
+
+    paths = []
+    pdf = pdfium.PdfDocument(str(pdf_path))
+    try:
+        for number, page in enumerate(pdf, start=1):
+            path = Path(out_dir) / f"{stem}-{number}.png"
+            page.render(scale=scale).to_pil().save(path)
+            paths.append(path)
+    finally:
+        pdf.close()
+    return paths
+
+
 def page_metrics(html_path: Path, width: int, script: str | None = None) -> dict:
     """Width of the page at a given viewport, and how many charts were drawn.
 
