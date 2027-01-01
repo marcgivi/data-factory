@@ -51,8 +51,8 @@ SOURCES = (
     "componentes y contribuciones. INE: IPC de España."
 )
 MONTH_NOTE = (
-    "El objetivo actual, desde julio de 2021, es una inflación del 2 % a medio plazo. Antes era "
-    "una inflación inferior al 2 % (1999-2003) e inferior, pero próxima, al 2 % (2003-2021). "
+    "El objetivo actual, desde julio de 2021, es una inflación del 2% a medio plazo. Antes era "
+    "una inflación inferior al 2% (1999-2003) e inferior, pero próxima, al 2% (2003-2021). "
     "Hipoteca: "
     "ejemplo orientativo, calculado sobre el capital y el plazo completos; no es asesoramiento "
     "financiero."
@@ -117,7 +117,7 @@ def fixed_texts(inflation: pd.Series, dfr: pd.Series, cycles: list, corr: dict) 
     if exception.decision_date[:4] != "2022":
         raise PremiseBroken(
             f"'2022 fue la excepción' ya no se cumple: el ciclo de {exception.decision_date[:4]} "
-            f"empezó con la inflación en el {es(exception.value)} %"
+            f"empezó con la inflación en el {es(exception.value)}%"
         )
     others = [c.value for c in cycles if c is not exception]
     if len(others) not in NUMBERS:
@@ -134,18 +134,18 @@ def fixed_texts(inflation: pd.Series, dfr: pd.Series, cycles: list, corr: dict) 
     col1 = (
         "El BCE sube los tipos para frenar la inflación, pero mira a medio plazo y el efecto tarda "
         "en llegar. Eso ayuda a entender que los dos datos se muevan poco a la vez "
-        f"({es(r_inf, 2)}). Y no es automático: entre 2001 y 2004 la inflación superó el 2 % en "
+        f"({es(r_inf, 2)}). Y no es automático: entre 2001 y 2004 la inflación superó el 2% en "
         f"{above} de los {len(period)} meses y el BCE bajó el tipo de depósito del "
-        f"{es(dfr['2000-12'], 2)} al {es(dfr['2004-12'], 2)} %."
+        f"{es(dfr['2000-12'], 2)} al {es(dfr['2004-12'], 2)}%."
     )
     col2 = (
         f"En los otros {NUMBERS[len(others)]} ciclos, el BCE decidió la primera subida con la "
-        f"inflación entre el {es(min(others))} y el {es(max(others))} %. En "
-        f"{exception.decision_date[:4]} esperó hasta el **{es(exception.value)} %**"
-        + (", tras un año entero por encima del 2 %." if 12 <= streak < 24 else ".")
+        f"inflación entre el {es(min(others))} y el {es(max(others))}%. En "
+        f"{exception.decision_date[:4]} esperó hasta el **{es(exception.value)}%**"
+        + (", tras un año entero por encima del 2%." if 12 <= streak < 24 else ".")
         + f" En {decided.year} decidió el {decided.day} de {month_word(last.decision_date)}, "
         f"con la inflación de {month_word(last.inflation_month)} en el "
-        f"{es(last.value)} %"
+        f"{es(last.value)}%"
         + (
             f": la cifra más alta de todos los ciclos después de {exception.decision_date[:4]}."
             if last is not exception and last.value == max(others)
@@ -224,7 +224,7 @@ def build_page(
         ],
         toggles=["Euribor 3 meses", "Otros tipos del BCE"],
         target=2.0,
-        target_label="Objetivo actual del BCE: 2 %",
+        target_label="Objetivo actual del BCE: 2%",
     )
     if commentary:
         month_text = TextColumns(
@@ -437,7 +437,7 @@ FACT_LABELS = {
     "corr_inf_dfr": "Correlación inflación y tipo de depósito",
     "corr_inf_eur": "Correlación inflación y Euribor",
     "corr_eur_dfr": "Correlación Euribor y tipo de depósito",
-    "months_above_2_2001_2004": "Meses de 2001 a 2004 con la inflación por encima del 2 %",
+    "months_above_2_2001_2004": "Meses de 2001 a 2004 con la inflación por encima del 2%",
     "euro_countries": "Países que usan el euro",
 }
 
@@ -568,9 +568,9 @@ def text_values(marts: dict[str, pd.DataFrame], facts: dict, month: str, figures
     def series(key: str) -> tuple[pd.Series, int, str]:
         """The monthly series behind a key, its decimals and its unit."""
         if key == "euribor_12m":
-            return tipos["euribor_12m"].dropna(), 3, " %"
+            return tipos["euribor_12m"].dropna(), 3, "%"
         if key == "tipo_deposito":
-            return tipos["dfr"].dropna(), 2, " %"
+            return tipos["dfr"].dropna(), 2, "%"
         head, _, tail = key.partition(".")
         if head == "contribucion" and tail in CONTRIBUTIONS:
             return contrib[CONTRIBUTIONS[tail]].dropna(), 1, ""
@@ -584,7 +584,7 @@ def text_values(marts: dict[str, pd.DataFrame], facts: dict, month: str, figures
                 values = paises[paises["geo"] == geo].set_index("date")[column]
             if values.dropna().empty:
                 raise ValueError(f"marcador desconocido: {key}")
-            return values.dropna(), 1, " %"
+            return values.dropna(), 1, "%"
         raise ValueError(f"marcador desconocido: {key}")
 
     def from_series(key: str, mods: list[str]) -> str:
@@ -599,7 +599,7 @@ def text_values(marts: dict[str, pd.DataFrame], facts: dict, month: str, figures
         value = abs(values[at]) if "abs" in mods else values[at]
         if "numero" in mods:
             unit = ""
-        return es(value, decimals) + ("\u00a0%" if unit else "")
+        return es(value, decimals) + ("%" if unit else "")
 
     def resolve(kind: str, key: str, mods: list[str]) -> str:
         unknown = [m for m in mods if m not in SERIES_MODS | TEXT_MODS]

@@ -231,14 +231,14 @@ def test_phone_image_fits(built):
     ]
     assert drawn and chart_bottom <= footer_top and text_bottom <= footer_top
     text = text.replace("\u00a0", " ")
-    assert "Nov. 2026" in text and "3,314 %" in text
+    assert "Nov. 2026" in text and "3,314%" in text
     assert "respecto a noviembre de 2025" in text
     assert "example.org/fabrica" in text and "© 2027" in text
     assert "▲ 0,075 puntos vs Oct. 26" in text and "sin cambios vs Oct. 26" in text
     legend = page_metrics(html, 1080, script="document.querySelector('.lg').innerText")["extra"]
     for name in ("Inflación zona euro", "Euribor 12 meses", "Tipo de depósito del BCE"):
         assert name in legend
-    assert "Objetivo del BCE: 2 %" in legend.replace("\u00a0", " ")
+    assert "Objetivo del BCE: 2%" in legend.replace("\u00a0", " ")
     assert "- - -" not in text
 
 

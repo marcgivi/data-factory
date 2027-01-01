@@ -32,7 +32,7 @@ content needs it (for example a long narrative analysis), but never the mandator
 
 ## Numbers and words
 
-- Spanish formats: decimal comma, dot for thousands, a non-breaking space before `%`, the minus sign
+- Spanish formats: decimal comma, dot for thousands, no space before `%` (3,7%, not 3,7 %: Marc's decision of 1 Jan 2027), the minus sign
   `−`, "puntos" for differences between rates.
 - Inflation with 1 decimal, ECB rates with 2, Euribor with 3. Differences are computed from
   unrounded values and rounded at the end; halves round up.

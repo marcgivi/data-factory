@@ -75,10 +75,10 @@ def load_commentary(report_dir: Path, edition: str) -> Commentary | None:
 
 
 def to_html(text: str) -> str:
-    """Escape, turn **x** into bold and keep a number and its % on the same line."""
+    """Escape, turn **x** into bold and write a number and its % together."""
     escaped = html.escape(text, quote=False)
     escaped = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", escaped)
-    return re.sub(r"(\d) %", "\\1\u00a0%", escaped)
+    return re.sub(r"(\d)[ \u00a0]%", r"\1%", escaped)
 
 
 def _texts(data: dict):

@@ -1,4 +1,4 @@
-"""Numbers and dates as a Spanish reader expects them: 3,7 %, −1,9, 150.000, noviembre de 2026."""
+"""Numbers and dates as a Spanish reader expects them: 3,7%, −1,9, 150.000, noviembre de 2026."""
 
 from decimal import ROUND_HALF_UP, Decimal
 
@@ -23,7 +23,7 @@ def es(value: float, decimals: int = 1) -> str:
 
 
 def pct(value: float, decimals: int = 1) -> str:
-    return f"{es(value, decimals)}{NBSP}%"
+    return f"{es(value, decimals)}%"
 
 
 def points(delta: float, decimals: int) -> str:

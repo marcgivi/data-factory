@@ -31,7 +31,7 @@
       separators: ",.",
       font: { family: "Barlow, Arial, sans-serif", size: 13, color: MUTED },
       xaxis: { showgrid: false, linecolor: "#c3c8cd", tickformat: "%Y", fixedrange: true },
-      yaxis: { gridcolor: GRID, zeroline: true, zerolinecolor: "#a9afb5", ticksuffix: " %", fixedrange: true },
+      yaxis: { gridcolor: GRID, zeroline: true, zerolinecolor: "#a9afb5", ticksuffix: "%", fixedrange: true },
       hovermode: "x unified",
     };
   }
@@ -117,7 +117,7 @@
       traces.push({
         x, y, type: "scatter", mode: "lines", name: s.label || s.name,
         line: { color: s.color, width: 2, shape: s.shape },
-        hovertemplate: `${s.label || s.name}: %{y:.${s.decimals}f} %<extra></extra>`,
+        hovertemplate: `${s.label || s.name}: %{y:.${s.decimals}f}%<extra></extra>`,
       });
       traces.push({ x: [last(x)], y: [last(y)], mode: "markers", hoverinfo: "skip", cliponaxis: false,
         marker: { size: 9, color: s.color, line: { width: 2, color: CARD } } });
@@ -130,7 +130,7 @@
         line: { color: MUTED, width: 1.3, dash: "dash" } });
       const first = state[id].months[state[id].from];
       layout.annotations.push(narrow
-        ? { x: first, y: opts.target, text: "Objetivo actual: 2 %", showarrow: false, xanchor: "left", yshift: 9,
+        ? { x: first, y: opts.target, text: "Objetivo actual: 2%", showarrow: false, xanchor: "left", yshift: 9,
             font: { size: 11, color: MUTED }, bgcolor: "rgba(246,247,248,.85)" }
         : { xref: "paper", x: 1, y: opts.target, text: opts.targetLabel, showarrow: false, xanchor: "left",
             xshift: 9, yshift: -13, font: { size: 13, color: MUTED } });
@@ -145,7 +145,7 @@
     }
     const chips = document.querySelector(`[data-chips="${id}"]`);
     if (chips) {
-      chips.innerHTML = ends.map((e) => `<span><i style="background:${e.s.color}"></i>${e.s.label || e.s.name} <b>${es(e.y, e.s.decimals)}\u00a0%</b></span>`).join("");
+      chips.innerHTML = ends.map((e) => `<span><i style="background:${e.s.color}"></i>${e.s.label || e.s.name} <b>${es(e.y, e.s.decimals)}%</b></span>`).join("");
     }
     if (narrow) layout.xaxis.dtick = "M60";
     layout.width = el.getBoundingClientRect().width;
