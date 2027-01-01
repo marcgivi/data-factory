@@ -179,6 +179,8 @@ def run_edition(
         print(f"{type(exc).__name__}: {exc}", file=sys.stderr)
         return EXIT_BLOCKED
     print(folder.relative_to(root.resolve()))
+    # the published month is no longer pending (review, 1 Jan 2027); publish.yml saves data/runs/
+    write_pending(root, report_id, pending_edition(root, report_id))
     avisos = folder / f"avisos-{edition}.json"
     for warning in json.loads(avisos.read_text(encoding="utf-8")):
         print(f"Aviso: {warning}", file=sys.stderr)

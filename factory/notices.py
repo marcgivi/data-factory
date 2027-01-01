@@ -37,9 +37,10 @@ def decide(existing: list[dict], title: str) -> tuple[str, int | None]:
     return "create", None
 
 
-def body(kind: str, log: str, run_url: str) -> str:
+def body(kind: str, log: str, run_url: str, note: str = "") -> str:
     tail = "\n".join(log.rstrip("\n").splitlines()[-LOG_LINES:])
-    return f"Aviso `{kind}` de la ejecución {run_url}\n\nFinal de la salida:\n\n```\n{tail}\n```\n"
+    lead = f"Aviso `{kind}` de la ejecución {run_url}\n\n" + (f"**{note}**\n\n" if note else "")
+    return f"{lead}Final de la salida:\n\n```\n{tail}\n```\n"
 
 
 def _gh(*args: str) -> str:
@@ -52,6 +53,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--report", required=True)
     parser.add_argument("--log", required=True, help="file with the command output")
     parser.add_argument("--run-url", required=True)
+    parser.add_argument("--note", default="", help="one line shown above the output")
     args = parser.parse_args(argv)
     title = notice_title(args.kind, args.report)
     log = (
@@ -59,7 +61,7 @@ def main(argv: list[str] | None = None) -> int:
         if Path(args.log).exists()
         else ""
     )
-    text = body(args.kind, log, args.run_url)
+    text = body(args.kind, log, args.run_url, args.note)
     # the label must exist before an issue can carry it (--force: no error when it already exists)
     _gh(
         "label",

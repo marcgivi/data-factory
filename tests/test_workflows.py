@@ -118,3 +118,13 @@ def test_data_commit_never_fails_when_empty(tmp_path):
     )
     assert result.returncode == 0, result.stderr
     assert _git(a, "rev-parse", "HEAD").stdout == before
+
+
+def test_publish_notice_says_when_saved_but_not_deployed():
+    """Review I1: a deploy that fails after the push says so, and how to finish it."""
+    job = next(iter(load("publish.yml")["jobs"].values()))
+    push = next(s for s in job["steps"] if "push.sh" in s.get("run", ""))
+    assert push["id"] == "push"
+    notice = next(s for s in job["steps"] if "factory.notices" in s.get("run", ""))
+    text = str(notice)
+    assert "steps.push.outcome" in text and "--note" in text and "deploy.yml" in text

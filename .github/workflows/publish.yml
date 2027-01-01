@@ -49,6 +49,7 @@ jobs:
           set -o pipefail
           uv run --frozen factory edition --report "$REPORT" --edition "$EDITION" --published "$(TZ=Europe/Madrid date +%F)" 2>&1 | tee publish.log
       - name: Guardar site/ en main
+        id: push
         run: >-
           bash scripts/push.sh "site: publish $REPORT $EDITION" site/ data/runs/
       - uses: actions/upload-pages-artifact@v5
@@ -58,6 +59,12 @@ jobs:
         uses: actions/deploy-pages@v5
       - name: Aviso
         if: failure()
+        env:
+          SAVED: ${{ steps.push.outcome == 'success' }}
         run: |
           touch publish.log
-          uv run --frozen python -m factory.notices --kind publicacion-fallida --report "$REPORT" --log publish.log --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          note="Nada se ha guardado ni publicado."
+          if [ "$SAVED" = "true" ]; then
+            note="La edición ya está guardada en main pero la web no se ha actualizado: hay que lanzar a mano el flujo deploy.yml (no volver a lanzar publish.yml)."
+          fi
+          uv run --frozen python -m factory.notices --kind publicacion-fallida --report "$REPORT" --log publish.log --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" --note "$note"

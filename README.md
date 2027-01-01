@@ -90,7 +90,7 @@ The Factory runs by itself with three GitHub Actions workflows (`.github/workflo
 | Workflow | When | What it does |
 | --- | --- | --- |
 | `data.yml` | Days 20 and 27 of every month, 06:17 UTC, or by hand | For every report: `factory data`, then `factory status`. Saves `data/` to `main` (at least `data/runs/last_run.json`) |
-| `publish.yml` | By hand only (inputs: report and edition) | `factory edition` with today's date in Madrid, saves `site/` to `main` and deploys the website. If any step fails, nothing is saved or deployed |
+| `publish.yml` | By hand only (inputs: report and edition) | `factory edition` with today's date in Madrid, saves `site/` to `main` and deploys the website. If the edition fails, nothing is saved; if only the deployment fails, the edition is already on `main` and the notice says to run `deploy.yml` by hand |
 | `deploy.yml` | A change to `site/` pushed to `main`, or by hand | Deploys `site/` to GitHub Pages (for changes made by hand, e.g. `factory pages`) |
 
 - **Notices.** A data run that is blocked, a source that does not answer, a fixed sentence that is no

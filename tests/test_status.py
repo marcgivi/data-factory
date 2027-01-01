@@ -77,3 +77,16 @@ def test_status_exit_3_on_broken_premise(tmp_path, monkeypatch, capsys):
     assert main(["status", "--report", REPORT]) == 3
     assert "2026-06" in capsys.readouterr().err
     assert list((tmp_path / "tmp").iterdir()) == []
+
+
+def test_edition_updates_pending_json(tmp_path, monkeypatch):
+    """Review I2: after a publication, pending_edition.json no longer lists the published month."""
+    root = copy_root(tmp_path / "root")
+    monkeypatch.chdir(root)
+    assert main(["status", "--report", REPORT]) == 0
+    assert (
+        main(["edition", "--report", REPORT, "--edition", "202611", "--published", "2027-01-08"])
+        == 0
+    )
+    path = root / "data" / "runs" / "pending_edition.json"
+    assert json.loads(path.read_text(encoding="utf-8")) == []

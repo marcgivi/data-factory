@@ -32,3 +32,8 @@ def test_body_has_run_link_and_log_tail():
     assert "https://github.com/x/y/actions/runs/1" in text
     assert "line 99" in text and "line 39" not in text and "line 40" in text
     assert "```" in text
+
+
+def test_body_carries_note():
+    text = body("publicacion-fallida", "ok", "https://x/runs/1", note="Guardada en main")
+    assert "Guardada en main" in text
