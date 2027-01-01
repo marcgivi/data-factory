@@ -397,7 +397,7 @@ def build_page(
             Section(
                 "Inflación por país",
                 f"Los {len(euro_geos)} países del euro y la media de la zona, de mayor a menor. "
-                f"{month_name(month).capitalize()}, en %. A igual inflación, orden alfabético.",
+                f"{month_name(month).capitalize()}. A igual inflación, orden alfabético.",
                 [ranking],
                 "s-ranking",
             ),
