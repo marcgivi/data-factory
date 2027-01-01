@@ -79,7 +79,8 @@ Review: second Claude plus official links (picked by Marc) versus also a figure-
    computer (1440 px wide) and on a phone (390 px wide), with the commentary blocks in place; one
    PNG per page of the PDF report; and the PNGs of the one-pager, the phone image and the link
    image. The one-pager must fit without its fallback
-   (spec §11.3); if not, Claude shortens the text and renders again.
+   (spec §11.3); if not, Claude shortens the text and renders again. The one-pager takes one
+   page, always: a preview whose one-pager would take more is refused (Marc, 1 Jan 2027).
 4. **Review.** A fresh subagent (most capable model), with no part in writing the text, reads
    `comentario.md` against the edition's facts file and the data, opens every `fuente` link and
    checks that it says what the figure says, and checks that no text talks about something later

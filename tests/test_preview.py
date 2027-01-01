@@ -174,3 +174,14 @@ def test_compare_detects_dashboard_text_change(tmp_path, monkeypatch, capsys):
 
     code, err = _change_and_compare(copy_root(tmp_path / "root"), monkeypatch, capsys, change)
     assert code == 4 and "datos" in err and "comentario" not in err
+
+
+def test_preview_refuses_a_two_page_onepager(tmp_path, monkeypatch, capsys):
+    """Marc, 1 Jan 2027: the one-pager takes one page, always; a longer one is never shown."""
+    import factory.preview as preview
+
+    root = copy_root(tmp_path / "root")
+    monkeypatch.setattr(preview, "pdf_pages", lambda path: 2 if "onepager" in str(path) else 1)
+    assert run(root, monkeypatch) == 1
+    assert "one-pager" in capsys.readouterr().err
+    assert not folder(root).exists()

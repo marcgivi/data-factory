@@ -37,7 +37,7 @@ Genera en `build/preview/<informe>/AAAAMM/`, sin tocar la web ni los datos:
 - `dashboard-ordenador.png` y `dashboard-movil.png`: el informe web entero, en ordenador y en móvil, con los comentarios.
 - `informe-1.png`, `informe-2.png`…: cada página del PDF; `onepager.png`; `imagen-movil.png` (la imagen para publicar); `imagen-enlace.png` (la vista previa al compartir el enlace).
 - `huella.json`: la huella de lo que se enseña (texto y datos).
-- Las líneas «Aviso:» de la salida. Si dice que el comentario no cabía en el one-pager, acorta el texto y vuelve a generar antes de enseñarlo.
+- Las líneas «Aviso:» de la salida. Si dice que el comentario no cabía en el one-pager, acorta el texto y vuelve a generar antes de enseñarlo. El one-pager ocupa siempre una sola página: si ocupara más, `factory preview` se niega (código 1) hasta que acortes el texto corto.
 
 ## 4. Revisión
 
@@ -53,7 +53,7 @@ Un mensaje con, por este orden:
 4. Lo que ha dicho el revisor que Marc debe decidir, y los avisos de datos.
 5. Qué ha cambiado respecto a la ejecución anterior, si partes de una.
 
-Después envía las imágenes como archivos, en este orden: `dashboard-ordenador.png`, `dashboard-movil.png`, `informe-*.png`, `onepager.png` (y `onepager-2.png`… si el one-pager no cupo), `imagen-movil.png`, `imagen-enlace.png`.
+Después envía las imágenes como archivos, en este orden: `dashboard-ordenador.png`, `dashboard-movil.png`, `informe-*.png`, `onepager.png`, `imagen-movil.png`, `imagen-enlace.png`.
 
 Cada vez que enseñes la edición, deja guardado lo enseñado, para que sobreviva aunque este entorno se reinicie:
 

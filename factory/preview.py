@@ -17,7 +17,7 @@ from datetime import date
 from pathlib import Path
 
 from factory.page import Page
-from factory.pdf import pdf_to_pngs, screenshot_full_page
+from factory.pdf import pdf_pages, pdf_to_pngs, screenshot_full_page
 from factory.render import build, render_report
 
 PREVIEW_DIR = Path("build") / "preview"
@@ -110,6 +110,13 @@ def make_preview(root: Path, report_id: str, edition: str, published: date) -> P
         render_report(report_id, edition, target, published, root)
         for name, width in SCREENS.items():
             screenshot_full_page(target / "dashboard.html", target / name, width)
+        # Marc, 1 Jan 2027: the one-pager takes one page, always; never shown for approval longer
+        pages = pdf_pages(target / "onepager.pdf")
+        if pages > 1:
+            raise ValueError(
+                f"El one-pager ocupa {pages} páginas: acorta el texto corto del comentario "
+                "y vuelve a generar la vista previa"
+            )
         pdf_to_pngs(target / "informe.pdf", "informe", target)
         (pdf_to_pngs(target / "onepager.pdf", "onepager", target)[0]).rename(
             target / "onepager.png"
